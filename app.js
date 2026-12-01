@@ -27,7 +27,23 @@ var SUBJ=[
  {id:'en',ico:'🔤',name:'Tiếng Anh',short:'Tiếng Anh',keys:['en6','en7','en8','en9']},
  {id:'nv',ico:'📖',name:'Ngữ văn (Tiếng Việt)',short:'Ngữ văn',keys:['nv6','nv7','nv8','nv9']},
  {id:'tn',ico:'🧭',name:'Hoạt động trải nghiệm, hướng nghiệp',short:'HĐTN',keys:['tn6','tn7','tn8','tn9']},
- {id:'gd',ico:'⚖️',name:'Giáo dục công dân',short:'GDCD',keys:['gd6','gd7','gd8','gd9']}];
+ {id:'gd',ico:'⚖️',name:'Giáo dục công dân',short:'GDCD',keys:['gd6','gd7','gd8','gd9']},
+ {id:'th',ico:'💻',name:'Tin học',short:'Tin học',keys:['th6','th7','th8','th9']}];
+/* Tin học (Kết nối tri thức) – lớp 8, 9 có hai nhánh a/b */
+GR.th6={n:6,subj:'th',files:['cauhoi-th6.js'],tag:'Thông tin · Mạng, Internet · Thư điện tử · Soạn thảo văn bản · Thuật toán, Scratch',
+ bai:['Thông tin và dữ liệu','Xử lí thông tin','Thông tin trong máy tính','Mạng máy tính','Internet','Mạng thông tin toàn cầu','Tìm kiếm thông tin trên Internet','Thư điện tử','An toàn thông tin trên Internet','Sơ đồ tư duy','Định dạng văn bản','Trình bày thông tin ở dạng bảng','Tìm kiếm và thay thế','Thực hành tổng hợp: Hoàn thiện sổ lưu niệm','Thuật toán','Các cấu trúc điều khiển','Chương trình máy tính'],
+ ch:[['Học kì I',1,9],['Học kì II',10,17]]};
+GR.th7={n:7,subj:'th',files:['cauhoi-th7.js'],tag:'Thiết bị vào – ra · Mạng xã hội · Bảng tính · Trình chiếu · Tìm kiếm, sắp xếp',
+ bai:['Thiết bị vào – ra','Phần mềm máy tính','Quản lí dữ liệu trong máy tính','Mạng xã hội và một số kênh trao đổi thông tin trên Internet','Ứng xử trên mạng','Làm quen với phần mềm bảng tính','Tính toán tự động trên bảng tính','Công cụ hỗ trợ tính toán','Trình bày bảng tính','Hoàn thiện bảng tính','Tạo bài trình chiếu','Định dạng đối tượng trên trang chiếu','Thực hành tổng hợp: Hoàn thiện bài trình chiếu','Thuật toán tìm kiếm tuần tự','Thuật toán tìm kiếm nhị phân','Thuật toán sắp xếp'],
+ ch:[['Học kì I',1,8],['Học kì II',9,16]]};
+GR.th8={n:8,subj:'th',files:['cauhoi-th8.js'],tag:'Lược sử máy tính · Thông tin số · Địa chỉ ô, lọc, biểu đồ · Văn bản, trình chiếu / chỉnh sửa ảnh · Lập trình',
+ bai:['Lược sử công cụ tính toán','Thông tin trong môi trường số','Thực hành: Khai thác thông tin số','Đạo đức và văn hoá trong sử dụng công nghệ kĩ thuật số','Sử dụng bảng tính giải quyết bài toán thực tế','Sắp xếp và lọc dữ liệu','Trực quan hoá dữ liệu','Làm việc với danh sách dạng liệt kê và hình ảnh trong văn bản','Tạo đầu trang, chân trang cho văn bản','Định dạng nâng cao cho trang chiếu','Sử dụng bản mẫu tạo bài trình chiếu','Phần mềm chỉnh sửa ảnh','Thay đổi khung hình, kích thước ảnh','Thêm văn bản, tạo hiệu ứng cho ảnh','Thực hành tổng hợp chỉnh sửa ảnh','Từ thuật toán đến chương trình','Biểu diễn dữ liệu','Cấu trúc điều khiển','Gỡ lỗi','Tin học và nghề nghiệp'],
+ bn:['Bài 1','Bài 2','Bài 3','Bài 4','Bài 5','Bài 6','Bài 7','Bài 8a','Bài 9a','Bài 10a','Bài 11a','Bài 8b','Bài 9b','Bài 10b','Bài 11b','Bài 12','Bài 13','Bài 14','Bài 15','Bài 16'],
+ ch:[['Học kì I',1,7],['Học kì II – nhánh a (văn bản, trình chiếu)',8,11],['Học kì II – nhánh b (chỉnh sửa ảnh)',12,15],['Lập trình và hướng nghiệp',16,20]]};
+GR.th9={n:9,subj:'th',files:['cauhoi-th9.js'],tag:'Thế giới số · Chất lượng thông tin · Mô phỏng · Bảng tính nâng cao / làm video · Bài toán tin học',
+ bai:['Thế giới kĩ thuật số','Thông tin trong giải quyết vấn đề','Thực hành: Đánh giá chất lượng thông tin','Một số vấn đề pháp lí về sử dụng dịch vụ Internet','Tìm hiểu phần mềm mô phỏng','Thực hành: Khai thác phần mềm mô phỏng','Trình bày thông tin trong trao đổi và hợp tác','Thực hành: Sử dụng công cụ trực quan trình bày thông tin','Sử dụng công cụ xác thực dữ liệu','Sử dụng hàm COUNTIF','Sử dụng hàm SUMIF','Sử dụng hàm IF','Hoàn thiện bảng tính quản lí tài chính gia đình','Các chức năng chính của phần mềm làm video','Chuẩn bị dữ liệu và dựng video','Thực hành: Dựng video theo kịch bản','Hoàn thành việc dựng video','Biên tập và xuất video','Giải quyết vấn đề','Bài toán tin học','Thực hành: Lập chương trình máy tính','Tin học và thế giới nghề nghiệp'],
+ bn:['Bài 1','Bài 2','Bài 3','Bài 4','Bài 5','Bài 6','Bài 7','Bài 8','Bài 9a','Bài 10a','Bài 11a','Bài 12a','Bài 13a','Bài 9b','Bài 10b','Bài 11b','Bài 12b','Bài 13b','Bài 14','Bài 15','Bài 16','Bài 17'],
+ ch:[['Học kì I',1,8],['Học kì II – nhánh a (bảng tính nâng cao)',9,13],['Học kì II – nhánh b (làm video)',14,18],['Giải quyết vấn đề và hướng nghiệp',19,22]]};
 /* Giáo dục công dân (Kết nối tri thức) */
 GR.gd6={n:6,subj:'gd',files:['cauhoi-gd6.js'],tag:'Truyền thống gia đình · Yêu thương · Siêng năng · Tự lập · Tiết kiệm · Quyền trẻ em',
  bai:['Tự hào về truyền thống gia đình, dòng họ','Yêu thương con người','Siêng năng, kiên trì','Tôn trọng sự thật','Tự lập','Tự nhận thức bản thân','Ứng phó với tình huống nguy hiểm','Tiết kiệm','Công dân nước Cộng hoà xã hội chủ nghĩa Việt Nam','Quyền và nghĩa vụ cơ bản của công dân','Quyền cơ bản của trẻ em','Thực hiện quyền trẻ em'],
@@ -142,7 +158,7 @@ function stars(l){return '<span class="stars" aria-label="'+LVN[l-1]+'">'+'★�
 function setScreen(n){if(window.SND&&SND.bedOff)SND.bedOff();if(window.DTKSAY&&n!='play'&&n!='sack')DTKSAY.stop();if(n!='play'&&window.DTKSACK&&DTKSACK.gcam)DTKSACK.gcam.stop();document.body.setAttribute('data-scr',n);document.body.removeAttribute('data-game');document.body.classList.remove('tight','tighter');document.body.classList.toggle('playing',n=='play'||n=='sack');window.scrollTo(0,0)}
 
 /* ================= CHỈ CHƠI KHI CÓ INTERNET ================= */
-var APPV=80;
+var APPV=81;
 function netGate(){
  var off=navigator.onLine===false,o=document.getElementById('offline');
  if(off&&!o){o=document.createElement('div');o.id='offline';o.className='offline';o.setAttribute('role','alertdialog');

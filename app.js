@@ -26,7 +26,21 @@ var SUBJ=[
  {id:'ls',ico:'🌏',name:'Lịch sử và Địa lí',short:'Sử – Địa',keys:['ls6','ls7','ls8','ls9']},
  {id:'en',ico:'🔤',name:'Tiếng Anh',short:'Tiếng Anh',keys:['en6','en7','en8','en9']},
  {id:'nv',ico:'📖',name:'Ngữ văn (Tiếng Việt)',short:'Ngữ văn',keys:['nv6','nv7','nv8','nv9']},
- {id:'tn',ico:'🧭',name:'Hoạt động trải nghiệm, hướng nghiệp',short:'HĐTN',keys:['tn6','tn7','tn8','tn9']}];
+ {id:'tn',ico:'🧭',name:'Hoạt động trải nghiệm, hướng nghiệp',short:'HĐTN',keys:['tn6','tn7','tn8','tn9']},
+ {id:'gd',ico:'⚖️',name:'Giáo dục công dân',short:'GDCD',keys:['gd6','gd7','gd8','gd9']}];
+/* Giáo dục công dân (Kết nối tri thức) */
+GR.gd6={n:6,subj:'gd',files:['cauhoi-gd6.js'],tag:'Truyền thống gia đình · Yêu thương · Siêng năng · Tự lập · Tiết kiệm · Quyền trẻ em',
+ bai:['Tự hào về truyền thống gia đình, dòng họ','Yêu thương con người','Siêng năng, kiên trì','Tôn trọng sự thật','Tự lập','Tự nhận thức bản thân','Ứng phó với tình huống nguy hiểm','Tiết kiệm','Công dân nước Cộng hoà xã hội chủ nghĩa Việt Nam','Quyền và nghĩa vụ cơ bản của công dân','Quyền cơ bản của trẻ em','Thực hiện quyền trẻ em'],
+ ch:[['Học kì I',1,6],['Học kì II',7,12]]};
+GR.gd7={n:7,subj:'gd',files:['cauhoi-gd7.js'],tag:'Truyền thống quê hương · Chữ tín · Di sản văn hoá · Bạo lực học đường · Quản lí tiền · Tệ nạn xã hội',
+ bai:['Tự hào về truyền thống quê hương','Quan tâm, cảm thông và chia sẻ','Học tập tự giác, tích cực','Giữ chữ tín','Bảo tồn di sản văn hoá','Ứng phó với tâm lí căng thẳng','Phòng, chống bạo lực học đường','Quản lí tiền','Phòng, chống tệ nạn xã hội','Quyền và nghĩa vụ của công dân trong gia đình'],
+ ch:[['Học kì I',1,5],['Học kì II',6,10]]};
+GR.gd8={n:8,subj:'gd',files:['cauhoi-gd8.js'],tag:'Truyền thống dân tộc · Lẽ phải · Môi trường · Mục tiêu cá nhân · Chi tiêu · Quyền lao động',
+ bai:['Tự hào về truyền thống dân tộc Việt Nam','Tôn trọng sự đa dạng của các dân tộc','Lao động cần cù, sáng tạo','Bảo vệ lẽ phải','Bảo vệ môi trường và tài nguyên thiên nhiên','Xác định mục tiêu cá nhân','Phòng, chống bạo lực gia đình','Lập kế hoạch chi tiêu','Phòng ngừa tai nạn vũ khí, cháy, nổ và các chất độc hại','Quyền và nghĩa vụ lao động của công dân'],
+ ch:[['Học kì I',1,5],['Học kì II',6,10]]};
+GR.gd9={n:9,subj:'gd',files:['cauhoi-gd9.js'],tag:'Lí tưởng · Khoan dung · Công bằng · Hoà bình · Thời gian · Tiêu dùng · Trách nhiệm pháp lí · Thuế',
+ bai:['Sống có lí tưởng','Khoan dung','Tích cực tham gia các hoạt động cộng đồng','Khách quan và công bằng','Bảo vệ hoà bình','Quản lí thời gian hiệu quả','Thích ứng với thay đổi','Tiêu dùng thông minh','Vi phạm pháp luật và trách nhiệm pháp lí','Quyền tự do kinh doanh và nghĩa vụ nộp thuế'],
+ ch:[['Học kì I',1,5],['Học kì II',6,10]]};
 /* Hoạt động trải nghiệm, hướng nghiệp (Kết nối tri thức): mỗi chủ đề là một “bài” */
 GR.tn7={n:7,subj:'tn',files:['cauhoi-tn7.js'],tag:'Nhà trường · Bản thân · Gia đình · Cộng đồng · Thiên nhiên · Nghề nghiệp',
  bai:['Em với nhà trường','Khám phá bản thân','Trách nhiệm với bản thân','Rèn luyện bản thân','Em với gia đình','Em với cộng đồng','Em với thiên nhiên và môi trường','Khám phá thế giới nghề nghiệp','Hiểu bản thân – chọn đúng nghề'],
@@ -128,7 +142,7 @@ function stars(l){return '<span class="stars" aria-label="'+LVN[l-1]+'">'+'★�
 function setScreen(n){if(window.SND&&SND.bedOff)SND.bedOff();if(window.DTKSAY&&n!='play'&&n!='sack')DTKSAY.stop();if(n!='play'&&window.DTKSACK&&DTKSACK.gcam)DTKSACK.gcam.stop();document.body.setAttribute('data-scr',n);document.body.removeAttribute('data-game');document.body.classList.remove('tight','tighter');document.body.classList.toggle('playing',n=='play'||n=='sack');window.scrollTo(0,0)}
 
 /* ================= CHỈ CHƠI KHI CÓ INTERNET ================= */
-var APPV=79;
+var APPV=80;
 function netGate(){
  var off=navigator.onLine===false,o=document.getElementById('offline');
  if(off&&!o){o=document.createElement('div');o.id='offline';o.className='offline';o.setAttribute('role','alertdialog');

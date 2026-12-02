@@ -6,7 +6,7 @@
    Câu đúng/sai: A = Đúng, B = Sai. Dùng camera và bộ nhận dạng chung trong sack.js (DTKSACK.gcam). */
 (function(){
 var A=window.DTKAPI;if(!A)return;
-var VALVES=10,MAXW=3,HOLD=900,esc=A.esc,shuf=A.shuf,S=null,tmr=null;
+var VALVES=10,FLOOR=16,MAXW=3,HOLD=900,esc=A.esc,shuf=A.shuf,S=null,tmr=null;
 var GES={L:['↩️','Quay trái'],R:['↪️','Quay phải'],C:['👏','Vỗ tay trên đầu'],D:['🙇','Cúi người']};
 var KEY=['L','R','C','D'];
 function $(id){return document.getElementById(id)}
@@ -22,8 +22,9 @@ var CSS=''
 +'.rs-hud .gname{font-family:var(--fd,inherit);font-size:18px;margin-right:auto}'
 +'.rs-pill{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:3px 10px;font-size:14px;white-space:nowrap}'
 +'.rs-pill i{font-style:normal;opacity:.3}.rs-pill i.on{opacity:1}'
-+'.rs-main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:10px}'
-+'@media(orientation:portrait){.rs-main{grid-template-columns:1fr;grid-template-rows:minmax(0,42%) minmax(0,1fr)}}'/* Phòng kín */
+/* Khoang nhốt thu nhỏ, phần câu hỏi – đáp án rộng hơn cho dễ đọc */
++'.rs-main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,.68fr) minmax(0,1.32fr);gap:10px}'
++'@media(orientation:portrait){.rs-main{grid-template-columns:1fr;grid-template-rows:minmax(0,33%) minmax(0,1fr)}}'/* Phòng kín */
 +'.rs-scene{position:relative;min-height:0;border-radius:16px;overflow:hidden;border:6px solid #5B6475;background:#3A3F4B;box-shadow:inset 0 0 0 3px #2A2E37,0 6px 22px rgba(0,0,0,.45)}'
 +'.rs-wall{position:absolute;inset:0;background:linear-gradient(#0000 96%,rgba(0,0,0,.25) 0) 0 0/100% 28px,linear-gradient(90deg,#0000 97%,rgba(0,0,0,.22) 0) 0 0/56px 28px,linear-gradient(#59606E,#454B57)}'
 +'.rs-win{position:absolute;left:8%;top:30%;width:16%;height:14%;background:repeating-linear-gradient(90deg,#222 0 4px,transparent 4px 14px),linear-gradient(#1B2A44,#2E4E7A);border:4px solid #2A2E37;border-radius:4px}'
@@ -38,29 +39,43 @@ var CSS=''
 +'.rs-splash{position:absolute;right:calc(16% + 22px);transform:translate(50%,50%);bottom:calc(var(--floor) + var(--lv) * (100% - var(--floor)) / 100);width:calc(var(--fw,16px)*3.4);height:14px;border-radius:50%;background:radial-gradient(rgba(220,245,255,.95),rgba(120,200,255,0) 70%);z-index:3;animation:rssp .3s ease-in-out infinite alternate}'
 +'@keyframes rssp{to{transform:translate(50%,50%) scale(1.3,.8)}}'
 /* Nước */
-+'.rs-water{position:absolute;left:0;right:0;bottom:var(--floor);height:calc(var(--lv) * (100% - var(--floor)) / 100);background:linear-gradient(rgba(70,170,255,.62),rgba(20,90,200,.78));z-index:4;transition:height .2s linear}'
++'.rs-water{position:absolute;left:0;right:0;bottom:var(--floor);height:calc(var(--lv) * (100% - var(--floor)) / 100);background:linear-gradient(rgba(70,170,255,.62),rgba(20,90,200,.78));z-index:4}'
 +'.rs-water::before{content:"";position:absolute;left:0;right:0;top:-9px;height:12px;background:radial-gradient(ellipse 18px 9px at 18px 9px,rgba(110,195,255,.75) 98%,transparent 100%) 0 0/36px 12px repeat-x;animation:rswave 1.6s linear infinite}'
 +'@keyframes rswave{to{background-position:36px 0}}'
 +'.rs-bub{position:absolute;bottom:0;width:8px;height:8px;border-radius:50%;border:2px solid rgba(255,255,255,.7);animation:rsbub 2.4s ease-in infinite}'
 +'@keyframes rsbub{from{transform:translateY(0);opacity:.9}to{transform:translateY(-160px);opacity:0}}'
 /* Sàn và van */
 +'.rs-floor{position:absolute;left:0;right:0;bottom:0;height:var(--floor);background:linear-gradient(#2A2E37,#1E2128);display:flex;justify-content:space-around;align-items:center;z-index:5;padding:0 2%}'
-+'.rs-valve{position:relative;width:min(7.8%,40px);aspect-ratio:1;border-radius:50%;border:3px solid #C0392B;background:radial-gradient(#7A1E16 30%,#A93226 32% 40%,#3B3F47 42%);box-shadow:0 0 0 2px #111}'
-+'.rs-valve::before,.rs-valve::after{content:"";position:absolute;left:50%;top:6%;bottom:6%;width:14%;margin-left:-7%;background:#E74C3C;border-radius:3px}'
-+'.rs-valve::after{transform:rotate(90deg)}'
-+'.rs-valve.open{border-color:#2ECC71;animation:rsspin 1s linear infinite}'
-+'.rs-valve.open::before,.rs-valve.open::after{background:#2ECC71}'
+/* Van tay quay bằng gang trên mặt bích bắt bu-lông; mở van: tay quay xoay 2 vòng, đèn báo đỏ → xanh */
++'.rs-valve{position:relative;width:min(9.4%,48px);aspect-ratio:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))}'
++'.rs-valve svg{display:block;width:100%;height:100%;overflow:visible}'
++'.rs-valve .vw{transform-origin:50px 50px;transition:transform 1.3s cubic-bezier(.5,0,.25,1)}'
++'.rs-valve.open .vw{transform:rotate(-720deg)}'
++'.rs-valve .vl{fill:#E74C3C;transition:fill .3s 1.2s}.rs-valve.open .vl{fill:#39FF88;filter:drop-shadow(0 0 3px #39FF88)}'
 +'@keyframes rsspin{to{transform:rotate(360deg)}}'
 +'.rs-valve.open+.rs-swirl,.rs-swirl{display:none}'
 +'.rs-drain{position:absolute;bottom:calc(var(--floor) - 4px);width:min(7%,30px);height:22px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(rgba(10,40,90,.9),rgba(10,40,90,0) 70%);z-index:6;opacity:0;transition:opacity .4s}'
 +'.rs-drain.on{opacity:1;animation:rsspin 1.2s linear infinite}'
 /* Nhân vật */
-+'.rs-man{position:absolute;left:52%;transform:translateX(-50%);width:auto;height:40%;aspect-ratio:3/5;bottom:calc(var(--floor) + var(--mb,0%));z-index:4;transition:bottom .25s linear}'
++'.rs-man{position:absolute;left:46%;transform:translateX(-50%);width:min(66%,calc(var(--ar,1.3) * 32cqh));height:auto;aspect-ratio:var(--ar,1.3);bottom:var(--floor);z-index:4;transition:bottom .25s linear}'
++'.rs-scene{container-type:size}'
+/* sàn: 10 van xếp 2 hàng cho van to, dễ nhìn */
++'.rs-floor{display:grid!important;grid-template-columns:repeat(5,1fr);grid-template-rows:1fr 1fr;place-items:center;padding:2px 3%!important}'
++'.rs-floor .rs-valve{width:92%;height:auto;max-height:94%;aspect-ratio:1}'
++'.rs-scene .rs-help{font-size:min(13px,5cqw);padding:2px 6px}'
+/* Thú cưng 3D (ảnh tách từ video): 6 khung hình nối tiếp chạy qua lại như đang cử động */
++'.rs-man .pet3{display:block;width:100%;height:100%;background-repeat:no-repeat;background-size:600% 100%;filter:drop-shadow(0 5px 6px rgba(0,0,0,.35))}'
+/* Nước 3D: canvas nằm sau thú cưng; khối nước phía trước trong suốt, có vân sáng lăn tăn */
++'.rs-3d{position:absolute;left:0;top:0;width:100%;height:100%;z-index:3;pointer-events:none}'
++'.w3 .rs-stream,.w3 .rs-splash,.w3 .rs-water::before{display:none}'
++'.w3 .rs-water{background:linear-gradient(rgba(60,160,250,.5),rgba(18,80,190,.82));box-shadow:inset 0 2px 0 rgba(220,245,255,.85),inset 0 8px 14px rgba(160,220,255,.35)}'
++'.rs-water::after{content:"";position:absolute;inset:0;opacity:.4;mix-blend-mode:screen;pointer-events:none;background:radial-gradient(ellipse 26px 9px at 20px 10px,rgba(255,255,255,.55),transparent 70%) 0 0/68px 38px,radial-gradient(ellipse 20px 8px at 52px 30px,rgba(200,240,255,.5),transparent 70%) 0 0/88px 44px;animation:rscaus 7s linear infinite}'
++'@keyframes rscaus{to{background-position:68px 38px,-88px 44px}}'
 +'.rs-man .avh.full{display:block}'
 +'.rs-man.shake{animation:rsshake .5s}.rs-man.hop{animation:rshop .6s}'
 +'@keyframes rsshake{25%{transform:translateX(-56%)}75%{transform:translateX(-44%)}}'
 +'@keyframes rshop{40%{transform:translate(-50%,-14%)}}'
-+'.rs-help{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--floor) + var(--mb,0%) + 41%);background:#fff;color:#C0392B;font-weight:800;font-size:13px;border-radius:10px;padding:2px 8px;z-index:6;white-space:nowrap;animation:rshelp 1s ease-in-out infinite alternate}'
++'.rs-help{position:absolute;left:46%;transform:translateX(-50%);bottom:var(--hb,60%);transition:bottom .25s linear;background:#fff;color:#C0392B;font-weight:800;font-size:13px;border-radius:10px;padding:2px 8px;z-index:6;white-space:nowrap;animation:rshelp 1s ease-in-out infinite alternate}'
 +'@keyframes rshelp{to{transform:translateX(-50%) scale(1.1)}}'
 +'.rs-scene.danger{border-color:#E74C3C;animation:rsalarm 1s infinite}'
 +'@keyframes rsalarm{50%{border-color:#7B241C}}'
@@ -83,11 +98,11 @@ var CSS=''
 /* Câu hỏi */
 +'.rs-side{display:flex;flex-direction:column;gap:8px;min-height:0;overflow:auto}'
 +'.rs-q{background:rgba(10,16,70,.85);border:2px solid #8EA2FF;border-radius:16px;padding:10px 12px}'
-+'.rs-q small{color:#C9D3FF}.rs-q p{margin:4px 0 0;font-size:clamp(16px,2.3vw,22px);font-weight:700;line-height:1.35}'
-+'.rs-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}'
-+'.rs-opt{position:relative;overflow:hidden;display:flex;align-items:center;gap:8px;text-align:left;border-radius:14px;border:2px solid #8EA2FF;background:linear-gradient(#1C2A8A,#0F1859);color:#fff;font:inherit;font-size:clamp(14px,1.8vw,18px);padding:8px 10px;min-height:54px;cursor:pointer}'
++'.rs-q small{color:#C9D3FF;font-size:clamp(13px,1.3vw,16px)}.rs-q p{margin:4px 0 0;font-size:clamp(19px,2.8vw,34px);font-weight:700;line-height:1.32}'
++'.rs-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}'
++'.rs-opt{position:relative;overflow:hidden;display:flex;align-items:center;gap:10px;text-align:left;border-radius:14px;border:2px solid #8EA2FF;background:linear-gradient(#1C2A8A,#0F1859);color:#fff;font:inherit;font-size:clamp(16px,2.25vw,28px);font-weight:600;padding:10px 12px;min-height:66px;cursor:pointer}'
 +'.rs-opt>*{position:relative;z-index:1}'
-+'.rs-opt>b{flex:none;width:30px;height:30px;border-radius:50%;background:#FFD23F;color:#1B1B3A;display:flex;align-items:center;justify-content:center;font-size:16px}'
++'.rs-opt>b{flex:none;width:clamp(30px,2.8vw,40px);height:clamp(30px,2.8vw,40px);border-radius:50%;background:#FFD23F;color:#1B1B3A;display:flex;align-items:center;justify-content:center;font-size:clamp(16px,1.7vw,22px)}'
 +'.rs-opt>span{flex:1}'
 +'.rs-opt>em{flex:none;font-style:normal;font-size:11px;text-align:center;line-height:1.1;opacity:.9;max-width:64px}.rs-opt>em i{display:block;font-style:normal;font-size:22px}'
 +'.rs-opt.cam{cursor:default}'
@@ -101,7 +116,7 @@ var CSS=''
 /* Giao diện thêm: thú cưng (SVG), chế độ 2 đội (hai phòng hai bên, câu hỏi ở giữa) */
 +'.rs-man svg{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 4px 4px rgba(0,0,0,.35))}'
 +'.rs-team{position:absolute;left:6px;top:6px;z-index:8;font-weight:800;font-size:13px;padding:2px 10px;border-radius:999px;background:rgba(0,0,0,.55)}'
-+'.rs-turn .rs-main{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr) minmax(0,1fr)}'
++'.rs-turn .rs-main{grid-template-columns:minmax(0,.72fr) minmax(0,1.56fr) minmax(0,.72fr)}'
 +'.rs-turn .rs-scene.cur{border-color:#FFE27A;box-shadow:0 0 0 3px #FFE27A,0 0 24px rgba(255,226,122,.7)}'
 +'.rs-turn .rs-scene.t0 .rs-team{color:#B9D8FF}.rs-turn .rs-scene.t1 .rs-team{color:#FFB3B3}'
 +'.rs-turn .rs-cam.gc-box{position:relative;left:auto;top:auto;width:100%;max-width:360px;margin:0 auto;flex:none}'
@@ -109,7 +124,7 @@ var CSS=''
 +'.rs-turnbox{border-radius:14px;padding:8px 10px;text-align:center;font-weight:800;font-size:clamp(15px,1.8vw,20px)}'
 +'.rs-turnbox.t0{background:rgba(37,99,235,.35);border:2px solid #7FB8FF}.rs-turnbox.t1{background:rgba(192,57,43,.35);border:2px solid #FF9F9F}'
 +'.rs-pill.t0{border-color:#7FB8FF}.rs-pill.t1{border-color:#FF9F9F}'
-+'@media(orientation:portrait){.rs-turn .rs-main{grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,40%) minmax(0,1fr)}.rs-turn .rs-side{grid-column:1 / span 2;grid-row:2}}';
++'@media(orientation:portrait){.rs-turn .rs-main{grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,31%) minmax(0,1fr)}.rs-turn .rs-side{grid-column:1 / span 2;grid-row:2}}';
 function css(){var o=$('rsCss');if(o)o.remove();var s=document.createElement('style');s.id='rsCss';s.textContent=CSS;document.head.appendChild(s)}
 
 /* ================= THÚ CƯNG CẦN GIẢI CỨU (SVG): cún con và mèo con =================
@@ -172,6 +187,35 @@ function petSVG(kind,mood){
  return '<svg viewBox="0 0 120 200" aria-hidden="true">'+h+'</svg>';
 }
 var PETNAME={dog:'cún con',cat:'mèo con'};
+/* Ảnh động 3D tách từ video tham khảo: swim (đang bơi, nước dưới 50%), panic (hoảng hốt, nước trên 50%), happy (vui vẻ, được cứu).
+   ar: tỉ lệ rộng/cao một khung; wl: mặt nước cắt ngang nhân vật ở độ cao này (tính từ đáy ảnh) */
+var PETS={cat:{swim:{ar:1.379,wl:.24},panic:{ar:1.475,wl:.22},happy:{ar:1.533,wl:.2}},dog:{swim:{ar:1.183,wl:.2},panic:{ar:1.167,wl:.22},happy:{ar:1.337,wl:.2}}},PV='?v=1',PF=6;
+['cat','dog'].forEach(function(p){['swim','panic','happy'].forEach(function(m){var i=new Image();i.src='pet-'+p+'-'+m+'.webp'+PV})});
+function petPic(kind,m,h){var P=PETS[kind][m];return '<i class="pet3" style="display:block;height:'+h+'px;width:'+Math.round(h*P.ar)+'px;margin:0 auto;background:url(pet-'+kind+'-'+m+'.webp'+PV+') 0 0/600% 100% no-repeat"></i>'}
+/* Van tay quay: mặt bích xám 6 bu-lông, vô lăng gang đỏ 5 nan, ốc lục giác giữa, đèn báo */
+var VALVE=(function(){
+ var b='',s='',i,a;
+ for(i=0;i<6;i++){a=i*Math.PI/3+Math.PI/6;b+='<circle cx="'+(50+38*Math.cos(a)).toFixed(1)+'" cy="'+(50+38*Math.sin(a)).toFixed(1)+'" r="4" fill="url(#rvB)" stroke="#1d1f24" stroke-width="1"/>'}
+ for(i=0;i<5;i++){a=i*2*Math.PI/5-Math.PI/2;var x1=50+9*Math.cos(a),y1=50+9*Math.sin(a),x2=50+28*Math.cos(a),y2=50+28*Math.sin(a);
+  s+='<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="#5c120c" stroke-width="7.5" stroke-linecap="round"/><line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="url(#rvS)" stroke-width="5" stroke-linecap="round"/>'}
+ var grip='';for(i=0;i<16;i++){a=i*Math.PI/8;grip+='<circle cx="'+(50+31*Math.cos(a)).toFixed(1)+'" cy="'+(50+31*Math.sin(a)).toFixed(1)+'" r="2.1" fill="#7a1a12"/>'}
+ return '<svg viewBox="0 0 100 100" aria-hidden="true"><defs>'
+  +'<radialGradient id="rvF" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#c9ced6"/><stop offset=".55" stop-color="#7d8490"/><stop offset="1" stop-color="#3b3f47"/></radialGradient>'
+  +'<radialGradient id="rvB" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#f2f4f7"/><stop offset="1" stop-color="#5a606b"/></radialGradient>'
+  +'<linearGradient id="rvR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a6b"/><stop offset=".45" stop-color="#d0392b"/><stop offset="1" stop-color="#6e170f"/></linearGradient>'
+  +'<linearGradient id="rvS" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f05a4a"/><stop offset="1" stop-color="#9e241a"/></linearGradient>'
+  +'<radialGradient id="rvH" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#e3e6eb"/><stop offset=".6" stop-color="#8d939d"/><stop offset="1" stop-color="#40454e"/></radialGradient></defs>'
+  /* mặt bích + bu-lông + cổ trục */
+  +'<circle cx="50" cy="50" r="46" fill="url(#rvF)" stroke="#202329" stroke-width="2"/><circle cx="50" cy="50" r="46" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1" stroke-dasharray="40 250"/>'+b
+  +'<circle cx="50" cy="50" r="13" fill="#2b2f36"/>'
+  /* vô lăng quay được */
+  +'<g class="vw"><circle cx="50" cy="52.5" r="31" fill="none" stroke="rgba(0,0,0,.45)" stroke-width="9"/>'+s
+  +'<circle cx="50" cy="50" r="31" fill="none" stroke="#5c120c" stroke-width="10"/><circle cx="50" cy="50" r="31" fill="none" stroke="url(#rvR)" stroke-width="7.5"/>'+grip
+  +'<circle cx="50" cy="50" r="31" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.4" stroke-dasharray="18 30 6 140"/>'
+  +'<circle cx="50" cy="50" r="10.5" fill="url(#rvS)" stroke="#5c120c" stroke-width="1.5"/>'
+  +'<polygon points="50,43.5 55.6,46.75 55.6,53.25 50,56.5 44.4,53.25 44.4,46.75" fill="url(#rvH)" stroke="#2b2f36" stroke-width="1"/><circle cx="50" cy="50" r="2" fill="#2b2f36"/></g>'
+  +'<circle class="vl" cx="86" cy="14" r="6.5" stroke="#1d1f24" stroke-width="1.5"/><circle cx="84" cy="12" r="2" fill="rgba(255,255,255,.7)"/></svg>';
+})();
 
 /* ---------- Nhận dạng động tác (toạ độ quy về đơn vị chiều cao khung hình) ----------
    B: tư thế chuẩn của người chơi (đứng thẳng, nhìn màn hình), được đo lúc khởi động (và mỗi khi đổi người ở chế độ 2 đội), cập nhật dần. */
@@ -229,24 +273,28 @@ function start(){
   +pills
   +'<button class="btn ghost sm" data-act="snd" aria-label="Bật hoặc tắt âm thanh">'+(window.SND&&!SND.isOn()?'🔇':'🔊')+'</button></div>'
   +'<div class="rs-main">'+(turn?scenes[0]+'<div class="rs-side" id="rsSide">'+camBox+'<div id="rsQ"></div></div>'+scenes[1]:scenes[0]+'<div class="rs-side" id="rsSide"><div id="rsQ"></div></div>')+'</div></div>';
- S.rooms.forEach(function(R){lives(R);render(R)});
+ S.rooms.forEach(function(R){lives(R);render(R);
+  /* nước 3D (máy không hỗ trợ WebGL thì giữ nước vẽ bằng CSS) */
+  if(window.DTKWATER)DTKWATER.mount($('rsScene'+R.k),function(){var o=[];for(var i=0;i<R.open;i++)if(o.indexOf(drainX(i))<0)o.push(drainX(i));return{lv:R.lv,flow:R.flow||0,opens:o}})});
  if(cam)calStart();else if(turn)swap();else ask();
  clearInterval(tmr);tmr=setInterval(tick,100);
 }
 function sceneHTML(R,camBox){
  var k=R.k,vs='',dr='',i;
- for(i=0;i<VALVES;i++)vs+='<span class="rs-valve" id="rsv'+k+'_'+i+'"></span>';
- for(i=0;i<VALVES;i++)dr+='<span class="rs-drain" id="rsd'+k+'_'+i+'" style="left:'+(2+96*(i+.5)/VALVES)+'%"></span>';
+ for(i=0;i<VALVES;i++)vs+='<span class="rs-valve" id="rsv'+k+'_'+i+'">'+VALVE+'</span>';
+ for(i=0;i<VALVES;i++)dr+='<span class="rs-drain" id="rsd'+k+'_'+i+'" style="left:'+(drainX(i)*100)+'%"></span>';
  var help=R.pet=='cat'?'MEO MEO! CỨU EM!':'GÂU GÂU! CỨU EM!';
- return '<div class="rs-scene t'+k+'" id="rsScene'+k+'" style="--lv:'+R.lv+';--floor:13%">'
+ return '<div class="rs-scene t'+k+'" id="rsScene'+k+'" style="--lv:'+R.lv+';--floor:'+FLOOR+'%">'
   +(S.turn?'<span class="rs-team">'+(k?'🔴 PHÒNG ĐỘI ĐỎ':'🔵 PHÒNG ĐỘI XANH')+'</span>':'')
-  +'<div class="rs-wall"></div><div class="rs-win"></div>'+(S.turn?'':'<div class="rs-sign">⚠ PHÒNG KÍN – CHỈ MỞ ĐƯỢC VAN BẰNG KIẾN THỨC!</div>')+'<div class="rs-danger"><span>MỨC NGUY HIỂM</span></div>'
+  +'<div class="rs-wall"></div><div class="rs-win"></div>'+'<div class="rs-danger"><span>MỨC NGUY HIỂM</span></div>'
   +'<div class="rs-pipe"></div><div class="rs-stream" id="rsStream'+k+'"></div><div class="rs-splash"></div>'
-  +'<div class="rs-man" id="rsMan'+k+'">'+petSVG(R.pet,'idle')+'</div><div class="rs-help" id="rsHelp'+k+'">'+help+'</div>'
+  +'<div class="rs-man" id="rsMan'+k+'">'+'<i class="pet3"></i>'+'</div><div class="rs-help" id="rsHelp'+k+'">'+help+'</div>'
   +'<div class="rs-water"><span class="rs-bub" style="left:20%"></span><span class="rs-bub" style="left:46%;animation-delay:.8s"></span><span class="rs-bub" style="left:74%;animation-delay:1.6s"></span></div>'
   +dr+'<div class="rs-floor">'+vs+'</div><div class="rs-gauge"><i></i></div><div class="rs-lvtxt" id="rsLvTxt'+k+'"></div>'
   +camBox+'</div>';
 }
+/* vị trí ngang của cống ứng với van thứ i (2 hàng × 5 cột) */
+function drainX(i){return .03+.94*((i%5)+.5)/5}
 function setVh(){document.documentElement.style.setProperty('--vh',window.innerHeight+'px')}
 function lives(R){var e=$('rsLives'+R.k);if(!e||!S)return;var h='';for(var i=0;i<MAXW;i++)h+='<i class="'+(i<MAXW-R.wrong?'on':'')+'">❤️</i>';e.innerHTML='Được sai: '+h}
 function curRoom(){return S.rooms[S.cur]||S.rooms[0]}
@@ -341,6 +389,8 @@ function pick(v){
  if(ok){
   R.ok++;ps.stk++;if(ps.stk>ps.best)ps.best=ps.stk;ps.xp+=10+2*q.l;if(S.turn)ps.ok++;
   var vi=R.open++;var ve=$('rsv'+k+'_'+vi),de=$('rsd'+k+'_'+vi);if(ve)ve.classList.add('open');if(de)de.classList.add('on');
+  /* tay quay rít cót két khi vặn, xong thì nước rút ùng ục */
+  snd('creak',1.3);setTimeout(function(){if(S===me)snd('gurgle')},1350);
   R.burst-=10;mood(R,'happy',1300);anim(R,'hop');snd('happy');
   var e=$('rsValves'+k);if(e)e.textContent=(S.turn?(k?'🔴 ':'🔵 '):'')+'🔧 Van mở: '+R.open+'/'+VALVES;
   fb.className='rs-fb good';fb.innerHTML='✅ Chính xác! Van thoát nước số '+R.open+(S.turn?' của '+(k?'Đội Đỏ':'Đội Xanh'):'')+' đã mở.';
@@ -367,23 +417,40 @@ function tick(){
    if(R.lv>=100){R.phase='flood';S.phase='over'}
   }else if(R.phase=='flood'){R.lv=Math.min(100,R.lv+14*dt);if(R.lv>=100&&!R.lostT){R.lostT=now;lose(R)}}
   else if(R.phase=='win'){R.lv=Math.max(0,R.lv-25*dt)}
-  render(R);
-  if(S.phase=='play'&&R.lv>80&&now-S.beat>1000){S.beat=now;snd('beat',3)}
+  render(R);petFrame(R);petCall(R,now);
+  if(S.phase=='play'&&R.lv>85&&now-S.beat>1000){S.beat=now;snd('beat',3)}
  });
 }
 function render(R){
  var sc=$('rsScene'+R.k);if(!sc||!S)return;
  sc.style.setProperty('--lv',R.lv.toFixed(1));
  var flow=R.phase=='win'?0:R.phase=='flood'?40:Math.min(40,12+R.wrong*8);
+ R.flow=flow;
  var stEl=$('rsStream'+R.k);if(stEl){stEl.style.setProperty('--fw',flow+'px');stEl.style.display=flow?'':'none';sc.querySelector('.rs-splash').style.display=flow?'':'none'}
- /* Thú cưng đứng trên sàn, nước dâng cao thì nổi lên theo mặt nước (đầu vẫn nhô lên) */
- var mb=Math.max(0,Math.min(56,R.lv*0.87-28));sc.style.setProperty('--mb',mb+'%');
+ /* Dáng: nước dưới 50% đang bơi, trên 50% hoảng hốt, được cứu thì vui vẻ (trả lời đúng / sai: vui / hoảng trong chốc lát) */
+ var m=R.mt?(R.mood=='happy'||R.mood=='win'?'happy':'panic'):R.phase=='win'?'happy':(R.lv>=50||R.phase=='flood')?'panic':'swim';
+ if(m!=R.pose)setPose(R,m);
+ /* Thú cưng nổi theo mặt nước: mặt nước cắt ngang thân ở mức wl; nước rút hết thì đứng trên sàn */
+ var man=$('rsMan'+R.k),H=sc.clientHeight,fl=H*FLOOR/100,lvPx=fl+R.lv/100*(H-fl);
+ if(man){var ph=man.offsetHeight,b=Math.max(fl,lvPx-PETS[R.pet][m].wl*ph);man.style.bottom=b+'px';sc.style.setProperty('--hb',(b+ph*.97)+'px')}
  sc.classList.toggle('danger',R.phase!='win'&&R.lv>75);
  var t=$('rsLvTxt'+R.k);if(t)t.textContent='💧 '+Math.round(R.lv)+'%';
- if(!R.mt){var m=R.phase=='win'?'win':R.lv>60?'sad':'idle';if(m!=R.mood)setMood(R,m)}
 }
-function setMood(R,m){R.mood=m;var e=$('rsMan'+R.k);if(e)e.innerHTML=petSVG(R.pet,m)}
-function mood(R,m,ms){setMood(R,m);clearTimeout(R.mtT);var me=S;R.mt=1;R.mtT=setTimeout(function(){if(S===me){R.mt=0;R.mood=''}},ms)}
+function setPose(R,m){R.pose=m;R.fr=0;R.fd=1;var e=$('rsMan'+R.k);if(!e)return;e.style.setProperty('--ar',PETS[R.pet][m].ar);var i=e.querySelector('.pet3');if(i){i.style.backgroundImage='url(pet-'+R.pet+'-'+m+'.webp'+PV+')';i.style.backgroundPosition='0 0'}}
+/* Chạy khung hình qua lại 0→5→0; hoảng hốt thì cử động nhanh hơn */
+function petFrame(R){var e=$('rsMan'+R.k);if(!e||!R.pose)return;R.fc=(R.fc||0)+1;if(R.pose=='swim'&&R.fc%2)return;
+ R.fr+=R.fd;if(R.fr>=PF-1||R.fr<=0)R.fd=-R.fd;R.fr=Math.max(0,Math.min(PF-1,R.fr));var i=e.querySelector('.pet3');if(i)i.style.backgroundPosition=(R.fr/(PF-1)*100)+'% 0'}
+/* Tiếng kêu: nước dưới 50% thỉnh thoảng kêu khẽ; trên 50% kêu nhanh và to dần theo mực nước */
+function petCall(R,now){
+ if(S.phase!='play'||R.phase!='play')return;
+ if(!R.callT){R.callT=now+2500;return}if(now<R.callT)return;
+ var p=Math.max(0,(R.lv-50)/50),v,u,gap;
+ if(R.lv<50){v=.2;u=0;gap=rnd(4500,7000)}else{v=.45+.55*p;u=.3+.7*p;gap=(2200-1650*p)*rnd(.85,1.15)}
+ R.callT=now+gap;snd(R.pet=='cat'?'meow':'bark',{v:v,u:u});
+}
+function rnd(a,b){return a+Math.random()*(b-a)}
+function setMood(R,m){R.mood=m;render(R)}
+function mood(R,m,ms){R.mt=1;setMood(R,m);clearTimeout(R.mtT);var me=S;R.mtT=setTimeout(function(){if(S===me){R.mt=0;R.mood=''}},ms)}
 function anim(R,c){var e=$('rsMan'+R.k);if(!e)return;e.classList.remove('hop','shake');void e.offsetWidth;e.classList.add(c)}
 
 /* ---------- Kết thúc ---------- */
@@ -405,13 +472,13 @@ function end(k,ok){
  if(S.turn){
   var wt=ok?k:1-k,why=ok?(k?'Đội Đỏ':'Đội Xanh')+' mở đủ '+VALVES+' van, cứu được '+PETNAME[R.pet]+' trước!':(k?'Phòng Đội Đỏ':'Phòng Đội Xanh')+(R.wrong>MAXW?' đã trả lời sai quá '+MAXW+' câu.':' đã ngập kín.');
   var all=S.T[0].concat(S.T[1]),res=all.map(function(p){var s=S.ps[p.n]||{xp:0,best:0},t=S.T[0].indexOf(p)>=0?0:1;return A.award(p.n,{xp:s.xp+(t==wt?50:0),streak:s.best,badges:t==wt?['rescue']:[]})});
-  var tb=function(t){var RR=S.rooms[t];return '<div style="flex:1;min-width:150px"><div style="width:110px;height:180px;margin:0 auto">'+petSVG(RR.pet,t==wt?'win':'sad')+'</div><b style="color:'+(t?'#FF9F9F':'#7FB8FF')+'">'+(t?'🔴 Đội Đỏ':'🔵 Đội Xanh')+(t==wt?' 🏆':'')+'</b><div class="small">'+S.T[t].map(function(p){return AVH(p.e)+' '+esc(p.n)}).join(', ')+'</div><p style="margin:2px 0">🔧 '+RR.open+'/'+VALVES+' van · ❌ '+RR.wrong+' câu sai</p></div>'};
+  var tb=function(t){var RR=S.rooms[t];return '<div style="flex:1;min-width:150px"><div style="margin:0 auto 4px">'+petPic(RR.pet,t==wt?'happy':'panic',140)+'</div><b style="color:'+(t?'#FF9F9F':'#7FB8FF')+'">'+(t?'🔴 Đội Đỏ':'🔵 Đội Xanh')+(t==wt?' 🏆':'')+'</b><div class="small">'+S.T[t].map(function(p){return AVH(p.e)+' '+esc(p.n)}).join(', ')+'</div><p style="margin:2px 0">🔧 '+RR.open+'/'+VALVES+' van · ❌ '+RR.wrong+' câu sai</p></div>'};
   document.getElementById('app').innerHTML=A.confetti(30)+'<section class="hero center result win"><h1 class="title sm">🏆 '+(wt?'ĐỘI ĐỎ':'ĐỘI XANH')+' THẮNG!</h1><p>'+why+'</p><div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">'+tb(0)+tb(1)+'</div></section>'
    +'<div class="rewards">'+all.map(function(p,i){return A.rewardHTML(p.n,p.e,res[i])}).join('')+'</div><div class="cta"><button class="btn big" data-act="start">↻ Chơi lại</button><button class="btn ghost" data-act="menu">Đổi trò chơi</button></div>';
   A.celebrate(res);S=null;return;
  }
  var p=S.p,res1=A.award(p.n,{xp:S.xp+(ok?50:0),streak:S.best,badges:ok?['rescue']:[]}),why1=R.wrong>MAXW?'Đã trả lời sai quá '+MAXW+' câu.':'Nước đã ngập kín căn phòng.';
- document.getElementById('app').innerHTML=(ok?A.confetti(30):'')+'<section class="hero center result'+(ok?' win':'')+'"><div style="width:130px;height:210px;margin:0 auto">'+petSVG(R.pet,ok?'win':'sad')+'</div>'
+ document.getElementById('app').innerHTML=(ok?A.confetti(30):'')+'<section class="hero center result'+(ok?' win':'')+'"><div style="margin:0 auto 6px">'+petPic(R.pet,ok?'happy':'panic',180)+'</div>'
   +(ok?'<h1 class="title sm">🌊 GIẢI CỨU THÀNH CÔNG!</h1><p>'+AVH(p.e)+' '+esc(p.n)+' đã mở đủ '+VALVES+' van thoát nước, cứu được '+PETNAME[R.pet]+'! Đúng '+R.ok+' câu, sai '+R.wrong+' câu.</p>'
    :'<h1 class="title sm">Giải cứu chưa thành công!</h1><p>'+why1+' Đã mở '+R.open+'/'+VALVES+' van. '+PETNAME[R.pet].replace(/^./,function(c){return c.toUpperCase()})+' vẫn đang chờ em, ôn lại bài và thử lại nhé!</p>')
   +'</section><div class="rewards">'+A.rewardHTML(p.n,p.e,res1)+'</div><div class="cta"><button class="btn big" data-act="start">↻ Chơi lại</button><button class="btn ghost" data-act="menu">Đổi trò chơi</button></div>';

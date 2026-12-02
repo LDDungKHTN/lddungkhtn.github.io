@@ -81,8 +81,57 @@ function milBad(){var t=AC.currentTime;pad([233,277,349],t,0.6,0.14,1000,0.03);p
 /* Nhanh như chớp: tiếng "tia điện" khi đúng, tích tắc mỗi giây */
 function zap(){var t=AC.currentTime;tone(300,t,0.18,'sawtooth',0.18,2400);noise(t,0.15,0.25,4000,2);[1319,1760].forEach(function(f,i){tone(f,t+0.12+i*0.08,0.35,'square',0.06)})}
 function tick(){var t=AC.currentTime;tone(2000,t,0.03,'square',0.05);tone(1000,t,0.05,'triangle',0.08)}
+/* ---- Giải cứu thú cưng: tiếng mèo, tiếng chó, van cót két, nước rút ----
+   a.v: độ to (0..1), a.u: mức hoảng (0..1) – hoảng càng nhiều tiếng càng cao, gấp */
+function meow(a){
+ a=a||{};var t=AC.currentTime,v=(a.v==null?.5:a.v)*.5,u=a.u||0,d=.55-u*.2,f0=520+u*220+Math.random()*60;
+ var o=AC.createOscillator(),o2=AC.createOscillator(),lp=AC.createBiquadFilter(),bp=AC.createBiquadFilter(),gn=AC.createGain(),vib=AC.createOscillator(),vg=AC.createGain();
+ o.type='sawtooth';o2.type='triangle';
+ o.frequency.setValueAtTime(f0,t);o.frequency.linearRampToValueAtTime(f0*1.65,t+d*.3);o.frequency.linearRampToValueAtTime(f0*1.05,t+d);
+ o2.frequency.setValueAtTime(f0*2,t);o2.frequency.linearRampToValueAtTime(f0*3.3,t+d*.3);o2.frequency.linearRampToValueAtTime(f0*2.1,t+d);
+ vib.frequency.value=7+u*5;vg.gain.value=f0*.03;vib.connect(vg);vg.connect(o.frequency);
+ /* m-e-o: miệng khép → mở rộng → khép lại */
+ lp.type='lowpass';lp.Q.value=6;lp.frequency.setValueAtTime(700,t);lp.frequency.linearRampToValueAtTime(3200,t+d*.35);lp.frequency.linearRampToValueAtTime(900,t+d);
+ bp.type='bandpass';bp.frequency.value=1600;bp.Q.value=1.2;
+ gn.gain.setValueAtTime(0.0001,t);gn.gain.exponentialRampToValueAtTime(v,t+.05);gn.gain.setValueAtTime(v,t+d*.6);gn.gain.exponentialRampToValueAtTime(0.0001,t+d);
+ o.connect(lp);o2.connect(bp);bp.connect(lp);lp.connect(gn);gn.connect(OUT);
+ [o,o2,vib].forEach(function(x){x.start(t);x.stop(t+d+.05)});
+}
+function bark(a){
+ a=a||{};var t0=AC.currentTime,v=(a.v==null?.5:a.v)*.7,u=a.u||0,n=u>.5&&Math.random()<.6?2:1;
+ for(var i=0;i<n;i++){
+  var t=t0+i*(.2-u*.05),f=300+u*120+Math.random()*40;
+  var o=AC.createOscillator(),lp=AC.createBiquadFilter(),gn=AC.createGain();
+  o.type='sawtooth';o.frequency.setValueAtTime(f*1.25,t);o.frequency.exponentialRampToValueAtTime(f*.55,t+.16);
+  lp.type='lowpass';lp.Q.value=4;lp.frequency.setValueAtTime(2400,t);lp.frequency.exponentialRampToValueAtTime(500,t+.16);
+  gn.gain.setValueAtTime(0.0001,t);gn.gain.exponentialRampToValueAtTime(v,t+.012);gn.gain.exponentialRampToValueAtTime(0.0001,t+.18);
+  o.connect(lp);lp.connect(gn);gn.connect(OUT);o.start(t);o.stop(t+.22);
+  noise(t,.12,v*.55,1100,1.2);
+ }
+}
+/* Van tay quay rít cót két: chuỗi "hạt" âm thanh ngắn (cọ xát kim loại) + tiếng rền thấp, kết thúc bằng tiếng cạch */
+function creak(d){
+ d=d||1.1;var t0=AC.currentTime,bp=AC.createBiquadFilter(),gm=AC.createGain();
+ bp.type='bandpass';bp.frequency.value=1300;bp.Q.value=2.5;gm.gain.value=.9;bp.connect(gm);gm.connect(OUT);
+ var t=t0,i=0;
+ while(t<t0+d){
+  var f=240+170*Math.sin(i*.13)+90*Math.sin(i*.041)+Math.random()*50,o=AC.createOscillator(),g=AC.createGain(),v=.06+.12*Math.random();
+  o.type='sawtooth';o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(f*1.08,t+.03);
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.004);g.gain.exponentialRampToValueAtTime(0.0001,t+.035);
+  o.connect(g);g.connect(bp);o.start(t);o.stop(t+.04);
+  t+=.018+Math.random()*.016+(Math.random()<.08?.09:0);i++;
+ }
+ tone(85,t0,d,'sawtooth',.05,70);
+ noise(t0+d,.08,.35,2200,3);tone(160,t0+d,.12,'square',.08,90);
+}
+/* Nước rút xuống cống: ùng ục */
+function gurgle(){
+ var t=AC.currentTime;
+ for(var i=0;i<9;i++){var tt=t+i*.09+Math.random()*.05;tone(140+Math.random()*160,tt,.09,'sine',.18,60+Math.random()*40)}
+ noise(t,1,.18,420,.8,'lowpass');
+}
 function g(f){return function(a){try{if(on&&ac())f(a)}catch(e){}}}
-window.SND={milQ:g(milQ),bedOn:g(bedOn),bedOff:function(){bedOff()},milLock:g(milLock),milOk:g(milOk),milBad:g(milBad),zap:g(zap),tick:g(tick),beat:g(beat),ok:g(clap),bad:g(crash),crash:g(crash),clap:g(clap),step:g(step),win:g(win),buzz:g(buzz),sad:g(sad),happy:g(happy),tap:g(tap),badge:g(badge),
+window.SND={milQ:g(milQ),bedOn:g(bedOn),bedOff:function(){bedOff()},milLock:g(milLock),milOk:g(milOk),milBad:g(milBad),zap:g(zap),tick:g(tick),beat:g(beat),ok:g(clap),bad:g(crash),crash:g(crash),clap:g(clap),step:g(step),win:g(win),buzz:g(buzz),sad:g(sad),happy:g(happy),tap:g(tap),badge:g(badge),meow:g(meow),bark:g(bark),creak:g(creak),gurgle:g(gurgle),
  isOn:function(){return on},
  toggle:function(){on=!on;if(!on)bedOff();try{localStorage.setItem('kh7_snd2',on?'on':'off')}catch(e){}show();if(on&&ac())tap();return on}};
 var btn=document.getElementById('sndBtn');

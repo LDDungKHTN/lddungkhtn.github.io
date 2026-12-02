@@ -61,6 +61,9 @@ function alienSVG(){
  +'<ellipse cx="60" cy="66" rx="3" ry="4.5" fill="#0E1A12"/>'
  +'<circle cx="48" cy="22" r="3" fill="#D9FFB0" opacity=".7"/><circle cx="20" cy="30" r="6" fill="#4BE04A"/><circle cx="102" cy="24" r="5" fill="#4BE04A"/></svg>';
 }
+var RETICLE='<svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor"><g class="rt-o"><circle cx="50" cy="50" r="45" stroke-width="3.5" stroke-dasharray="22 13.3"/></g>'
+ +'<circle cx="50" cy="50" r="27" stroke-width="2.5"/><path d="M50 1v20M50 79v20M1 50h20M79 50h20" stroke-width="4" stroke-linecap="round"/>'
+ +'<path d="M43 50h-7M57 50h7M50 43v-7M50 57v7" stroke-width="2"/><circle cx="50" cy="50" r="3" fill="currentColor" stroke="none"/></svg>';
 function alienIcon(){return '<span style="display:inline-block;width:30px;height:30px;vertical-align:middle">'+alienSVG()+'</span>'}
 
 var CSS=''
@@ -93,8 +96,17 @@ var CSS=''
 +'.sp-rock .rk{position:relative;width:clamp(60px,13vh,120px);height:clamp(60px,13vh,120px);animation:spfloat 3.2s ease-in-out infinite}'
 +'.sp-lane:nth-child(2) .rk{animation-delay:-.8s}.sp-lane:nth-child(3) .rk{animation-delay:-1.6s}.sp-lane:nth-child(4) .rk{animation-delay:-2.4s}'
 +'.sp-rock .rk>svg{transition:transform .4s,opacity .4s}'
-+'.sp-rock .ring{position:absolute;display:block;left:-9px;top:-9px;width:calc(100% + 18px)!important;height:calc(100% + 18px)!important;margin:0;padding:0;border-radius:50%;background:conic-gradient(#7CFFEA calc(var(--p,0)*1turn),rgba(255,255,255,.08) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));opacity:0;transition:opacity .2s}'
-+'.sp-lane.on .ring{opacity:1}'
+/* Hồng tâm nhắm bắn: mờ → rõ dần theo thời gian giữ, nhấp nháy nhanh dần, khoá rõ hẳn khi bắn */
++'.sp-rock .ring{position:absolute;display:block;z-index:3;left:-16px;top:-16px;width:calc(100% + 32px)!important;height:calc(100% + 32px)!important;margin:0;padding:0;pointer-events:none;color:#ff3b3b;opacity:0;transform:scale(calc(1.4 - .4 * var(--p,0)));transition:opacity .15s,transform .12s;filter:drop-shadow(0 0 3px #ff3b3b) drop-shadow(0 0 9px rgba(255,60,60,.7))}'
++'.sp-rock .ring svg{display:block;width:100%;height:100%;overflow:visible;animation:sprtblink calc(.75s - .55s * var(--p,0)) ease-in-out infinite}'
++'.sp-rock .ring .rt-o{transform-origin:50px 50px;animation:sprtspin 2.6s linear infinite}'
++'.sp-lane.on .ring{opacity:calc(.15 + .85 * var(--p,0))}'
++'.sp-rock.lock .ring{opacity:1!important;transform:scale(1);color:#ff1a1a}.sp-rock.lock .ring svg{animation:sprtlock .3s ease-out}'
++'.sp-rock.blast .ring{opacity:0!important;transition:opacity .35s .35s}'
++'@keyframes sprtblink{0%,100%{opacity:1}50%{opacity:.25}}@keyframes sprtspin{to{transform:rotate(360deg)}}@keyframes sprtlock{0%{transform:scale(1.5);opacity:.4}60%{transform:scale(.9);opacity:1}100%{transform:scale(1)}}'
+/* Lớp 3D phủ sân: nằm trên Trái Đất, dưới chữ đáp án và hồng tâm */
++'.sp-3df{position:absolute;left:0;top:0;width:100%;height:100%;z-index:1;pointer-events:none}'
++'.s3f .sp-rock .rk>svg,.s3f .sp-rock .al,.s3f .sp-atk>svg{visibility:hidden}.s3f .sp-rock.blast .rk::after{display:none}'
 +'.sp-rock .al{position:absolute;inset:6%;opacity:0;transform:scale(.3);transition:transform .45s,opacity .45s}'
 +'.sp-rock>span{background:#fff;color:#14204a;border-radius:12px;padding:4px 8px;font-weight:800;font-size:clamp(16px,2.3vw,28px);line-height:1.18;text-align:center;box-shadow:0 3px 8px rgba(0,0,0,.35);border:2px solid #14204a;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;max-width:100%}'
 +'.sp-rock b{position:absolute;left:-2px;top:-4px;z-index:2;background:#7c3aed;color:#fff;border-radius:50%;width:28px;height:28px;font-size:16px;display:flex;align-items:center;justify-content:center}'
@@ -116,6 +128,9 @@ var CSS=''
 +'.sp-ship .body{width:100%;height:100%;filter:drop-shadow(0 0 10px rgba(120,200,255,.45));transition:transform .15s;transform-origin:50% 80%}'
 +'.sp-fire{animation:spflame .12s infinite alternate;transform-origin:60px 132px}@keyframes spflame{to{transform:scaleY(1.25)}}'
 +'.sp-ship.fire .body{animation:sprecoil .3s}@keyframes sprecoil{40%{transform:translateY(8%)}}'
+/* Phi thuyền 3D: khung vẽ rộng hơn thân để chứa cánh nghiêng và ngọn lửa dài */
++'.sp-ship.s3{bottom:17%}.sp-ship .body.is3d{position:relative;filter:none}.sp-ship .body.is3d>svg{display:none}'
++'.sp-3d{position:absolute;left:-30%;top:-22%;width:160%;height:190%;pointer-events:none;filter:drop-shadow(0 0 12px rgba(255,150,60,.35))}'
 /* Tia laser */
 +'.sp-laser{position:absolute;z-index:4;width:8px;margin-left:-4px;border-radius:4px;background:linear-gradient(#fff,#7CFFEA 30%,#00E5FF);box-shadow:0 0 12px #00E5FF,0 0 26px #00E5FF;transform-origin:bottom;animation:splaser .45s forwards;pointer-events:none}'
 +'@keyframes splaser{0%{transform:scaleY(0);opacity:1}40%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0}}'
@@ -215,6 +230,8 @@ function start(){
   +'<big id="spCount"></big><button class="btn" data-act="spgo">▶ Bắt đầu</button></div></div>'
   +'</div></div>';
  S.sides.forEach(bindPointer);
+ /* Thay bản vẽ phẳng bằng phi thuyền 3D (nếu máy hỗ trợ WebGL; không thì giữ hình 2D) */
+ if(window.DTKSHIP3D)S.sides.forEach(function(sd){var b=document.querySelector('#spShip'+sd.k+' .body');if(b)DTKSHIP3D.mount(b);if(DTKSHIP3D.field)DTKSHIP3D.field($('spH'+sd.k))});
  if(cam)camStart();
  loop();
 }
@@ -366,7 +383,7 @@ function next(){
   /* Đối kháng: thiên thạch nằm ngay dưới khung câu hỏi của phe */
   if(S.vs)$('spL'+k).style.top=(card.offsetTop+card.offsetHeight)+'px';
   var seed=Math.floor(Math.random()*90);
-  $('spL'+k).innerHTML=labels.map(function(t,j){return '<div class="sp-lane" data-l="'+j+'"><div class="sp-rock" id="spR'+k+'_'+j+'"><b>'+'ABCD'[j]+'</b><div class="rk"><i class="ring"></i>'+rockSVG(seed+j*17+k*7)+(A.judge(q,sd.vals[j])?'<div class="al">'+alienSVG()+'</div>':'')+'</div><span>'+esc(t)+'</span></div></div>'}).join('');
+  $('spL'+k).innerHTML=labels.map(function(t,j){return '<div class="sp-lane" data-l="'+j+'"><div class="sp-rock" id="spR'+k+'_'+j+'"><b>'+'ABCD'[j]+'</b><div class="rk"><i class="ring">'+RETICLE+'</i>'+rockSVG(seed+j*17+k*7)+(A.judge(q,sd.vals[j])?'<div class="al">'+alienSVG()+'</div>':'')+'</div><span>'+esc(t)+'</span></div></div>'}).join('');
   $('spFb'+k).className='sp-fb';var wt=$('spW'+k);if(wt)wt.remove();
  });
  /* 2 đội: báo đổi lượt 2,5 giây để bạn tiếp theo vào trước camera */
@@ -391,7 +408,10 @@ function loop(){
    var prev=sd.ax;sd.ax+=(sd.tx-sd.ax)*0.18;var v=sd.ax-prev;sd.vx+=(v-sd.vx)*0.35;
    var want=Math.max(-24,Math.min(24,sd.vx*1400));sd.tilt+=(want-sd.tilt)*0.2;
    var sh=$('spShip'+sd.k);
-   if(sh){sh.style.left=shipPct(sd.ax)+'%';var bd=sh.querySelector('.body');if(bd&&!sh.classList.contains('fire'))bd.style.transform='rotate('+sd.tilt.toFixed(2)+'deg) scaleX('+(1-Math.abs(sd.tilt)/80).toFixed(3)+')'}
+   if(sh){sh.style.left=shipPct(sd.ax)+'%';var bd=sh.querySelector('.body');
+    /* Phi thuyền 3D: tự nghiêng lượn và điều khiển lửa đẩy; bản vẽ 2D dự phòng thì xoay bằng CSS */
+    if(bd&&bd.__s3){bd.__s3.motion(sd.vx,sd.tilt);bd.style.transform=''}
+    else if(bd&&!sh.classList.contains('fire'))bd.style.transform='rotate('+sd.tilt.toFixed(2)+'deg) scaleX('+(1-Math.abs(sd.tilt)/80).toFixed(3)+')'}
    var lane=laneOf(sd.ax,sd.n);sd.lane=lane;
    var ls=$('spL'+sd.k);if(ls)[].forEach.call(ls.children,function(l,j){l.classList.toggle('on',j==lane&&act&&!sd.fired)});
    if(!act||!sd.n||sd.fired)return;
@@ -423,6 +443,8 @@ function fire(sd,lane){
  var x=sr.left+sr.width/2-fr.left,y1=rr.top+rr.height/2-fr.top,y2=sr.top+sr.height*0.12-fr.top;
  var lz=document.createElement('div');lz.className='sp-laser';lz.style.left=x+'px';lz.style.top=y1+'px';lz.style.height=Math.max(10,y2-y1)+'px';field.appendChild(lz);
  sh.classList.remove('fire');void sh.offsetWidth;sh.classList.add('fire');snd('zap');
+ var b3=sh.querySelector('.body');if(b3&&b3.__s3)b3.__s3.fire();
+ rk.classList.add('lock');var rg0=rk.querySelector('.ring');if(rg0)rg0.style.setProperty('--p',1);
  setTimeout(function(){if(lz.parentNode)lz.remove();sh.classList.remove('fire')},600);
  sd.vals.forEach(function(v,j){if(j!=lane&&j!=good){var e=$('spR'+k+'_'+j);if(e)e.classList.add('dim')}});
  setTimeout(function(){

@@ -26,7 +26,7 @@
     var k1=new T.DirectionalLight(0xffffff,.95);k1.position.set(-.5,1,.8);s3.add(k1);
     var k2=new T.DirectionalLight(0xbfe4ff,.8);k2.position.set(.7,.6,-.6);s3.add(k2);
     /* mặt nước */
-    var surfM=new T.MeshPhongMaterial({color:0x2c8ae6,emissive:0x082f66,specular:0xffffff,shininess:110,transparent:true,opacity:.92,side:T.DoubleSide});
+    var surfM=new T.MeshPhongMaterial({color:0x25517a,emissive:0x000000,specular:0x9fd4ff,shininess:140,transparent:true,opacity:.92,side:T.DoubleSide});
     var surf=new T.Mesh(new T.PlaneGeometry(1,1,1,1),surfM);s3.add(surf);
     /* dòng nước: ống ngoài có vân nước chảy + lõi sáng */
     var sg=new T.CylinderGeometry(1,1,1,24,10,true);sg.translate(0,-.5,0);

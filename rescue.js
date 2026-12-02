@@ -57,18 +57,18 @@ var CSS=''
 +'.rs-drain{position:absolute;bottom:calc(var(--floor) - 4px);width:min(7%,30px);height:22px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(rgba(10,40,90,.9),rgba(10,40,90,0) 70%);z-index:6;opacity:0;transition:opacity .4s}'
 +'.rs-drain.on{opacity:1;animation:rsspin 1.2s linear infinite}'
 /* Nhân vật */
-+'.rs-man{position:absolute;left:46%;transform:translateX(-50%);width:min(66%,calc(var(--ar,1.3) * 32cqh));height:auto;aspect-ratio:var(--ar,1.3);bottom:var(--floor);z-index:4;transition:bottom .25s linear}'
++'.rs-man{position:absolute;left:46%;transform:translateX(-50%);width:min(46%,calc(var(--ar,1.3) * 21cqh));height:auto;aspect-ratio:var(--ar,1.3);bottom:var(--floor);z-index:4;transition:bottom .25s linear}'
 +'.rs-scene{container-type:size}'
 /* sàn: 10 van xếp 2 hàng cho van to, dễ nhìn */
 +'.rs-floor{display:grid!important;grid-template-columns:repeat(5,1fr);grid-template-rows:1fr 1fr;place-items:center;padding:2px 3%!important}'
 +'.rs-floor .rs-valve{width:92%;height:auto;max-height:94%;aspect-ratio:1}'
-+'.rs-scene .rs-help{font-size:min(13px,5cqw);padding:2px 6px}'
++'.rs-scene .rs-help{display:none}'
 /* Thú cưng 3D (ảnh tách từ video): 6 khung hình nối tiếp chạy qua lại như đang cử động */
 +'.rs-man .pet3{display:block;width:100%;height:100%;background-repeat:no-repeat;background-size:600% 100%;filter:drop-shadow(0 5px 6px rgba(0,0,0,.35))}'
 /* Nước 3D: canvas nằm sau thú cưng; khối nước phía trước trong suốt, có vân sáng lăn tăn */
 +'.rs-3d{position:absolute;left:0;top:0;width:100%;height:100%;z-index:3;pointer-events:none}'
 +'.w3 .rs-stream,.w3 .rs-splash,.w3 .rs-water::before{display:none}'
-+'.w3 .rs-water{background:linear-gradient(rgba(60,160,250,.5),rgba(18,80,190,.82));box-shadow:inset 0 2px 0 rgba(220,245,255,.85),inset 0 8px 14px rgba(160,220,255,.35)}'
++'.w3 .rs-water{background:linear-gradient(rgba(38,128,228,.74),rgba(30,108,212,.84));box-shadow:inset 0 2px 0 rgba(220,245,255,.85),inset 0 8px 14px rgba(160,220,255,.35)}'
 +'.rs-water::after{content:"";position:absolute;inset:0;opacity:.4;mix-blend-mode:screen;pointer-events:none;background:radial-gradient(ellipse 26px 9px at 20px 10px,rgba(255,255,255,.55),transparent 70%) 0 0/68px 38px,radial-gradient(ellipse 20px 8px at 52px 30px,rgba(200,240,255,.5),transparent 70%) 0 0/88px 44px;animation:rscaus 7s linear infinite}'
 +'@keyframes rscaus{to{background-position:68px 38px,-88px 44px}}'
 +'.rs-man .avh.full{display:block}'

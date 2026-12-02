@@ -158,7 +158,7 @@ function stars(l){return '<span class="stars" aria-label="'+LVN[l-1]+'">'+'★�
 function setScreen(n){if(window.SND&&SND.bedOff)SND.bedOff();if(window.DTKSAY&&n!='play'&&n!='sack')DTKSAY.stop();if(n!='play'&&window.DTKSACK&&DTKSACK.gcam)DTKSACK.gcam.stop();document.body.setAttribute('data-scr',n);document.body.removeAttribute('data-game');document.body.classList.remove('tight','tighter');document.body.classList.toggle('playing',n=='play'||n=='sack');window.scrollTo(0,0)}
 
 /* ================= CHỈ CHƠI KHI CÓ INTERNET ================= */
-var APPV=82;
+var APPV=83;
 function netGate(){
  var off=navigator.onLine===false,o=document.getElementById('offline');
  if(off&&!o){o=document.createElement('div');o.id='offline';o.className='offline';o.setAttribute('role','alertdialog');
@@ -695,7 +695,7 @@ function sqPose(p){var a=$('#sqav');if(a)a.setAttribute('data-pose',p)}
 /* Nhảy như trong video: ngồi thủ thế → bật người vung tay, co gối, bay vòng cung → khuỵu gối tiếp đất → đứng dậy (≈ 0,9 giây) */
 function sqAvTo(el,anim){
  var a=$('#sqav');if(!a||!el)return;
- var x1=el.offsetLeft+el.offsetWidth/2,y1=el.offsetTop+el.offsetHeight*.55;
+ var x1=el.offsetLeft+el.offsetWidth/2,y1=el.offsetTop+el.offsetHeight*.82;
  a.style.transition='none';
  if(!anim||!a.animate){a.style.left=x1+'px';a.style.top=y1+'px';return}
  var x0=parseFloat(a.style.left)||x1,y0=parseFloat(a.style.top)||y1,me=Q;

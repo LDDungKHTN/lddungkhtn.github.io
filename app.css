@@ -705,3 +705,105 @@ body[data-game=squid] .sq-av i{bottom:-4px}
 .say-btn:hover,.say-btn:focus-visible{background:#1d4fd8;outline:none;box-shadow:0 0 0 3px #FFE27A}
 .say-btn:active{transform:scale(.92)}
 .sk-q small .say-btn,.rs-q small .say-btn{width:28px;height:28px;font-size:14px;margin-left:4px}
+/* ===== Vượt cầu sinh tồn – sân chơi “nhảy đá qua suối trong rừng” (v82) ===== */
+body[data-game=squid] .sq-view.sq-brook{background:#1d3b28}
+body[data-game=squid] .sq-brook::before,body[data-game=squid] .sq-brook::after{content:none}
+body[data-game=squid] .sq-brook .sq-cliff,body[data-game=squid] .sq-brook .sq-pit{display:none}
+body[data-game=squid] .sq-brook .sq-sky{z-index:0;background:radial-gradient(ellipse 45% 22% at 50% 4%,rgba(255,250,220,.95),rgba(255,245,200,0) 70%),linear-gradient(180deg,#e4f1ea 0%,#bfdccf 12%,#88b49a 22%,#4f7d5c 34%,#2c5238 50%,#1d3b28 100%)}
+body[data-game=squid] .sq-brook .sq-sky::before{content:none}
+.sq-hills{position:absolute;left:0;right:0;top:4%;height:30%;z-index:0;pointer-events:none;
+ background:radial-gradient(ellipse 30% 55% at 18% 100%,#5e8d6c 0 60%,transparent 62%),radial-gradient(ellipse 34% 70% at 52% 100%,#6f9c7b 0 60%,transparent 62%),radial-gradient(ellipse 30% 60% at 86% 100%,#5a876a 0 60%,transparent 62%),radial-gradient(ellipse 40% 40% at 50% 90%,rgba(235,245,238,.75),transparent 70%);opacity:.9}
+.sq-river{position:absolute;left:0;right:0;top:20%;bottom:0;z-index:1;pointer-events:none;overflow:hidden;
+ -webkit-clip-path:polygon(40% 0,60% 0,95% 100%,5% 100%);clip-path:polygon(40% 0,60% 0,95% 100%,5% 100%);
+ background:linear-gradient(180deg,#d9f1ee 0%,#8fcfd0 12%,#4fa3b0 40%,#2f7f93 75%,#246a7f 100%)}
+.sq-river i{position:absolute;left:-10%;right:-10%;top:-120px;bottom:-120px;
+ background:repeating-linear-gradient(176deg,rgba(255,255,255,0) 0 26px,rgba(255,255,255,.32) 26px 30px,rgba(255,255,255,0) 30px 58px),repeating-linear-gradient(184deg,rgba(255,255,255,0) 0 40px,rgba(230,250,255,.22) 40px 43px,rgba(255,255,255,0) 43px 90px);
+ animation:sqflow 1.6s linear infinite}
+.sq-river i+i{opacity:.65;animation-duration:2.6s;filter:blur(1px)}
+@keyframes sqflow{from{transform:translateY(0)}to{transform:translateY(116px)}}
+.sq-bank{position:absolute;top:18%;bottom:0;width:52%;z-index:1;pointer-events:none;
+ background:radial-gradient(ellipse 22% 9% at 70% 30%,#3f6f3a 0 60%,transparent 62%),radial-gradient(ellipse 30% 10% at 40% 62%,#47803f 0 60%,transparent 62%),radial-gradient(ellipse 26% 9% at 75% 88%,#3d7236 0 60%,transparent 62%),
+  radial-gradient(ellipse 14% 6% at 82% 50%,#7b7f78 0 55%,transparent 60%),radial-gradient(ellipse 16% 6% at 88% 78%,#6d726b 0 55%,transparent 60%),
+  repeating-linear-gradient(115deg,rgba(0,0,0,.08) 0 3px,transparent 3px 16px),linear-gradient(180deg,#4e7c47 0%,#3a6a36 40%,#2c5a2b 100%)}
+.sq-bank.l{left:0;-webkit-clip-path:polygon(0 0,77% 0,9.6% 100%,0 100%);clip-path:polygon(0 0,77% 0,9.6% 100%,0 100%)}
+.sq-bank.r{right:0;transform:scaleX(-1);-webkit-clip-path:polygon(0 0,77% 0,9.6% 100%,0 100%);clip-path:polygon(0 0,77% 0,9.6% 100%,0 100%)}
+body[data-game=squid] .sq-brook .sq-mist{z-index:1;top:16%;bottom:auto;height:24%;opacity:.85;background:radial-gradient(ellipse 40% 50% at 50% 50%,rgba(240,250,246,.75),transparent 70%)}
+body[data-game=squid] .sq-brook .sq-track{z-index:3}
+/* Tảng đá rêu giữa dòng, có bọt nước quanh chân */
+body[data-game=squid] .sq-brook .stone{filter:drop-shadow(0 7px 0 #2e3a36) drop-shadow(0 14px 12px rgba(0,30,40,.55))}
+body[data-game=squid] .sq-brook .stone::before{background:radial-gradient(ellipse 60% 30% at 45% 12%,rgba(120,170,80,.95) 0 55%,transparent 60%),radial-gradient(circle at 28% 40%,rgba(255,255,255,.2) 0 7%,transparent 8%),radial-gradient(circle at 72% 64%,rgba(0,0,0,.18) 0 6%,transparent 7%),linear-gradient(170deg,#9aa49c 0%,#768078 45%,#4b544e 100%)}
+body[data-game=squid] .sq-brook .stone::after,body[data-game=squid] .sq-brook .sq-row.cur .stone::after{content:'';position:absolute;left:-10%;right:-10%;bottom:-12px;height:20px;z-index:-2;border-radius:50%;
+ background:radial-gradient(ellipse at 50% 50%,rgba(255,255,255,.9) 0 35%,rgba(255,255,255,.35) 55%,transparent 72%);animation:sqfoam 1.4s ease-in-out infinite alternate;box-shadow:none;width:auto}
+@keyframes sqfoam{from{transform:scaleX(.92);opacity:.75}to{transform:scaleX(1.06);opacity:1}}
+body[data-game=squid] .sq-brook .sq-row.past .stone.gone{opacity:0}
+body[data-game=squid] .sq-brook .plat{background:linear-gradient(180deg,#78b85a 0 26%,#5f9a45 26% 34%,#7a6a52 34%,#5a4b3a 100%);border-radius:40% 40% 18% 18% / 30% 30% 16% 16%;align-items:center;justify-content:center;padding:0 14px;font-size:clamp(11px,1.4vw,15px)}
+body[data-game=squid] .sq-brook .plat.fin{box-shadow:0 0 30px rgba(255,214,90,.75)}
+/* Nhân vật học sinh */
+body[data-game=squid] .sq-brook .sq-av{transform:translate(-50%,-96%);z-index:4}
+body[data-game=squid] .sq-brook .sq-av span{display:block;width:clamp(58px,calc(var(--H,90px) * .86),120px);filter:drop-shadow(0 3px 3px rgba(0,0,0,.45))}
+.sq-kid{display:block;width:100%;height:auto;overflow:visible}
+.sq-av.flip .sq-kid{transform:scaleX(-1)}
+.sq-kid g{transition:transform .14s ease-out}
+.sq-kid .k-up,.sq-kid .k-up2{transition:transform .14s ease-out}
+.sq-av[data-pose=stand] .k-af{transform:rotate(-6deg)}.sq-av[data-pose=stand] .k-ab{transform:rotate(8deg)}
+.sq-av[data-pose=crouch] .k-up,.sq-av[data-pose=crouch] .k-up2{transform:translateY(20px) rotate(10deg)}
+.sq-av[data-pose=crouch] .k-th{transform:translateY(8px) rotate(-70deg)}.sq-av[data-pose=crouch] .k-sh{transform:rotate(120deg)}
+.sq-av[data-pose=crouch] .k-arm{transform:rotate(38deg)}
+.sq-av[data-pose=leap] .k-up,.sq-av[data-pose=leap] .k-up2{transform:translateY(-2px) rotate(4deg)}
+.sq-av[data-pose=leap] .k-th{transform:rotate(-78deg)}.sq-av[data-pose=leap] .k-sh{transform:rotate(96deg)}
+.sq-av[data-pose=leap] .k-lb{transform:rotate(-50deg)}
+.sq-av[data-pose=leap] .k-af{transform:rotate(-118deg)}.sq-av[data-pose=leap] .k-ab{transform:rotate(-96deg)}
+.sq-av[data-pose=land] .k-up,.sq-av[data-pose=land] .k-up2{transform:translateY(12px) rotate(8deg)}
+.sq-av[data-pose=land] .k-th{transform:rotate(-46deg)}.sq-av[data-pose=land] .k-sh{transform:rotate(74deg)}
+.sq-av[data-pose=land] .k-arm{transform:rotate(-58deg)}
+.sq-av[data-pose=win] .k-af{transform:rotate(-165deg)}.sq-av[data-pose=win] .k-ab{transform:rotate(-150deg)}
+.sq-av[data-pose=win] .sq-kid{animation:sqhop .5s ease-in-out infinite alternate}
+@keyframes sqhop{to{transform:translateY(-10%)}}
+.sq-av[data-pose=fall] .k-af{transform:rotate(-150deg)}.sq-av[data-pose=fall] .k-ab{transform:rotate(-120deg)}
+.sq-av[data-pose=fall] .k-lf{transform:rotate(-30deg)}.sq-av[data-pose=fall] .k-lb{transform:rotate(25deg)}
+.sq-av[data-pose=fall] .k-mouth{transform:translate(0,1px) scaleY(-1);transform-origin:73px 38px}
+.sq-av.sink i{opacity:0}
+.sq-tag{position:absolute;left:50%;top:-6px;transform:translate(-50%,-100%);white-space:nowrap;font:800 11px/1.4 var(--fd,sans-serif);color:#fff;background:var(--tc,#F4B400);padding:0 8px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.4);max-width:160px;overflow:hidden;text-overflow:ellipsis}
+.sq-av.sink .sq-tag{display:none}
+/* Bọt nước */
+.sq-splash{position:absolute;z-index:5;width:0;height:0;pointer-events:none}
+.sq-splash i{position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#bfe9f2 60%,rgba(191,233,242,0) 72%);animation:sqdrop2 1s ease-out forwards}
+.sq-splash i:nth-child(1){--x:-46px;--y:-60px}.sq-splash i:nth-child(2){--x:46px;--y:-62px}.sq-splash i:nth-child(3){--x:-24px;--y:-86px}.sq-splash i:nth-child(4){--x:24px;--y:-84px}.sq-splash i:nth-child(5){--x:-62px;--y:-26px}.sq-splash i:nth-child(6){--x:62px;--y:-28px}
+.sq-splash.sm i{width:8px;height:8px;left:-4px;top:-4px;animation-duration:.55s}
+.sq-splash.sm i:nth-child(n){--x:calc(var(--sx,1) * 0px)}
+.sq-splash.sm i:nth-child(1){--x:-22px;--y:-14px}.sq-splash.sm i:nth-child(2){--x:22px;--y:-14px}.sq-splash.sm i:nth-child(3){--x:-12px;--y:-22px}.sq-splash.sm i:nth-child(4){--x:12px;--y:-22px}.sq-splash.sm i:nth-child(5){--x:-30px;--y:-6px}.sq-splash.sm i:nth-child(6){--x:30px;--y:-6px}
+@keyframes sqdrop2{0%{transform:translate(0,0) scale(.6);opacity:1}60%{transform:translate(var(--x),var(--y)) scale(1.1);opacity:1}100%{transform:translate(calc(var(--x) * 1.2),calc(var(--y) * .2 + 30px)) scale(.6);opacity:0}}
+/* Các bạn cổ vũ trên bờ */
+.sq-crowd{position:absolute;left:1%;bottom:3%;z-index:2;width:min(19%,180px);display:flex;flex-wrap:wrap;align-items:flex-end;pointer-events:none}
+.sq-crowd .sq-mate{width:33%;height:auto;margin:0 -4% -6% 0;filter:drop-shadow(0 3px 2px rgba(0,0,0,.4))}
+.sq-crowd .sq-mate.m3,.sq-crowd .sq-mate.m4{width:38%}
+.sq-mate g{transition:transform .2s}
+.sq-crowd.cheer .m-al{transform:rotate(150deg)}.sq-crowd.cheer .m-ar{transform:rotate(-150deg)}
+.sq-crowd.cheer .sq-mate{animation:sqcheer .3s ease-in-out 4 alternate}
+.sq-crowd.cheer .sq-mate:nth-child(2n){animation-delay:.12s}
+@keyframes sqcheer{to{transform:translateY(-14%)}}
+.sq-crowd.gasp .m-al{transform:rotate(165deg) translate(0,6px)}.sq-crowd.gasp .m-ar{transform:rotate(-165deg) translate(0,6px)}
+.sq-crowd.gasp .m-mo{transform:scaleY(-1);transform-origin:25px 20px}
+@media(max-width:640px){.sq-crowd{width:15%;bottom:1%}.sq-tag{font-size:10px}}
+
+/* ===== Nhân vật 3D (ảnh tách nền từ video tham khảo) ===== */
+body[data-game=squid] .sq-brook .sq-av span{width:auto;filter:none}
+.sq-kid3d{position:relative;display:block;width:calc(var(--H,90px) * .72);height:calc(var(--H,90px) * 1.55);min-height:110px;min-width:52px;max-height:240px}
+.sq-kid3d .k3{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:auto;opacity:0;filter:drop-shadow(0 4px 4px rgba(0,0,0,.45));pointer-events:none;user-select:none}
+.sq-kid3d .k3-stand{height:100%}
+.sq-kid3d .k3-crouch{height:58%}
+.sq-kid3d .k3-leap{height:66%;bottom:12%}
+.sq-av[data-pose=stand] .k3-stand,.sq-av[data-pose=win] .k3-stand{opacity:1}
+.sq-av[data-pose=crouch] .k3-crouch,.sq-av[data-pose=land] .k3-crouch{opacity:1}
+.sq-av[data-pose=leap] .k3-leap,.sq-av[data-pose=fall] .k3-leap{opacity:1}
+.sq-av[data-pose=land] .k3-crouch{transform:translateX(-50%) scaleY(.94);transform-origin:50% 100%}
+.sq-av.flip .sq-kid3d{transform:scaleX(-1)}
+.sq-av[data-pose=win] .sq-kid3d{animation:sqhop .45s ease-in-out infinite alternate}
+.sq-av[data-pose=fall] .k3-leap{transform:translateX(-50%) rotate(-28deg);transform-origin:50% 60%}
+.sq-crowd.sq-crowd3d{display:block;width:min(24%,230px);left:0;bottom:2%}
+.sq-crowd3d img{display:block;width:100%;height:auto;filter:drop-shadow(0 4px 4px rgba(0,0,0,.4));transform-origin:50% 100%}
+.sq-crowd3d.cheer img{animation:sqcheer3 .28s ease-in-out 6 alternate}
+.sq-crowd3d.gasp img{animation:sqgasp .12s linear 6 alternate}
+@keyframes sqcheer3{to{transform:translateY(-6%) scale(1.02)}}
+@keyframes sqgasp{from{transform:translateX(-2px)}to{transform:translateX(2px)}}
+@media(max-width:640px){.sq-crowd.sq-crowd3d{width:22%}}

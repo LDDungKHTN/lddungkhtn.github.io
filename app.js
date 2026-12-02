@@ -158,7 +158,7 @@ function stars(l){return '<span class="stars" aria-label="'+LVN[l-1]+'">'+'★�
 function setScreen(n){if(window.SND&&SND.bedOff)SND.bedOff();if(window.DTKSAY&&n!='play'&&n!='sack')DTKSAY.stop();if(n!='play'&&window.DTKSACK&&DTKSACK.gcam)DTKSACK.gcam.stop();document.body.setAttribute('data-scr',n);document.body.removeAttribute('data-game');document.body.classList.remove('tight','tighter');document.body.classList.toggle('playing',n=='play'||n=='sack');window.scrollTo(0,0)}
 
 /* ================= CHỈ CHƠI KHI CÓ INTERNET ================= */
-var APPV=81;
+var APPV=82;
 function netGate(){
  var off=navigator.onLine===false,o=document.getElementById('offline');
  if(off&&!o){o=document.createElement('div');o.id='offline';o.className='offline';o.setAttribute('role','alertdialog');
@@ -674,11 +674,13 @@ function sqFitText(){
  });
 }
 function sqScene(){
- var n=Q.qs.length,h='<div class="sq-view" id="sqv"><div class="sq-sky" aria-hidden="true"></div><div class="sq-cliff l" aria-hidden="true"></div><div class="sq-cliff r" aria-hidden="true"></div><div class="sq-pit" aria-hidden="true"></div><div class="sq-mist" aria-hidden="true"></div><div class="sq-track" id="sqt">';
- h+='<div class="sq-row plat-row"><div class="plat start">🚩 XUẤT PHÁT</div></div>';
+ /* Sân chơi: con suối trong rừng chảy về phía người xem; các tảng đá giữa dòng; các bạn đứng trên bờ cổ vũ */
+ var n=Q.qs.length,h='<div class="sq-view sq-brook" id="sqv"><div class="sq-sky" aria-hidden="true"></div><div class="sq-hills" aria-hidden="true"></div><div class="sq-river" aria-hidden="true"><i></i><i></i></div><div class="sq-bank l" aria-hidden="true"></div><div class="sq-bank r" aria-hidden="true"></div><div class="sq-mist" aria-hidden="true"></div>'+(window.SQCROWD?SQCROWD():'')+'<div class="sq-track" id="sqt">';
+ h+='<div class="sq-row plat-row"><div class="plat start">🚩 BỜ SUỐI · XUẤT PHÁT</div></div>';
  for(var k=1;k<=n;k++)h+=sqRow(k);
- h+='<div class="sq-row plat-row"><div class="plat fin">🏆 ĐÍCH</div></div>';
- return h+'<div class="sq-av" id="sqav" aria-hidden="true"><span>'+AVH(Q.p.e,'idle','full')+'</span><i></i></div></div></div>';
+ h+='<div class="sq-row plat-row"><div class="plat fin">🏆 BỜ BÊN KIA</div></div>';
+ var tc=Q.turn?(Q.team?'#E74C3C':'#3B82F6'):'#F4B400';
+ return h+'<div class="sq-av" id="sqav" data-pose="stand" aria-hidden="true"><b class="sq-tag" style="--tc:'+tc+'">'+esc(Q.p.n)+'</b><span>'+(window.SQKID?SQKID():AVH(Q.p.e,'idle','full'))+'</span><i></i></div></div></div>';
 }
 /* Kích thước tầng theo chiều cao khung, dịch cầu để tầng hiện tại nằm gần đáy khung */
 function sqSize(){
@@ -689,13 +691,47 @@ function sqSize(){
 function sqShift(r,anim){var t=$('#sqt');if(!t)return;t.style.transition=anim?'transform .65s cubic-bezier(.4,0,.2,1)':'none';t.style.transform='translateY('+Math.max(0,r-1)*Q.H+'px)'}
 function sqRowEl(k){return $$('#sqt .sq-row')[k]}
 function sqStand(){var row=sqRowEl(Q.i);if(!row)return null;return row.querySelector('.plat')||row.querySelector('.stone.done')}
+function sqPose(p){var a=$('#sqav');if(a)a.setAttribute('data-pose',p)}
+/* Nhảy như trong video: ngồi thủ thế → bật người vung tay, co gối, bay vòng cung → khuỵu gối tiếp đất → đứng dậy (≈ 0,9 giây) */
 function sqAvTo(el,anim){
  var a=$('#sqav');if(!a||!el)return;
- a.style.transition=anim?'left .5s cubic-bezier(.3,.7,.4,1),top .5s cubic-bezier(.3,.7,.4,1)':'none';
- a.style.left=(el.offsetLeft+el.offsetWidth/2)+'px';a.style.top=(el.offsetTop+el.offsetHeight*.55)+'px';
- if(anim){a.classList.remove('jump');void a.offsetWidth;a.classList.add('jump')}
+ var x1=el.offsetLeft+el.offsetWidth/2,y1=el.offsetTop+el.offsetHeight*.55;
+ a.style.transition='none';
+ if(!anim||!a.animate){a.style.left=x1+'px';a.style.top=y1+'px';return}
+ var x0=parseFloat(a.style.left)||x1,y0=parseFloat(a.style.top)||y1,me=Q;
+ a.classList.toggle('flip',x1<x0-4);
+ sqPose('crouch');
+ setTimeout(function(){
+  if(Q!==me)return;
+  sqPose('leap');snd('tap');
+  var pk=Math.min(y0,y1)-(Q.H||90)*.75;
+  a.animate([{left:x0+'px',top:y0+'px'},{left:(x0+(x1-x0)*.5)+'px',top:pk+'px',offset:.5},{left:x1+'px',top:y1+'px'}],{duration:520,easing:'cubic-bezier(.33,.66,.5,1)'});
+  a.style.left=x1+'px';a.style.top=y1+'px';
+  var sh=a.querySelector('i');if(sh&&sh.animate)sh.animate([{transform:'scale(1)',opacity:1},{transform:'scale(.45)',opacity:.35,offset:.5},{transform:'scale(1)',opacity:1}],{duration:520});
+  setTimeout(function(){if(Q!==me)return;sqPose('land');sqSplash(el,true)},500);
+  setTimeout(function(){if(Q===me&&a.getAttribute('data-pose')=='land')sqPose('stand')},760);
+ },170);
 }
-function sqMood(m){var s=$('#sqav span');if(s&&Q)s.innerHTML=AVH(Q.p.e,m,'full')}
+/* Bọt nước bắn lên khi tiếp đất (nhỏ) hoặc khi rơi xuống suối (lớn) */
+function sqSplash(el,small){
+ var t=$('#sqt');if(!t||!el)return;
+ var d=document.createElement('div');d.className='sq-splash'+(small?' sm':'');
+ d.style.left=(el.offsetLeft+el.offsetWidth/2)+'px';d.style.top=(el.offsetTop+el.offsetHeight*(small?.85:.6))+'px';
+ d.innerHTML='<i></i><i></i><i></i><i></i><i></i><i></i>';t.appendChild(d);setTimeout(function(){d.remove()},1200);
+}
+/* Các bạn trên bờ: reo hò khi nhảy đúng, ôm đầu khi nhảy sai */
+function sqMood(m){
+ if(!Q)return;var c=$('#sqcrowd');
+ if(c){c.classList.remove('cheer','gasp');void c.offsetWidth;if(m=='happy'||m=='win')c.classList.add('cheer');if(m=='sad')c.classList.add('gasp')}
+ if(m=='win')sqPose('win');
+}
+/* Rơi xuống suối: hẫng chân, chới với rồi chìm xuống dòng nước, nước bắn tung toé */
+function sqFall(){
+ var a=$('#sqav');if(!a)return;var me=Q;sqPose('fall');a.classList.add('sink');
+ var y=parseFloat(a.style.top)||0,H=Q.H||90;
+ if(a.animate)a.animate([{transform:'translate(-50%,-96%)',opacity:1},{transform:'translate(-50%,-115%) rotate(-12deg)',opacity:1,offset:.2},{transform:'translate(-50%,-40%) rotate(18deg)',opacity:1,offset:.55},{transform:'translate(-50%,10%) rotate(24deg) scale(.9)',opacity:0}],{duration:1300,easing:'ease-in',fill:'forwards'});
+ setTimeout(function(){if(Q===me)sqSplash({offsetLeft:parseFloat(a.style.left)||0,offsetWidth:0,offsetTop:y,offsetHeight:H*.4},false)},650);
+}
 function sqAsk(){
  setScreen('play');document.body.setAttribute('data-game','squid');
  var q=Q.qs[Q.i];Q.o=Q.opts[Q.i];Q.lock=false;Q.t0=Date.now();Q.armed=false;Q.calm=0;Q.hv=null;
@@ -763,7 +799,7 @@ function sqPick(i){
  var me=Q,q=Q.qs[Q.i],row=sqRowEl(Q.i+1),tiles=row?[].slice.call(row.querySelectorAll('.stone')):[],o=Q.o[i];
  tiles.forEach(function(b){b.disabled=true});row.classList.remove('cur');
  var av=$('#sqav'),right='';Q.o.forEach(function(x){if(x.ok)right=x.t});
- if(i>=0){sqAvTo(tiles[i],true);snd('tap')}
+ if(i>=0)sqAvTo(tiles[i],true);
  setTimeout(function(){
   if(Q!==me)return;
   if(o&&o.ok){
@@ -772,20 +808,20 @@ function sqPick(i){
    var fb=$('#fb');fb.className='fb good';fb.innerHTML='✅ Vững chân! Tiếp tục leo lên.';
    setTimeout(function(){
     if(Q!==me)return;Q.i++;
-    if(Q.i>=Q.qs.length){var fin=sqRowEl(Q.i+1);sqShift(Q.i+1,true);setTimeout(function(){if(Q===me){sqAvTo(fin.querySelector('.plat'),true);sqMood('win');snd('win')}},350);setTimeout(function(){if(Q===me)sqWin()},1500)}
+    if(Q.i>=Q.qs.length){var fin=sqRowEl(Q.i+1);sqShift(Q.i+1,true);setTimeout(function(){if(Q===me)sqAvTo(fin.querySelector('.plat'),true)},350);setTimeout(function(){if(Q===me){sqMood('win');snd('win')}},1250);setTimeout(function(){if(Q===me)sqWin()},2600)}
     else sqAsk();
-   },500);
+   },600);
   }else{
    if(i>=0)tiles[i].classList.add('crack');else{var s=sqStand();if(s&&s.classList.contains('stone'))s.classList.add('crack')}
    tiles.forEach(function(b,j){if(Q.o[j].ok)b.classList.add('reveal')});
-   sqMood('sad');if(av)av.classList.add('fall');snd('crash');
+   sqMood('sad');sqFall();snd('crash');
    var fb2=$('#fb');fb2.className='fb bad';fb2.innerHTML=(i<0?'⏰ Hết giờ! ':'')+'🪨 Đá sụp, rơi xuống vực! Đáp án đúng: <b>'+esc(right)+'</b>'+(q.e?'<small>'+esc(q.e)+'</small>':'');
    if(Q.turn)fb2.innerHTML=(i<0?'⏰ Hết giờ! ':'')+'🪨 '+(Q.team?'🔴 Đội Đỏ':'🔵 Đội Xanh')+' rơi xuống vực! Đáp án đúng: <b>'+esc(right)+'</b>'+(q.e?'<small>'+esc(q.e)+'</small>':'');
    setTimeout(function(){if(Q===me)sqLose()},q.e?3600:2600);
   }
- },i>=0?560:0);
+ },i>=0?880:0);
 }
-window.addEventListener('resize',function(){if(Q&&$('#sqv')){document.documentElement.style.setProperty('--vh',window.innerHeight+'px');sqSize();sqFitText();sqShift(Q.i+(Q.lock?0:1),false);var a=$('#sqav');if(a&&!a.classList.contains('fall'))sqAvTo(sqStand(),false)}});
+window.addEventListener('resize',function(){if(Q&&$('#sqv')){document.documentElement.style.setProperty('--vh',window.innerHeight+'px');sqSize();sqFitText();sqShift(Q.i+(Q.lock?0:1),false);var a=$('#sqav');if(a&&!a.classList.contains('sink'))sqAvTo(sqStand(),false)}});
 function sqEnd(win){
  setScreen('result');
  /* 2 đội: đội vừa trả lời sai thua (win=false); cả cầu không ai sai thì hoà */

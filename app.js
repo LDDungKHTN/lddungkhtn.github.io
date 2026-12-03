@@ -34,7 +34,9 @@ var SUBJ=[
 GR.cn6={n:6,subj:'cn',files:['cauhoi-cn6.js'],tag:'Nhà ở · Thực phẩm và dinh dưỡng · Trang phục, thời trang · Đồ dùng điện',
  bai:['Khái quát về nhà ở','Xây dựng nhà ở','Ngôi nhà thông minh','Thực phẩm và dinh dưỡng','Phương pháp bảo quản và chế biến thực phẩm','Dự án: Bữa ăn kết nối yêu thương','Trang phục trong đời sống','Sử dụng và bảo quản trang phục','Thời trang','Khái quát về đồ dùng điện trong gia đình','Đèn điện','Nồi cơm điện','Bếp hồng ngoại','Dự án: An toàn và tiết kiệm điện trong gia đình'],
  ch:[['Chương I. Nhà ở',1,3],['Chương II. Bảo quản và chế biến thực phẩm',4,6],['Chương III. Trang phục và thời trang',7,9],['Chương IV. Đồ dùng điện trong gia đình',10,14]]};
-GR.cn7={n:7,subj:'cn',soon:1,files:[],tag:'Đang soạn câu hỏi',bai:['…'],ch:[['Cả năm',1,1]]};
+GR.cn7={n:7,subj:'cn',files:['cauhoi-cn7.js'],tag:'Trồng trọt · Lâm nghiệp · Chăn nuôi · Thuỷ sản',
+ bai:['Giới thiệu về trồng trọt','Làm đất trồng cây','Gieo trồng, chăm sóc và phòng trừ sâu, bệnh cho cây trồng','Thu hoạch sản phẩm trồng trọt','Nhân giống vô tính cây trồng','Dự án trồng rau an toàn','Giới thiệu về rừng','Trồng, chăm sóc và bảo vệ rừng','Giới thiệu về chăn nuôi','Nuôi dưỡng và chăm sóc vật nuôi','Phòng và trị bệnh cho vật nuôi','Chăn nuôi gà thịt trong nông hộ','Thực hành: Lập kế hoạch nuôi vật nuôi trong gia đình','Giới thiệu về thuỷ sản','Nuôi cá ao','Thực hành: Lập kế hoạch nuôi cá cảnh'],
+ ch:[['Chương I. Trồng trọt',1,6],['Chương II. Lâm nghiệp',7,8],['Chương III. Chăn nuôi',9,13],['Chương IV. Thuỷ sản',14,16]]};
 GR.cn8={n:8,subj:'cn',soon:1,files:[],tag:'Đang soạn câu hỏi',bai:['…'],ch:[['Cả năm',1,1]]};
 GR.cn9={n:9,subj:'cn',soon:1,files:[],tag:'Đang soạn câu hỏi',bai:['…'],ch:[['Cả năm',1,1]]};
 /* Tin học (Kết nối tri thức) – lớp 8, 9 có hai nhánh a/b */
@@ -166,7 +168,7 @@ function stars(l){return '<span class="stars" aria-label="'+LVN[l-1]+'">'+'★�
 function setScreen(n){if(window.SND&&SND.bedOff)SND.bedOff();if(window.DTKSAY&&n!='play'&&n!='sack')DTKSAY.stop();if(n!='play'&&window.DTKSACK&&DTKSACK.gcam)DTKSACK.gcam.stop();document.body.setAttribute('data-scr',n);document.body.removeAttribute('data-game');document.body.classList.remove('tight','tighter');document.body.classList.toggle('playing',n=='play'||n=='sack');window.scrollTo(0,0)}
 
 /* ================= CHỈ CHƠI KHI CÓ INTERNET ================= */
-var APPV=89;
+var APPV=90;
 function netGate(){
  var off=navigator.onLine===false,o=document.getElementById('offline');
  if(off&&!o){o=document.createElement('div');o.id='offline';o.className='offline';o.setAttribute('role','alertdialog');

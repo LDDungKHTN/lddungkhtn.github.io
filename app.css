@@ -807,3 +807,9 @@ body[data-game=squid] .sq-brook .sq-av span{width:auto;filter:none}
 @keyframes sqcheer3{to{transform:translateY(-6%) scale(1.02)}}
 @keyframes sqgasp{from{transform:translateX(-2px)}to{transform:translateX(2px)}}
 @media(max-width:640px){.sq-crowd.sq-crowd3d{width:22%}}
+
+/* Hình minh hoạ trong câu hỏi (q.im) – v89 */
+.qimg{display:block;max-width:min(94%,520px);max-height:30vh;width:auto;height:auto;margin:8px auto 2px;border-radius:10px;background:#fff;object-fit:contain;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.qimg.sm{max-height:110px;max-width:200px;margin:4px 0}
+.qimg.gm{max-height:18vh;max-width:92%;margin:4px auto}
+@media (max-height:500px){.qimg{max-height:24vh}.qimg.gm{max-height:14vh}}

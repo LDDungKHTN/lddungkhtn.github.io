@@ -28,7 +28,15 @@ var SUBJ=[
  {id:'nv',ico:'📖',name:'Ngữ văn (Tiếng Việt)',short:'Ngữ văn',keys:['nv6','nv7','nv8','nv9']},
  {id:'tn',ico:'🧭',name:'Hoạt động trải nghiệm, hướng nghiệp',short:'HĐTN',keys:['tn6','tn7','tn8','tn9']},
  {id:'gd',ico:'⚖️',name:'Giáo dục công dân',short:'GDCD',keys:['gd6','gd7','gd8','gd9']},
- {id:'th',ico:'💻',name:'Tin học',short:'Tin học',keys:['th6','th7','th8','th9']}];
+ {id:'th',ico:'💻',name:'Tin học',short:'Tin học',keys:['th6','th7','th8','th9']},
+ {id:'cn',ico:'🛠️',name:'Công nghệ',short:'Công nghệ',keys:['cn6','cn7','cn8','cn9']}];
+/* Công nghệ (Kết nối tri thức) – câu hỏi có hình cắt từ sách giáo khoa (trường im) */
+GR.cn6={n:6,subj:'cn',files:['cauhoi-cn6.js'],tag:'Nhà ở · Thực phẩm và dinh dưỡng · Trang phục, thời trang · Đồ dùng điện',
+ bai:['Khái quát về nhà ở','Xây dựng nhà ở','Ngôi nhà thông minh','Thực phẩm và dinh dưỡng','Phương pháp bảo quản và chế biến thực phẩm','Dự án: Bữa ăn kết nối yêu thương','Trang phục trong đời sống','Sử dụng và bảo quản trang phục','Thời trang','Khái quát về đồ dùng điện trong gia đình','Đèn điện','Nồi cơm điện','Bếp hồng ngoại','Dự án: An toàn và tiết kiệm điện trong gia đình'],
+ ch:[['Chương I. Nhà ở',1,3],['Chương II. Bảo quản và chế biến thực phẩm',4,6],['Chương III. Trang phục và thời trang',7,9],['Chương IV. Đồ dùng điện trong gia đình',10,14]]};
+GR.cn7={n:7,subj:'cn',soon:1,files:[],tag:'Đang soạn câu hỏi',bai:['…'],ch:[['Cả năm',1,1]]};
+GR.cn8={n:8,subj:'cn',soon:1,files:[],tag:'Đang soạn câu hỏi',bai:['…'],ch:[['Cả năm',1,1]]};
+GR.cn9={n:9,subj:'cn',soon:1,files:[],tag:'Đang soạn câu hỏi',bai:['…'],ch:[['Cả năm',1,1]]};
 /* Tin học (Kết nối tri thức) – lớp 8, 9 có hai nhánh a/b */
 GR.th6={n:6,subj:'th',files:['cauhoi-th6.js'],tag:'Thông tin · Mạng, Internet · Thư điện tử · Soạn thảo văn bản · Thuật toán, Scratch',
  bai:['Thông tin và dữ liệu','Xử lí thông tin','Thông tin trong máy tính','Mạng máy tính','Internet','Mạng thông tin toàn cầu','Tìm kiếm thông tin trên Internet','Thư điện tử','An toàn thông tin trên Internet','Sơ đồ tư duy','Định dạng văn bản','Trình bày thông tin ở dạng bảng','Tìm kiếm và thay thế','Thực hành tổng hợp: Hoàn thiện sổ lưu niệm','Thuật toán','Các cấu trúc điều khiển','Chương trình máy tính'],
@@ -158,7 +166,7 @@ function stars(l){return '<span class="stars" aria-label="'+LVN[l-1]+'">'+'★�
 function setScreen(n){if(window.SND&&SND.bedOff)SND.bedOff();if(window.DTKSAY&&n!='play'&&n!='sack')DTKSAY.stop();if(n!='play'&&window.DTKSACK&&DTKSACK.gcam)DTKSACK.gcam.stop();document.body.setAttribute('data-scr',n);document.body.removeAttribute('data-game');document.body.classList.remove('tight','tighter');document.body.classList.toggle('playing',n=='play'||n=='sack');window.scrollTo(0,0)}
 
 /* ================= CHỈ CHƠI KHI CÓ INTERNET ================= */
-var APPV=88;
+var APPV=89;
 function netGate(){
  var off=navigator.onLine===false,o=document.getElementById('offline');
  if(off&&!o){o=document.createElement('div');o.id='offline';o.className='offline';o.setAttribute('role','alertdialog');
@@ -415,6 +423,7 @@ window.addEventListener('resize',function(){if(document.body.classList.contains(
 /* Nút loa đọc câu hỏi tiếng Anh (speak.js) */
 function sayB(q,k){return window.DTKSAY?DTKSAY.btn(q,k):''}
 function sayAuto(q,k){if(window.DTKSAY)DTKSAY.auto(q,k)}
+function qImg(q,c){return q&&q.im?'<img class="qimg'+(c?' '+c:'')+'" src="'+esc(q.im)+'" alt="Hình minh hoạ cho câu hỏi" decoding="async">':''}
 function qClass(q){var L=q.q.length+(q.o?q.o.join('').length/2:0);return L>190?' xl':L>120?' lg':''}
 
 /* ================= TRÒ CHƠI KIỂU TRUYỀN HÌNH (mil, flash, num) ================= */
@@ -448,7 +457,7 @@ function ask(){
  app.innerHTML='<div class="hud"><button class="btn ghost sm" data-act="quit" aria-label="Thoát ván chơi">✕</button><span class="gname">'+g.ico+' '+g.name+'</span><span class="qn">Câu '+(S.i+1)+'/'+S.qs.length+'</span>'+(S.rv?'':'<span class="turn">'+AVH(p.e)+' '+esc(p.n)+(team?' cầm gậy':'')+'</span>')+'<span class="scores">'+score+'</span></div>'
  +(fl?flashArena(q,w):'<div class="arena g-'+(S.rv?'rv':S.id)+(mil?' has-ladder':'')+'">'+ladder
  +(mil?'<div class="tools life">'+(S.fifty&&q.t=='mc'?'<button class="lf" data-act="fifty" aria-label="Trợ giúp 50:50">50:50</button>':'<span class="lf used">50:50</span>')+(S.swap&&S.spare.length?'<button class="lf" data-act="swap" aria-label="Đổi câu hỏi">⇄</button>':'<span class="lf used">⇄</span>')+'</div>'+(S.cam?'<div class="mil-stage cam"><div id="gcslot"></div></div>':'<div class="mil-stage" aria-hidden="true"><i></i></div>'):'')
- +'<div class="qcard'+qClass(q)+'"><div class="qmeta"><span class="pill">'+esc(q.c)+'</span>'+sayB(q)+stars(q.l)+(q.b?'<span class="muted">'+esc(bname(gcfg(),q.b))+'</span>':'')+(mil?'<span class="prize">💰 '+LADDER[S.i].toLocaleString('vi-VN')+'</span>':'')+(fl?'<span class="fx-sc">⚡ '+S.sc[w]+'</span>':'')+'</div>'+(S.rv?'':ring())+'<p class="qtext">'+esc(q.q)+'</p>'+(fl?'<div class="fbar" aria-hidden="true"><i id="fbar"></i></div>':'')+'</div>'
+ +'<div class="qcard'+qClass(q)+'"><div class="qmeta"><span class="pill">'+esc(q.c)+'</span>'+sayB(q)+stars(q.l)+(q.b?'<span class="muted">'+esc(bname(gcfg(),q.b))+'</span>':'')+(mil?'<span class="prize">💰 '+LADDER[S.i].toLocaleString('vi-VN')+'</span>':'')+(fl?'<span class="fx-sc">⚡ '+S.sc[w]+'</span>':'')+'</div>'+(S.rv?'':ring())+'<p class="qtext">'+esc(q.q)+'</p>'+qImg(q)+(fl?'<div class="fbar" aria-hidden="true"><i id="fbar"></i></div>':'')+'</div>'
  +'<div class="answers'+(q.t=='tf'?' two':'')+'">'+optsHTML(q,'ans')+'</div>'
  +(mil?'':'<div class="tools"></div>')
  +'<div id="fb" class="fb" role="status" aria-live="polite"></div></div>');
@@ -464,7 +473,7 @@ function flashArena(q,w){
  var ppl='<div class="fl-who">'+S.P.map(function(p,i){var cur=S.mode=='relay'||i==w;return '<div class="fl-p'+(cur?' cur':'')+'"><i>'+AVH(p.e)+'</i><b>'+esc(p.n)+'</b><span'+(i==w?' class="fx-sc"':'')+'>⚡ '+S.sc[i]+'</span></div>'}).join('')+'</div>';
  return '<div class="arena g-flash fl2">'+tube
   +'<div class="fl-stage">'+ppl+'<div class="fl-meta"><span class="pill">'+esc(q.c)+'</span>'+sayB(q)+stars(q.l)+(q.b?'<span>'+esc(bname(gcfg(),q.b))+'</span>':'')+'</div></div>'
-  +'<div class="qcard fl-bar'+qClass(q)+'"><p class="qtext">'+esc(q.q)+'</p><div class="fl-time" id="fltime" aria-label="Thời gian còn lại">00:'+('0'+S.g.time).slice(-2)+'</div><div class="fbar" aria-hidden="true"><i id="fbar"></i></div></div>'
+  +'<div class="qcard fl-bar'+qClass(q)+'"><p class="qtext">'+esc(q.q)+'</p>'+qImg(q)+'<div class="fl-time" id="fltime" aria-label="Thời gian còn lại">00:'+('0'+S.g.time).slice(-2)+'</div><div class="fbar" aria-hidden="true"><i id="fbar"></i></div></div>'
   +'<div class="answers'+(q.t=='tf'?' two':'')+'">'+optsHTML(q,'ans')+'</div>'
   +'<div id="fb" class="fb" role="status" aria-live="polite"></div></div>';
 }
@@ -605,7 +614,7 @@ function rend(){
  var pc=Math.round(ok*100/n);
  app.innerHTML=(pc>=80?confetti(20):'')+'<section class="hero center result"><div class="trophy">'+(pc==100?'💯':pc>=80?'🌟':pc>=50?'👍':'💪')+'</div><h1 class="title sm">Đúng '+ok+'/'+n+' câu ('+pc+'%)</h1><p>'+esc(scopeName())+'</p></section>'
  +(res?'<div class="rewards">'+rewardHTML(p.n,p.e,res)+'</div>':'<p class="muted center">Ghi danh và chọn tên trước khi ôn để được cộng điểm kinh nghiệm.</p>')
- +(w.length?'<h2>Các câu cần ôn lại</h2><div class="wrongs">'+w.map(function(q){return '<div><p>'+esc(q.q)+'</p><b>✔ '+esc(q.t=='mc'?q.o[q.a]:ansText(q))+'</b>'+(q.e?'<small>'+esc(q.e)+'</small>':'')+'</div>'}).join('')+'</div>':'<p class="center">Tuyệt vời, bạn không sai câu nào!</p>')
+ +(w.length?'<h2>Các câu cần ôn lại</h2><div class="wrongs">'+w.map(function(q){return '<div><p>'+esc(q.q)+'</p>'+qImg(q,'sm')+'<b>✔ '+esc(q.t=='mc'?q.o[q.a]:ansText(q))+'</b>'+(q.e?'<small>'+esc(q.e)+'</small>':'')+'</div>'}).join('')+'</div>':'<p class="center">Tuyệt vời, bạn không sai câu nào!</p>')
  +'<div class="cta">'+(w.length?'<button class="btn big" data-act="rwrong">Ôn lại '+w.length+' câu sai</button>':'')+'<button class="btn ghost" data-act="review">Chọn phạm vi khác</button></div>';
  if(res)celebrate([res]);if(pc>=80)snd('win');
 }
@@ -747,7 +756,7 @@ function sqAsk(){
  /* Sàn chơi tràn màn hình ở trên, câu hỏi nằm ở dưới */
  var tlab=Q.turn?(Q.team?'🔴 Đội Đỏ':'🔵 Đội Xanh'):'';
  app.innerHTML='<div class="hud"><button class="btn ghost sm" data-act="quit" aria-label="Thoát">✕</button><span class="gname">🌉 Vượt cầu sinh tồn'+(Q.turn?' · 2 đội':'')+'</span><span class="qn">Tầng '+(Q.i+1)+'/'+Q.qs.length+'</span><span class="turn"'+(Q.turn?' style="border-color:'+(Q.team?'#FF9F9F':'#7FB8FF')+'"':'')+'>'+(Q.turn?tlab+': ':'')+AVH(Q.p.e)+' '+esc(Q.p.n)+'</span></div>'
- +'<div class="sq-wrap">'+sqScene()+'<div class="sq-side"><div class="qcard'+qClass(q)+'"'+(Q.turn?' style="border-color:'+(Q.team?'#FF9F9F':'#7FB8FF')+'"':'')+'><div class="qmeta">'+(Q.turn?'<span class="pill" style="background:'+(Q.team?'#C0392B':'#2563EB')+'">Lượt '+tlab+'</span>':'')+'<span class="pill">'+esc(q.c)+'</span>'+sayB(qv)+stars(q.l)+'<span class="sq-hint">'+(Q.cam?'Giữ động tác 1 giây để nhảy lên phiến đá: ↩️ quay trái · ↪️ quay phải · 👏 vỗ tay · 🙇 cúi người':'Chạm phiến đá có đáp án đúng để nhảy lên')+'</span></div>'+ring()+'<p class="qtext">'+esc(q.q)+'</p></div>'
+ +'<div class="sq-wrap">'+sqScene()+'<div class="sq-side"><div class="qcard'+qClass(q)+'"'+(Q.turn?' style="border-color:'+(Q.team?'#FF9F9F':'#7FB8FF')+'"':'')+'><div class="qmeta">'+(Q.turn?'<span class="pill" style="background:'+(Q.team?'#C0392B':'#2563EB')+'">Lượt '+tlab+'</span>':'')+'<span class="pill">'+esc(q.c)+'</span>'+sayB(qv)+stars(q.l)+'<span class="sq-hint">'+(Q.cam?'Giữ động tác 1 giây để nhảy lên phiến đá: ↩️ quay trái · ↪️ quay phải · 👏 vỗ tay · 🙇 cúi người':'Chạm phiến đá có đáp án đúng để nhảy lên')+'</span></div>'+ring()+'<p class="qtext">'+esc(q.q)+'</p>'+qImg(q)+'</div>'
  +'<div id="fb" class="fb" role="status"></div></div></div>';
  document.documentElement.style.setProperty('--vh',window.innerHeight+'px');
  fitPlay();sqSize();sqFitText();sqShift(Q.i,false);sqAvTo(sqStand(),false);
@@ -913,7 +922,7 @@ document.addEventListener('keydown',function(e){
 });
 
 /* Giao tiếp với trò Nhảy bao bố (sack.js) */
-window.DTKAPI={st:st,GR:GR,AV:AV,LADDER:LADDER,roster:roster,setRoster:setRoster,scopeSelect:scopeSelect,scopeInfo:scopeInfo,bank:bank,award:award,rewardHTML:rewardHTML,celebrate:celebrate,snd:snd,numVal:numVal,fmt:fmt,ring:ring,setRing:setRing,qClass:qClass,home:home,gradeScreen:gradeScreen,header:header,stopAll:stopAll,loadGrade:loadGrade,
+window.DTKAPI={st:st,GR:GR,AV:AV,LADDER:LADDER,roster:roster,setRoster:setRoster,scopeSelect:scopeSelect,scopeInfo:scopeInfo,bank:bank,award:award,rewardHTML:rewardHTML,celebrate:celebrate,snd:snd,numVal:numVal,fmt:fmt,ring:ring,setRing:setRing,qClass:qClass,qImg:qImg,home:home,gradeScreen:gradeScreen,header:header,stopAll:stopAll,loadGrade:loadGrade,
  setG:function(g){g=gkey(g);if(g){st.g=g;st.subj=GR[g].subj;save('dtk_grade',st.g);header()}},glab:glab,
  skCam:function(){return st.skcam},skFace:function(){return st.skface},setSkFace:function(f){st.skface=f=='environment'?'environment':'user';save('dtk_skface',st.skface)},dbg:function(){return{S:S,Q:Q,BANK:BANK,ask:ask,answer:answer,prep:prep}},pool:gamePool,scopeName:scopeName,esc:esc,shuf:shuf,prep:prep,judge:judge,ansText:ansText,menu:menu,setScreen:setScreen,confetti:confetti,LVN:LVN,stars:stars,sayB:sayB,sayAuto:sayAuto,fresh:fresh,teamsOf:teamsOf};
 

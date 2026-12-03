@@ -376,7 +376,7 @@ function ask(){
   :'<button class="rs-opt'+(cam?' cam':'')+'" '+(cam?'':'data-act="rsans" ')+'data-v="1"><b>A</b><span>Đúng</span>'+em('L')+'</button><button class="rs-opt'+(cam?' cam':'')+'" '+(cam?'':'data-act="rsans" ')+'data-v="0"><b>B</b><span>Sai</span>'+em('R')+'</button>';
  var R=curRoom();
  $('rsQ').innerHTML=(S.turn?'<div class="rs-turnbox t'+t+'" style="padding:4px 8px;font-size:15px">Lượt '+(t?'🔴 Đội Đỏ':'🔵 Đội Xanh')+': '+AVH(S.p.e)+' '+esc(S.p.n)+'</div>':'')
-  +'<div class="rs-q"><small>Câu '+(S.turn?S.n+1:R.ok+R.wrong+1)+' · '+esc(q.c)+' – '+A.LVN[q.l-1]+(q.t=='tf'?' · Đúng hay sai?':'')+(A.sayB?' '+A.sayB(q):'')+'</small><p>'+esc(q.q)+'</p></div><div class="rs-opts">'+opts+'</div><div class="rs-fb" id="rsFb" role="status">'+(cam?'Giữ động tác khoảng 1 giây để chốt đáp án.':'Chạm vào đáp án em chọn.')+'</div>';
+  +'<div class="rs-q"><small>Câu '+(S.turn?S.n+1:R.ok+R.wrong+1)+' · '+esc(q.c)+' – '+A.LVN[q.l-1]+(q.t=='tf'?' · Đúng hay sai?':'')+(A.sayB?' '+A.sayB(q):'')+'</small><p>'+esc(q.q)+'</p>'+A.qImg(q,'gm')+'</div><div class="rs-opts">'+opts+'</div><div class="rs-fb" id="rsFb" role="status">'+(cam?'Giữ động tác khoảng 1 giây để chốt đáp án.':'Chạm vào đáp án em chọn.')+'</div>';
  if(A.sayAuto)A.sayAuto(q);
  S.lock=false;S.armed=false;S.calm=0;S.hv=null;
 }

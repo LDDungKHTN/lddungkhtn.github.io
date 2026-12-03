@@ -139,7 +139,7 @@ function startGame(){
 function optsOf(i){var q=R.qs[i],s=R.slabs[i];return s?s.map(function(x){return x.t}):q.t=='mc'?q.o:q.t=='tf'?['Đúng','Sai']:null}
 function sendQ(p){
  var q=R.qs[R.i],left=Math.max(1,Math.round((R.deadline-Date.now())/1000));
- send(p,{type:'q',i:R.i,n:R.qs.length,t:R.slabs[R.i]?'slab':q.t,c:q.c,l:q.l,q:q.q,o:optsOf(R.i),en:q.en||0,s:q.s,lis:q.lis||0,ro:q.ro||0,time:left,game:R.game,alive:p.alive,step:p.step,team:p.team,teams:R.teams,answered:!!R.ans[p.n]});
+ send(p,{type:'q',i:R.i,n:R.qs.length,t:R.slabs[R.i]?'slab':q.t,c:q.c,l:q.l,q:q.q,im:q.im||'',o:optsOf(R.i),en:q.en||0,s:q.s,lis:q.lis||0,ro:q.ro||0,time:left,game:R.game,alive:p.alive,step:p.step,team:p.team,teams:R.teams,answered:!!R.ans[p.n]});
 }
 function nextQ(){
  if(!R||R.role!='host')return;clearInterval(R.tm);clearTimeout(R.at);
@@ -169,7 +169,7 @@ function hostQ(){
 }
 function hostHTML(q,g,o,sayH){
  app.innerHTML='<div class="hud"><button class="btn ghost sm" data-act="rmclose" aria-label="Đóng phòng">✕</button><span class="gname">'+g.ico+' '+g.name+'</span><span class="qn">Câu '+(R.i+1)+'/'+R.qs.length+'</span><span class="turn">Phòng '+R.code+'</span><span class="scores" id="rmcount">'+countHTML()+'</span></div>'
- +'<div class="rm-host"><div class="qcard'+A.qClass(q)+'"><div class="qmeta"><span class="pill">'+esc(q.c)+'</span>'+sayH+A.stars(q.l)+'</div>'+A.ring()+'<p class="qtext">'+esc(q.q)+'</p></div>'
+ +'<div class="rm-host"><div class="qcard'+A.qClass(q)+'"><div class="qmeta"><span class="pill">'+esc(q.c)+'</span>'+sayH+A.stars(q.l)+'</div>'+A.ring()+'<p class="qtext">'+esc(q.q)+'</p>'+A.qImg(q)+'</div>'
  +(o?'<div class="rm-opts">'+o.map(function(t,j){return '<div class="rm-o '+COL[j%4]+'"><i>'+SHAPE[j%4]+'</i><span>'+esc(t)+'</span></div>'}).join('')+'</div>':'<div class="rm-numnote">🔢 Mỗi bạn nhập đáp án là một con số trên máy của mình.</div>')
  +'<div class="rm-side">'+board()+'</div>'
  +'<div class="cta"><button class="btn ghost" data-act="rmreveal">⏭ Kết thúc câu này</button></div></div>';
@@ -216,7 +216,7 @@ function hostRev(cnt,right,stepped){
  var good=function(j){return R.slabs[R.i]?R.slabs[R.i][j].ok:q.t=='mc'?j==q.a:q.t=='tf'?(j==0)==q.a:false};
  var bars=o?o.map(function(t,j){var v=q.t=='tf'&&!R.slabs[R.i]?(j==0?'1':'0'):String(j),c=cnt[v]||0;return '<div class="rm-bar '+COL[j%4]+(good(j)?' good':'')+'"><i>'+SHAPE[j%4]+'</i><span>'+esc(t)+'</span><b>'+c+'</b><u style="width:'+(tot?Math.round(c*100/tot):0)+'%"></u></div>'}).join(''):'';
  app.innerHTML='<div class="hud"><button class="btn ghost sm" data-act="rmclose" aria-label="Đóng phòng">✕</button><span class="gname">'+g.ico+' '+g.name+'</span><span class="qn">Câu '+(R.i+1)+'/'+R.qs.length+'</span><span class="turn">Phòng '+R.code+'</span></div>'
- +'<div class="rm-host"><div class="qcard'+A.qClass(q)+'"><p class="qtext">'+esc(q.q)+'</p><p class="rm-right">✔ Đáp án đúng: <b>'+esc(right)+'</b></p>'+(q.e?'<small class="rm-e">'+esc(q.e)+'</small>':'')+'</div>'
+ +'<div class="rm-host"><div class="qcard'+A.qClass(q)+'"><p class="qtext">'+esc(q.q)+'</p>'+A.qImg(q,'sm')+'<p class="rm-right">✔ Đáp án đúng: <b>'+esc(right)+'</b></p>'+(q.e?'<small class="rm-e">'+esc(q.e)+'</small>':'')+'</div>'
  +(bars?'<div class="rm-bars">'+bars+'</div>':'')
  +'<div class="rm-side">'+board(stepped)+'</div>'
  +'<div class="cta"><button class="btn big" data-act="rmnext">'+(R.i+1>=R.qs.length?'🏁 Xem kết quả':'Câu tiếp ▶')+'</button><button class="btn ghost sm" data-act="rmauto">'+(R.auto?'⏸ Dừng tự chuyển':'▶ Tự chuyển câu')+'</button><span class="muted small" id="rmcd"></span></div></div>';
@@ -321,7 +321,7 @@ function pQ(m){
  app.innerHTML='<div class="hud"><span class="gname">'+esc(R.gname||'')+'</span><span class="qn">Câu '+(m.i+1)+'/'+m.n+'</span><span class="turn">'+AVH(R.e)+' '+esc(R.n)+'</span><span class="scores"><span class="sc">'+(R.score||0).toLocaleString('vi-VN')+'</span></span></div>'
  +(spect?'<p class="rm-spect">👀 Bạn đã bị loại – đang xem các bạn còn lại thi đấu.</p>':'')
  /* Máy học sinh: chỉ có nút loa (không tự đọc, tránh cả lớp cùng phát tiếng một lúc) */
- +'<div class="qcard'+A.qClass({q:m.q,o:o})+'"><div class="qmeta"><span class="pill">'+esc(m.c)+'</span>'+(A.sayB?A.sayB({q:m.q,t:m.t=='slab'?'mc':m.t,o:o,en:m.en,s:m.s,lis:m.lis,ro:m.ro,c:m.c,nol:1}):'')+A.stars(m.l)+'</div>'+A.ring()+'<p class="qtext">'+esc(m.q)+'</p></div>'+body+'<div id="fb" class="fb" role="status"></div>';
+ +'<div class="qcard'+A.qClass({q:m.q,o:o})+'"><div class="qmeta"><span class="pill">'+esc(m.c)+'</span>'+(A.sayB?A.sayB({q:m.q,t:m.t=='slab'?'mc':m.t,o:o,en:m.en,s:m.s,lis:m.lis,ro:m.ro,c:m.c,nol:1}):'')+A.stars(m.l)+'</div>'+A.ring()+'<p class="qtext">'+esc(m.q)+'</p>'+A.qImg(m)+'</div>'+body+'<div id="fb" class="fb" role="status"></div>';
  if(m.answered)pWait();
  R.qt0=Date.now();clearInterval(R.tm);A.setRing(m.time,m.time);
  R.tm=setInterval(function(){var left=Math.max(0,m.time-(Date.now()-R.qt0)/1000);A.setRing(left,m.time);if(left>0&&left<=5&&!R.sent&&!spect)snd('beat',left);if(left<=0)clearInterval(R.tm)},150);

@@ -379,7 +379,7 @@ function next(){
   sd.vals=q.t=='tf'?['1','0']:labels.map(function(x,j){return String(j)});sd.fired=false;sd.dw=null;
   var qv=Object.assign({},q,{o:labels,nol:1});qvs.push(qv);
   var head='<small>'+(S.turn?'<b style="color:'+(S.team?'#FFB3B3':'#B9D8FF')+'">Lượt '+(S.team?'🔴 Đội Đỏ':'🔵 Đội Xanh')+': '+AVH(S.who.e)+' '+esc(S.who.n)+'</b> · ':'')+(S.vs?'<b style="color:'+(k?'#FFB3B3':'#B9D8FF')+'">'+(k?'PHE 2':'PHE 1')+' · '+esc(sd.p.n)+'</b> · ':'')+esc(q.c)+' – '+A.LVN[q.l-1]+(q.t=='tf'?' · Đúng hay sai?':'')+(A.sayB?' '+A.sayB(qv,'sp'+k):'')+'</small>';
-  var card=$(S.vs?'spQ'+k:'spQ');card.innerHTML=head+'<p>'+esc(q.q)+'</p><div class="sp-bar"><i></i></div>';
+  var card=$(S.vs?'spQ'+k:'spQ');card.innerHTML=head+'<p>'+esc(q.q)+'</p>'+A.qImg(q,'gm')+'<div class="sp-bar"><i></i></div>';
   /* Đối kháng: thiên thạch nằm ngay dưới khung câu hỏi của phe */
   if(S.vs)$('spL'+k).style.top=(card.offsetTop+card.offsetHeight)+'px';
   var seed=Math.floor(Math.random()*90);

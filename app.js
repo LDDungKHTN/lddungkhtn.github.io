@@ -137,7 +137,7 @@ function bname(c,b){return (c.bn&&c.bn[b-1]?c.bn[b-1]:'Bài '+b)}
 var GAMES={
  mil:{ico:'💰',name:'Ai là triệu phú',pick:['mc'],n:10,time:30,d:'10 câu từ dễ đến khó, tiền thưởng tăng dần, có quyền trợ giúp 50:50 và Đổi câu hỏi.'},
  flash:{ico:'⚡',name:'Nhanh như chớp',pick:['tf','mc'],n:10,time:10,d:'Đúng/sai và trắc nghiệm, mỗi câu 10 giây, trả lời càng nhanh điểm càng cao.'},
- num:{ico:'🔢',name:'Giải mã con số',pick:['num'],n:8,time:40,d:'Tính nhanh và nhập đáp án là một con số.'},
+ num:{ico:'🔢',name:'Giải mã con số',pick:['num'],n:8,time:40,d:'Tính nhanh và nhập đáp án là một con số. Đối kháng: màn hình chia đôi, mỗi bạn một câu riêng.'},
  squid:{ico:'🌉',name:'Vượt cầu sinh tồn',pick:['mc','tf'],n:10,time:30,modes:['solo','turn'],d:'Chơi đơn hoặc 2 đội theo lượt. Nhảy qua các phiến đá chênh vênh trên vực sâu. Chọn sai là đá sụp! Chơi theo đội: đội nào trả lời sai trước sẽ thua.'},
  sack:{ico:'🦘',name:'Nhảy bao bố',team:1,d:'Hai đội Xanh – Đỏ thi cùng lúc, mỗi đội 10 câu trắc nghiệm, đúng/sai. Trả lời bằng chạm hoặc bằng động tác tay qua camera.'},
  rescue:{ico:'🌊',name:'Giải cứu thú cưng',modes:['solo','turn'],d:'Vận động trước camera. Cún con, mèo con bị nhốt trong phòng kín đang ngập nước: trả lời đúng để mở van thoát nước, sai quá 3 câu là giải cứu thất bại. Chơi theo đội: mỗi đội một phòng, đội nào cứu được trước thắng.'},
@@ -170,7 +170,7 @@ function stars(l){return '<span class="stars" aria-label="'+LVN[l-1]+'">'+'★�
 function setScreen(n){if(window.SND&&SND.bedOff)SND.bedOff();if(window.DTKSAY&&n!='play'&&n!='sack')DTKSAY.stop();if(n!='play'&&window.DTKSACK&&DTKSACK.gcam)DTKSACK.gcam.stop();document.body.setAttribute('data-scr',n);document.body.removeAttribute('data-game');document.body.classList.remove('tight','tighter');document.body.classList.toggle('playing',n=='play'||n=='sack');window.scrollTo(0,0)}
 
 /* ================= CHỈ CHƠI KHI CÓ INTERNET ================= */
-var APPV=91;
+var APPV=92;
 function netGate(){
  var off=navigator.onLine===false,o=document.getElementById('offline');
  if(off&&!o){o=document.createElement('div');o.id='offline';o.className='offline';o.setAttribute('role','alertdialog');
@@ -439,6 +439,7 @@ function start(){
  if(st.game=='rescue')return window.DTKRESCUE?DTKRESCUE.start():null;
  if(st.game=='fruit')return window.DTKFRUIT?DTKFRUIT.start():null;
  if(st.game=='space')return window.DTKSPACE?DTKSPACE.start():null;
+ if(st.game=='num'&&st.mode=='vs')return nvStart();
  var r=roster(),si=scopeInfo(),P=gamePool(),pick=g.pick,n=g.n,time=g.time;
  var typed=P.filter(function(q){return pick.indexOf(q.t)>=0});
  if(si){if(typed.length<5){pick=['mc','tf','num'];typed=P}n=Math.min(10,typed.length);time=30}
@@ -449,6 +450,71 @@ function start(){
   P:st.sel.map(function(i){return r[i]}),sc:st.sel.map(function(){return 0}),ok:st.sel.map(function(){return 0}),stk:st.sel.map(function(){return 0}),best:st.sel.map(function(){return 0}),
   xp:st.sel.map(function(){return 0}),st:0,fifty:true,swap:true,lock:false,mode:st.mode,cam:st.game=='mil'&&st.milcam,camWait:st.game=='mil'&&st.milcam};
  ask();
+}
+/* ===== Giải mã con số – Đối kháng chia đôi màn hình =====
+   Mỗi lượt, hai bạn cùng lúc nhận hai câu KHÁC NHAU có mức độ tương đương (bốc câu đã xếp theo mức độ rồi ghép cặp liền kề).
+   Mỗi bên tự nhập đáp án và bấm Chốt (hoặc Enter). Lượt kết thúc khi cả hai đã chốt hoặc hết giờ.
+   Thời gian mỗi lượt: lớp 6 và lớp 7 là 60 giây (mọi môn), các lớp khác theo thời gian của trò. */
+function nvTime(g){var c=gcfg();return c&&(c.n==6||c.n==7)?60:g.time}
+function nvStart(){
+ var g=GAMES.num,r=roster(),si=scopeInfo(),P=gamePool();
+ var typed=P.filter(function(q){return q.t=='num'});
+ if(si&&typed.length<6)typed=P;
+ var rounds=Math.min(si?6:g.n,Math.floor(typed.length/2));
+ if(rounds<1)return alert('Phạm vi này chưa có đủ câu hỏi phù hợp. Hãy chọn phạm vi khác.');
+ var qs=fresh(typed).slice(0,rounds*2).sort(function(a,b){return a.l-b.l||a.b-b.b}).map(prep),pairs=[];
+ for(var i=0;i<rounds;i++){var a=qs[2*i],b=qs[2*i+1];pairs.push(Math.random()<.5?[a,b]:[b,a])}
+ S={id:'num',split:true,g:{ico:g.ico,name:g.name,time:nvTime(g)},qs:pairs,i:0,
+  P:st.sel.map(function(i){return r[i]}),sc:[0,0],ok:[0,0],stk:[0,0],best:[0,0],xp:[0,0],st:0,lock:false,mode:'vs'};
+ nvAsk();
+}
+function nvAsk(){
+ var pr=S.qs[S.i],g=S.g;
+ setScreen('play');document.body.setAttribute('data-game','num');
+ S.lock=false;S.done=[null,null];S.t0=Date.now();
+ var side=function(k){var q=pr[k],p=S.P[k];
+  return '<section class="nv-side nv'+k+'"><div class="nv-head">'+AVH(p.e)+'<b>'+esc(p.n)+'</b><span class="nv-sc" id="nvsc'+k+'">'+S.sc[k]+'</span></div>'
+  +'<div class="qcard'+qClass(q)+'"><div class="qmeta"><span class="pill">'+esc(q.c)+'</span>'+sayB(q,'nv'+k)+stars(q.l)+'</div><p class="qtext">'+esc(q.q)+'</p>'+qImg(q)+'</div>'
+  +'<div class="numin"><input id="nv'+k+'" inputmode="decimal" autocomplete="off" placeholder="Nhập một con số" aria-label="Đáp án của '+esc(p.n)+'"><button class="btn" data-act="nvans" data-v="'+k+'">Chốt</button></div>'
+  +'<div class="fb" id="nvfb'+k+'" role="status" aria-live="polite"></div></section>'};
+ app.innerHTML='<div class="hud"><button class="btn ghost sm" data-act="quit" aria-label="Thoát ván chơi">✕</button><span class="gname">'+g.ico+' '+g.name+' · Đối kháng</span><span class="qn">Lượt '+(S.i+1)+'/'+S.qs.length+'</span>'
+  +'<span class="nv-clock">'+ring()+'</span></div>'
+  +'<div class="arena g-num nv-split">'+side(0)+'<div class="nv-vs" aria-hidden="true">VS</div>'+side(1)+'</div>';
+ fitPlay();clearInterval(tm);setRing(g.time,g.time);tm=setInterval(nvTick,100);
+}
+function nvTick(){
+ if(!S||!S.split||S.lock){clearInterval(tm);return}
+ var left=Math.max(0,S.g.time-(Date.now()-S.t0)/1000);
+ setRing(left,S.g.time);
+ if(left>0&&left<=5)snd('beat',left);
+ if(left<=0)nvEnd();
+}
+function nvAns(k){
+ if(!S||!S.split||S.lock||S.done[k])return;
+ var inp=$('#nv'+k);if(!inp)return;var v=inp.value.trim();if(!v){inp.focus();return}
+ if(window.DTKLIC&&!DTKLIC.use(S.qs[S.i][k]))return;
+ S.done[k]={v:v,left:Math.max(0,S.g.time-(Date.now()-S.t0)/1000)};
+ inp.disabled=true;var b=document.querySelector('[data-act="nvans"][data-v="'+k+'"]');if(b)b.disabled=true;
+ var fb=$('#nvfb'+k);if(fb){fb.className='fb wait';fb.textContent='🔒 Đã chốt – chờ bạn kia…'}
+ snd('tick');
+ if(S.done[0]&&S.done[1])nvEnd();else{var o=$('#nv'+(1-k));if(o&&!('ontouchstart' in window))o.focus()}
+}
+function nvEnd(){
+ if(!S||S.lock)return;S.lock=true;clearInterval(tm);
+ var pr=S.qs[S.i],anyOk=false;
+ [0,1].forEach(function(k){
+  var q=pr[k],d=S.done[k],v=d?d.v:null,ok=judge(q,v),fb=$('#nvfb'+k),inp=$('#nv'+k),pts=0;
+  if(inp){inp.disabled=true;inp.classList.add(ok?'ok':'bad')}
+  var b=document.querySelector('[data-act="nvans"][data-v="'+k+'"]');if(b)b.disabled=true;
+  if(ok){anyOk=true;pts=100*Math.min(q.l,3)+Math.round(d.left/S.g.time*50);S.sc[k]+=pts;S.ok[k]++;S.stk[k]++;if(S.stk[k]>S.best[k])S.best[k]=S.stk[k];S.xp[k]+=10+2*q.l+Math.min(S.stk[k],5)*2}
+  else S.stk[k]=0;
+  var sc=$('#nvsc'+k);if(sc)sc.textContent=S.sc[k];
+  if(fb){fb.className='fb '+(ok?'good':'bad');fb.innerHTML=ok?'✅ Chính xác! <b>+'+pts+'</b>':(v===null?'⏰ Hết giờ! ':'❌ Chưa đúng. ')+'Đáp án: <b>'+esc(ansText(q))+'</b>'+(q.e?'<small>'+esc(q.e)+'</small>':'')}
+  if(!ok){var qc=document.querySelector('.nv'+k+' .qcard');if(qc)qc.classList.add('shake')}
+ });
+ snd(anyOk?'ok':'bad');fitPlay();
+ var me=S,slow=!(S.done[0]&&judge(pr[0],S.done[0].v))||!(S.done[1]&&judge(pr[1],S.done[1].v));
+ setTimeout(function(){if(S!==me)return;S.i++;S.i<S.qs.length?nvAsk():end()},slow?4200:2200);
 }
 function who(){return S.rv?0:S.mode=='vs'?S.i%2:S.mode=='relay'?S.i%3:0}
 function ask(){
@@ -584,7 +650,7 @@ function end(){
  /* Thắng: avatar có hào quang; thua: cúi mặt buồn */
  var podium='<div class="res-avs">'+(mode=='relay'?S.P.map(function(p){return AVH(p.e,'win','full')}).join(''):mode=='vs'?tot.map(function(x,k){return AVH(x.p.e,tie?'happy':k==0?'win':'sad','full')}).join(''):AVH(S.P[0].e,won?'win':'sad','full'))+'</div>';
  app.innerHTML=(won?confetti():'')+'<section class="hero center result">'+podium+'<h1 class="title sm">'+title+'</h1><p>'+S.g.ico+' '+S.g.name+' · '+esc(scopeName())+'</p></section>'
- +'<div class="board">'+tot.map(function(x,k){return '<div class="'+(k==0&&tot.length>1&&x.s>tot[1].s?'first':'')+'"><span>'+AVH(x.p.e)+' '+esc(x.p.n)+' <small>đúng '+S.ok[x.i]+'/'+(mode=='solo'?(id=='mil'?S.i+1:n):Math.floor((n-x.i+S.P.length-1)/S.P.length))+'</small></span><b>'+x.s.toLocaleString('vi-VN')+'</b></div>'}).join('')+'</div>'
+ +'<div class="board">'+tot.map(function(x,k){return '<div class="'+(k==0&&tot.length>1&&x.s>tot[1].s?'first':'')+'"><span>'+AVH(x.p.e)+' '+esc(x.p.n)+' <small>đúng '+S.ok[x.i]+'/'+(mode=='solo'||S.split?(id=='mil'?S.i+1:n):Math.floor((n-x.i+S.P.length-1)/S.P.length))+'</small></span><b>'+x.s.toLocaleString('vi-VN')+'</b></div>'}).join('')+'</div>'
  +'<div class="rewards">'+res.map(function(x){return rewardHTML(x.p.n,x.p.e,x.r)}).join('')+'</div>'
  +'<div class="cta"><button class="btn big" data-act="start">↻ Chơi lại</button><button class="btn ghost" data-act="menu">Đổi trò chơi</button></div><div id="lbx"></div>';
  if(won)snd('win');celebrate(res.map(function(x){return x.r}));
@@ -902,6 +968,7 @@ document.addEventListener('click',function(e){
  case 'quit':quit();break;
  case 'fifty':fifty();break;
  case 'swap':swapQ();break;
+ case 'nvans':nvAns(+v);break;
  case 'ans':if(v=='num'){var x=$('#num');if(x&&x.value.trim())answer(x.value);else if(x)x.focus()}else answer(v);break;
  case 'next':next();break;
  case 'review':review();break;
@@ -922,6 +989,7 @@ document.addEventListener('change',function(e){
 document.addEventListener('keydown',function(e){
  if(e.key!='Enter')return;
  if(e.target.id=='num'&&e.target.value.trim()){e.preventDefault();answer(e.target.value)}
+ else if(/^nv[01]$/.test(e.target.id)&&e.target.value.trim()){e.preventDefault();nvAns(+e.target.id.slice(2))}
  else if(e.target.id=='nm'){e.preventDefault();var b=$('[data-act="reg"]');if(b)b.click()}
 });
 

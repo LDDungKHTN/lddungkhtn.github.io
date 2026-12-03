@@ -813,3 +813,17 @@ body[data-game=squid] .sq-brook .sq-av span{width:auto;filter:none}
 .qimg.sm{max-height:110px;max-width:200px;margin:4px 0}
 .qimg.gm{max-height:18vh;max-width:92%;margin:4px auto}
 @media (max-height:500px){.qimg{max-height:24vh}.qimg.gm{max-height:14vh}}
+
+/* Giải mã con số – đối kháng chia đôi màn hình (v92) */
+.nv-split{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:start}
+.nv-side{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:16px;background:rgba(255,255,255,.06);border:2px solid rgba(127,184,255,.55);min-width:0}
+.nv-side.nv1{border-color:rgba(255,159,159,.6)}
+.nv-head{display:flex;align-items:center;gap:8px;font-size:1.05rem}
+.nv-head b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nv-sc{font-weight:800;font-size:1.3rem;padding:2px 12px;border-radius:999px;background:rgba(255,255,255,.12)}
+.nv0 .nv-sc{color:#9cc9ff}.nv1 .nv-sc{color:#ffb3b3}
+.nv-vs{align-self:center;font-weight:900;font-size:1.6rem;opacity:.75}
+.nv-side .numin{display:flex;gap:8px}.nv-side .numin input{flex:1;min-width:0}
+.nv-clock .ring{width:44px;height:44px}
+.fb.wait{opacity:.85}
+@media (max-width:760px) and (orientation:portrait){.nv-split{grid-template-columns:1fr}.nv-vs{display:none}}

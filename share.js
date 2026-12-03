@@ -16,8 +16,7 @@
     box.className = 'share-res';
     box.style.cssText = 'display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:14px auto 4px;max-width:560px';
     box.innerHTML = '<button type="button" class="btn ghost" data-sh>📤 Khoe kết quả</button>' +
-      '<a class="btn ghost" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(URL0) + '">Facebook</a>' +
-      '<a class="btn ghost" href="gioi-thieu.html#ungho">☕ Ủng hộ tác giả</a>';
+      '<a class="btn ghost" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(URL0) + '">Facebook</a>';
     sec.insertAdjacentElement('afterend', box);
     box.querySelector('[data-sh]').onclick = function () {
       var text = msg(sec), b = this;

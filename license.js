@@ -144,7 +144,7 @@ function activate(){
  var btn=document.querySelector('[data-lic="act"]');if(btn)btn.disabled=true;
  call({a:'act',code:c,dev:dev(),ua:(navigator.userAgent||'').slice(0,120)}).then(function(r){
   if(btn)btn.disabled=false;
-  if(r&&r.ok){save(KL,{c:c,d:dev(),t:Date.now(),k:Date.now()});reset();msg('✅ Kích hoạt thành công! Cảm ơn bạn đã ủng hộ Đấu trường Tri thức.','ok');
+  if(r&&r.ok){save(KL,{c:c,d:dev(),t:Date.now(),k:Date.now()});reset();msg('✅ Kích hoạt thành công! Cảm ơn bạn đã sử dụng Đấu trường Tri thức.','ok');
    if(window.SND&&SND.win)SND.win();setTimeout(close,1800)}
   else msg('❌ '+((r&&r.msg)||'Mã không hợp lệ.'),'bad');
  }).catch(function(e){if(btn)btn.disabled=false;msg('❌ '+(e&&e.message&&/cài đặt/.test(e.message)?e.message:'Không kết nối được máy chủ mã. Bạn kiểm tra mạng Internet rồi thử lại.'),'bad')});

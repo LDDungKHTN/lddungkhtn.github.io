@@ -381,7 +381,9 @@ function ask(){
  S.lock=false;S.armed=false;S.calm=0;S.hv=null;
 }
 function pick(v){
- if(!S||S.lock||S.phase!='play')return;S.lock=true;
+ if(!S||S.lock||S.phase!='play')return;
+ if(window.DTKLIC&&!DTKLIC.use(S.q))return;
+ S.lock=true;
  var q=S.q,ok=A.judge(q,v),side=$('rsQ'),R=curRoom(),k=R.k;
  [].forEach.call(side.querySelectorAll('.rs-opt'),function(b){var i=+b.getAttribute('data-v'),right=q.t=='mc'?i==q.a:(i==1)==q.a;b.classList.remove('hold');if(right)b.classList.add('ok');else if(String(b.getAttribute('data-v'))==String(v))b.classList.add('bad');else b.classList.add('dim');b.disabled=true});
  var fb=$('rsFb'),me=S,ps=S.turn?(S.ps[S.p.n]=S.ps[S.p.n]||{xp:0,ok:0,stk:0,best:0}):S;

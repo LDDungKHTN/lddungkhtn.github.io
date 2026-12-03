@@ -144,6 +144,8 @@ function sendQ(p){
 function nextQ(){
  if(!R||R.role!='host')return;clearInterval(R.tm);clearTimeout(R.at);
  R.i++;
+ /* bản quyền: máy chủ phòng chưa có mã thì chỉ chơi được 2 câu */
+ if(R.i>=2&&window.DTKLIC&&!DTKLIC.has()){DTKLIC.wall({manual:true});return endGame()}
  var g=RG[R.game],alive=Object.keys(R.players).filter(function(k){return R.players[k].alive});
  if(R.i>=R.qs.length||(g.elim&&!alive.length))return endGame();
  R.phase='q';R.ans={};R.t0=Date.now();R.deadline=R.t0+g.time*1000;

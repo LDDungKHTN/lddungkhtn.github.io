@@ -397,7 +397,9 @@ function loop(){
 
 /* ================= HỨNG QUẢ ================= */
 function resolve(){
- if(!S||S.lock)return;S.lock=true;
+ if(!S||S.lock)return;
+ if(window.DTKLIC&&!DTKLIC.use(S.sides[0]&&S.sides[0].q))return;
+ S.lock=true;
  var me=S,anyOk=false,anyBad=false,anyE=false;
  S.sides.forEach(function(sd){
   var q=sd.q,k=sd.k,lane=sd.lane,v=sd.vals[lane],ok=A.judge(q,v),f=$('frF'+k+'_'+lane),pe=$('frP'+k),fb=$('frFb'+k),h=$('frH'+k);

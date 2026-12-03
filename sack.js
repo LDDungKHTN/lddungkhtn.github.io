@@ -119,7 +119,9 @@ function hop(t){
 function wrong(t){setMood(t,'sad');cls(t,'shake');clearTimeout(t.mt);t.mt=setTimeout(function(){if(S&&!S.over){setMood(t,'idle');cls(t,'')}},1500)}
 /* ---------- Trả lời ---------- */
 function pick(t,v){
- if(!S||S.over||t.lock||t.done)return;t.lock=true;
+ if(!S||S.over||t.lock||t.done)return;
+ if(window.DTKLIC&&!DTKLIC.use(t.qs[t.i]))return;
+ t.lock=true;
  var q=t.qs[t.i],ok=A.judge(q,v);t.ms+=Math.min(TIME*1000,Date.now()-t.t0);
  var el=$('pb_'+t.k);
  [].forEach.call(el.querySelectorAll('.opt'),function(b){var i=+b.getAttribute('data-v'),right=q.t=='mc'?i==q.a:(i==1)==q.a;if(right)b.classList.add('ok');else if(v!==null&&String(b.getAttribute('data-v'))==String(v))b.classList.add('bad');b.disabled=true});

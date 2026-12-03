@@ -432,7 +432,9 @@ function loop(){
 
 /* ================= BẮN LASER ================= */
 function fire(sd,lane){
- if(!S||S.lock||sd.fired)return;sd.fired=true;
+ if(!S||S.lock||sd.fired)return;
+ if(window.DTKLIC&&!DTKLIC.use(sd.q))return;
+ sd.fired=true;
  var me=S,k=sd.k,q=sd.q,ok=A.judge(q,sd.vals[lane]),field=$('spH'+k),sh=$('spShip'+k),rk=$('spR'+k+'_'+lane),fb=$('spFb'+k);
  var good=-1;sd.vals.forEach(function(v,j){if(A.judge(q,v))good=j});
  /* Điểm: chơi đơn / đối kháng tính cho phe; 2 đội tính cho đội đang có lượt và cho bạn đang lái */

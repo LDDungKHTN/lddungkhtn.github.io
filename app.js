@@ -158,7 +158,7 @@ function stars(l){return '<span class="stars" aria-label="'+LVN[l-1]+'">'+'★�
 function setScreen(n){if(window.SND&&SND.bedOff)SND.bedOff();if(window.DTKSAY&&n!='play'&&n!='sack')DTKSAY.stop();if(n!='play'&&window.DTKSACK&&DTKSACK.gcam)DTKSACK.gcam.stop();document.body.setAttribute('data-scr',n);document.body.removeAttribute('data-game');document.body.classList.remove('tight','tighter');document.body.classList.toggle('playing',n=='play'||n=='sack');window.scrollTo(0,0)}
 
 /* ================= CHỈ CHƠI KHI CÓ INTERNET ================= */
-var APPV=86;
+var APPV=87;
 function netGate(){
  var off=navigator.onLine===false,o=document.getElementById('offline');
  if(off&&!o){o=document.createElement('div');o.id='offline';o.className='offline';o.setAttribute('role','alertdialog');
@@ -303,6 +303,7 @@ function menu(){
  if(!st.sel.length&&r.length&&k==1)st.sel=[0];
  var need=g.team?0:(M.min||k),ok=g.team||(M.min?st.sel.length>=M.min:st.sel.length==k);
  app.innerHTML='<div class="bar-top"><button class="btn ghost sm" data-act="home">◀ Thí sinh</button><h2>Sảnh chờ</h2></div>'
+ +(window.DTKLIC?DTKLIC.bar():'')
  +'<section class="panel"><h3>① Phạm vi câu hỏi</h3>'+scopeSelect()+'<p class="muted small">Chọn một bài hoặc một chương: mỗi câu 30 giây, có cả câu nâng cao.</p></section>'
  +'<section class="panel"><h3>② Trò chơi</h3><div class="games">'+Object.keys(GAMES).map(function(id){var x=GAMES[id];return '<button class="game'+(id==st.game?' on':'')+'" data-act="game" data-v="'+id+'"><span class="gi">'+x.ico+'</span><b>'+x.name+'</b><small>'+x.d+'</small></button>'}).join('')+'</div></section>'
  +(g.team?'<section class="panel"><h3>③ Cách trả lời</h3><div class="modes two">'
@@ -419,6 +420,7 @@ function qClass(q){var L=q.q.length+(q.o?q.o.join('').length/2:0);return L>190?'
 /* ================= TRÒ CHƠI KIỂU TRUYỀN HÌNH (mil, flash, num) ================= */
 function start(){
  var g=GAMES[st.game];
+ if(window.DTKLIC)DTKLIC.reset();   /* bản quyền: mỗi lần vào trò chơi được thử lại vài câu */
  if(g.team)return window.DTKSACK?DTKSACK.start():null;
  if(st.game=='squid')return sqStart();
  if(st.game=='rescue')return window.DTKRESCUE?DTKRESCUE.start():null;
@@ -514,6 +516,7 @@ function fifty(){var q=S.qs[S.i];S.fifty=false;shuf([0,1,2,3].filter(function(i)
 function swapQ(){if(!S.spare.length)return;var q=S.qs[S.i],c=null;for(var i=0;i<S.spare.length;i++)if(S.spare[i].t==q.t){c=S.spare.splice(i,1)[0];break}if(!c)c=S.spare.shift();S.qs[S.i]=prep(c);S.swap=false;ask()}
 function answer(v){
  if(!S||S.lock)return;
+ if(window.DTKLIC&&!DTKLIC.use(S.qs[S.i]))return;
  if(window.SND&&SND.bedOff)SND.bedOff();
  /* Ai là triệu phú: đáp án được chọn sáng màu cam chờ một nhịp rồi mới công bố đúng/sai */
  if(S.id=='mil'&&!S.rv&&v!==null&&!S.sus){
@@ -795,7 +798,8 @@ function sqTick(){
  if(left<=0)sqPick(-1);
 }
 function sqPick(i){
- if(!Q||Q.lock)return;Q.lock=true;clearInterval(qt);
+ if(!Q||Q.lock)return;
+ if(window.DTKLIC&&!DTKLIC.use(Q.qs[Q.i])){clearInterval(qt);return}Q.lock=true;clearInterval(qt);
  var me=Q,q=Q.qs[Q.i],row=sqRowEl(Q.i+1),tiles=row?[].slice.call(row.querySelectorAll('.stone')):[],o=Q.o[i];
  tiles.forEach(function(b){b.disabled=true});row.classList.remove('cur');
  var av=$('#sqav'),right='';Q.o.forEach(function(x){if(x.ok)right=x.t});

@@ -29,7 +29,15 @@ var SUBJ=[
  {id:'tn',ico:'🧭',name:'Hoạt động trải nghiệm, hướng nghiệp',short:'HĐTN',keys:['tn6','tn7','tn8','tn9']},
  {id:'gd',ico:'⚖️',name:'Giáo dục công dân',short:'GDCD',keys:['gd6','gd7','gd8','gd9']},
  {id:'th',ico:'💻',name:'Tin học',short:'Tin học',keys:['th6','th7','th8','th9']},
- {id:'cn',ico:'🛠️',name:'Công nghệ',short:'Công nghệ',keys:['cn6','cn7','cn8','cn9']}];
+ {id:'cn',ico:'🛠️',name:'Công nghệ',short:'Công nghệ',keys:['cn6','cn7','cn8','cn9']},
+ {id:'to',ico:'➗',name:'Toán',short:'Toán',keys:['to6','to7','to8','to9']}];
+/* Toán (Kết nối tri thức) – nhiều câu tính toán sinh số liệu, câu hình học có hình cắt từ sách */
+GR.to6={n:6,subj:'to',files:['cauhoi-to6.js'],tag:'Số tự nhiên, số nguyên, phân số, số thập phân · Hình học trực quan · Thống kê, xác suất',
+ bai:['Tập hợp','Cách ghi số tự nhiên','Thứ tự trong tập hợp các số tự nhiên','Phép cộng và phép trừ số tự nhiên','Phép nhân và phép chia số tự nhiên','Luỹ thừa với số mũ tự nhiên','Thứ tự thực hiện các phép tính','Quan hệ chia hết và tính chất','Dấu hiệu chia hết','Số nguyên tố','Ước chung. Ước chung lớn nhất','Bội chung. Bội chung nhỏ nhất','Tập hợp các số nguyên','Phép cộng và phép trừ số nguyên','Quy tắc dấu ngoặc','Phép nhân số nguyên','Phép chia hết. Ước và bội của một số nguyên','Hình tam giác đều. Hình vuông. Hình lục giác đều','Hình chữ nhật. Hình thoi. Hình bình hành. Hình thang cân','Chu vi và diện tích của một số tứ giác đã học','Hình có trục đối xứng','Hình có tâm đối xứng','Mở rộng khái niệm phân số. Phân số bằng nhau','So sánh phân số. Hỗn số dương','Phép cộng và phép trừ phân số','Phép nhân và phép chia phân số','Hai bài toán về phân số','Số thập phân','Tính toán với số thập phân','Làm tròn và ước lượng','Một số bài toán về tỉ số và tỉ số phần trăm','Điểm và đường thẳng','Điểm nằm giữa hai điểm. Tia','Đoạn thẳng. Độ dài đoạn thẳng','Trung điểm của đoạn thẳng','Góc','Số đo góc','Dữ liệu và thu thập dữ liệu','Bảng thống kê và biểu đồ tranh','Biểu đồ cột','Biểu đồ cột kép','Kết quả có thể và sự kiện trong trò chơi, thí nghiệm','Xác suất thực nghiệm'],
+ ch:[['Chương I. Tập hợp các số tự nhiên',1,7],['Chương II. Tính chia hết trong tập hợp các số tự nhiên',8,12],['Chương III. Số nguyên',13,17],['Chương IV. Một số hình phẳng trong thực tiễn',18,20],['Chương V. Tính đối xứng của hình phẳng trong tự nhiên',21,22],['Chương VI. Phân số',23,27],['Chương VII. Số thập phân',28,31],['Chương VIII. Những hình hình học cơ bản',32,37],['Chương IX. Dữ liệu và xác suất thực nghiệm',38,43]]};
+GR.to7={n:7,subj:'to',soon:1,files:[],tag:'Đang soạn câu hỏi',bai:['…'],ch:[['Cả năm',1,1]]};
+GR.to8={n:8,subj:'to',soon:1,files:[],tag:'Đang soạn câu hỏi',bai:['…'],ch:[['Cả năm',1,1]]};
+GR.to9={n:9,subj:'to',soon:1,files:[],tag:'Đang soạn câu hỏi',bai:['…'],ch:[['Cả năm',1,1]]};
 /* Công nghệ (Kết nối tri thức) – câu hỏi có hình cắt từ sách giáo khoa (trường im) */
 GR.cn6={n:6,subj:'cn',files:['cauhoi-cn6.js'],tag:'Nhà ở · Thực phẩm và dinh dưỡng · Trang phục, thời trang · Đồ dùng điện',
  bai:['Khái quát về nhà ở','Xây dựng nhà ở','Ngôi nhà thông minh','Thực phẩm và dinh dưỡng','Phương pháp bảo quản và chế biến thực phẩm','Dự án: Bữa ăn kết nối yêu thương','Trang phục trong đời sống','Sử dụng và bảo quản trang phục','Thời trang','Khái quát về đồ dùng điện trong gia đình','Đèn điện','Nồi cơm điện','Bếp hồng ngoại','Dự án: An toàn và tiết kiệm điện trong gia đình'],
@@ -172,7 +180,7 @@ function stars(l){return '<span class="stars" aria-label="'+LVN[l-1]+'">'+'★�
 function setScreen(n){if(window.SND&&SND.bedOff)SND.bedOff();if(window.DTKSAY&&n!='play'&&n!='sack')DTKSAY.stop();if(n!='play'&&window.DTKSACK&&DTKSACK.gcam)DTKSACK.gcam.stop();document.body.setAttribute('data-scr',n);document.body.removeAttribute('data-game');document.body.classList.remove('tight','tighter');document.body.classList.toggle('playing',n=='play'||n=='sack');window.scrollTo(0,0)}
 
 /* ================= CHỈ CHƠI KHI CÓ INTERNET ================= */
-var APPV=93;
+var APPV=94;
 function netGate(){
  var off=navigator.onLine===false,o=document.getElementById('offline');
  if(off&&!o){o=document.createElement('div');o.id='offline';o.className='offline';o.setAttribute('role','alertdialog');

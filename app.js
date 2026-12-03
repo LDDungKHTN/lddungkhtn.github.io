@@ -38,7 +38,9 @@ GR.cn7={n:7,subj:'cn',files:['cauhoi-cn7.js'],tag:'Trồng trọt · Lâm nghi�
  bai:['Giới thiệu về trồng trọt','Làm đất trồng cây','Gieo trồng, chăm sóc và phòng trừ sâu, bệnh cho cây trồng','Thu hoạch sản phẩm trồng trọt','Nhân giống vô tính cây trồng','Dự án trồng rau an toàn','Giới thiệu về rừng','Trồng, chăm sóc và bảo vệ rừng','Giới thiệu về chăn nuôi','Nuôi dưỡng và chăm sóc vật nuôi','Phòng và trị bệnh cho vật nuôi','Chăn nuôi gà thịt trong nông hộ','Thực hành: Lập kế hoạch nuôi vật nuôi trong gia đình','Giới thiệu về thuỷ sản','Nuôi cá ao','Thực hành: Lập kế hoạch nuôi cá cảnh'],
  ch:[['Chương I. Trồng trọt',1,6],['Chương II. Lâm nghiệp',7,8],['Chương III. Chăn nuôi',9,13],['Chương IV. Thuỷ sản',14,16]]};
 GR.cn8={n:8,subj:'cn',soon:1,files:[],tag:'Đang soạn câu hỏi',bai:['…'],ch:[['Cả năm',1,1]]};
-GR.cn9={n:9,subj:'cn',soon:1,files:[],tag:'Đang soạn câu hỏi',bai:['…'],ch:[['Cả năm',1,1]]};
+GR.cn9={n:9,subj:'cn',files:['cauhoi-cn9.js'],tag:'Định hướng nghề nghiệp: nghề kĩ thuật, công nghệ · Hệ thống giáo dục · Thị trường lao động',
+ bai:['Nghề nghiệp trong lĩnh vực kĩ thuật và công nghệ','Cơ cấu hệ thống giáo dục quốc dân','Thị trường lao động kĩ thuật, công nghệ tại Việt Nam','Quy trình lựa chọn nghề nghiệp','Dự án: Tự đánh giá mức độ phù hợp của bản thân với một số ngành nghề thuộc lĩnh vực kĩ thuật, công nghệ'],
+ ch:[['Định hướng nghề nghiệp',1,5]]};
 /* Tin học (Kết nối tri thức) – lớp 8, 9 có hai nhánh a/b */
 GR.th6={n:6,subj:'th',files:['cauhoi-th6.js'],tag:'Thông tin · Mạng, Internet · Thư điện tử · Soạn thảo văn bản · Thuật toán, Scratch',
  bai:['Thông tin và dữ liệu','Xử lí thông tin','Thông tin trong máy tính','Mạng máy tính','Internet','Mạng thông tin toàn cầu','Tìm kiếm thông tin trên Internet','Thư điện tử','An toàn thông tin trên Internet','Sơ đồ tư duy','Định dạng văn bản','Trình bày thông tin ở dạng bảng','Tìm kiếm và thay thế','Thực hành tổng hợp: Hoàn thiện sổ lưu niệm','Thuật toán','Các cấu trúc điều khiển','Chương trình máy tính'],
@@ -168,7 +170,7 @@ function stars(l){return '<span class="stars" aria-label="'+LVN[l-1]+'">'+'★�
 function setScreen(n){if(window.SND&&SND.bedOff)SND.bedOff();if(window.DTKSAY&&n!='play'&&n!='sack')DTKSAY.stop();if(n!='play'&&window.DTKSACK&&DTKSACK.gcam)DTKSACK.gcam.stop();document.body.setAttribute('data-scr',n);document.body.removeAttribute('data-game');document.body.classList.remove('tight','tighter');document.body.classList.toggle('playing',n=='play'||n=='sack');window.scrollTo(0,0)}
 
 /* ================= CHỈ CHƠI KHI CÓ INTERNET ================= */
-var APPV=90;
+var APPV=91;
 function netGate(){
  var off=navigator.onLine===false,o=document.getElementById('offline');
  if(off&&!o){o=document.createElement('div');o.id='offline';o.className='offline';o.setAttribute('role','alertdialog');

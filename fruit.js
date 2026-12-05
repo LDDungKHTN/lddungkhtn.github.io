@@ -157,7 +157,7 @@ function start(){
  var byL=function(a,b){return a.l-b.l},qs,qs2=null;
  /* 2 đội theo lượt: chơi đến khi một đội đủ 10 quả – lấy sẵn nhiều câu (tối đa 60), hết thì quay lại từ đầu */
  if(turn)qs=A.fresh(P).slice(0,60).map(A.prep);
- else if(!vs)qs=A.fresh(P).slice(0,N).sort(byL).map(A.prep);
+ else if(!vs)qs=A.unclump(A.fresh(P).slice(0,N).sort(byL)).map(A.prep);
  else{
   /* Đối kháng: mỗi phe một bộ câu hỏi KHÁC NHAU nhưng từng cặp câu cùng cấp độ (và cùng dạng nếu được), để không nhìn bài nhau.
      Bỏ câu "nghe – chọn từ" vì hai phe nghe hai từ khác nhau cùng lúc sẽ lẫn. */

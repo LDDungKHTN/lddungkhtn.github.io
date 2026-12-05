@@ -186,7 +186,7 @@ function stars(l){return '<span class="stars" aria-label="'+LVN[l-1]+'">'+'★�
 function setScreen(n){if(window.SND&&SND.bedOff)SND.bedOff();if(window.DTKSAY&&n!='play'&&n!='sack')DTKSAY.stop();if(n!='play'&&window.DTKSACK&&DTKSACK.gcam)DTKSACK.gcam.stop();document.body.setAttribute('data-scr',n);document.body.removeAttribute('data-game');document.body.classList.remove('tight','tighter');document.body.classList.toggle('playing',n=='play'||n=='sack');window.scrollTo(0,0)}
 
 /* ================= CHỈ CHƠI KHI CÓ INTERNET ================= */
-var APPV=96;
+var APPV=97;
 function netGate(){
  var off=navigator.onLine===false,o=document.getElementById('offline');
  if(off&&!o){o=document.createElement('div');o.id='offline';o.className='offline';o.setAttribute('role','alertdialog');
@@ -396,13 +396,38 @@ function markSeen(q){
  SEEN.set={};SEEN.list.forEach(function(x,i){SEEN.set[x]=i+1});
  clearTimeout(seenT);seenT=setTimeout(function(){save('dtk_seen_'+SEEN.g,SEEN.list)},400);
 }
-/* Xếp câu: câu chưa gặp (trộn ngẫu nhiên) trước, câu đã gặp (lâu nhất trước) sau */
+/* Giãn cách câu na ná nhau: câu cùng chủ đề nhỏ (bài + c) hoặc cùng mẫu (chỉ khác số liệu) được rải xa nhau.
+   Chia nhóm theo chủ đề, trong mỗi chủ đề chia theo mẫu, rồi lấy lần lượt mỗi nhóm một câu. */
+function qTpl(q){return q.b+'|'+String(q.q).replace(/[0-9][0-9.,\s]*/g,'#').replace(/[–−-]\s*#/g,'#').slice(0,70)}
+/* Độ giống nhau về chữ của hai câu (0..1): tỉ lệ từ chung, bỏ số */
+function qWords(q){if(!q._w){var s={};String(q.q).toLowerCase().replace(/[0-9]+/g,' ').split(/[^a-zà-ỹđ]+/).forEach(function(w){if(w.length>1)s[w]=1});q._w=s}return q._w}
+function qSim(x,y){var a=qWords(x),b=qWords(y),n=0,m=0,k;for(k in a){m++;if(b[k])n++}for(k in b)if(!a[k])m++;return m?n/m:0}
+function rr(arr,keyf){var g={},ks=[];arr.forEach(function(q){var k=keyf(q);if(!g[k]){g[k]=[];ks.push(k)}g[k].push(q)});
+ var out=[],i=0,more=true;while(more){more=false;for(var j=0;j<ks.length;j++){var x=g[ks[j]][i];if(x){out.push(x);more=true}}i++}return out}
+function spread(arr){
+ var g={},ks=[];arr.forEach(function(q){var k=q.b+'|'+(q.c||'');if(!g[k]){g[k]=[];ks.push(k)}g[k].push(q)});
+ ks.forEach(function(k){g[k]=rr(g[k],qTpl)});
+ var out=[],i=0,more=true;while(more){more=false;for(var j=0;j<ks.length;j++){var x=g[ks[j]][i];if(x){out.push(x);more=true}}i++}
+ return out;
+}
+/* Sau khi xếp theo mức độ, tránh hai câu liền nhau cùng chủ đề/cùng mẫu (đổi chỗ với câu cùng mức phía sau) */
+function unclump(L){
+ function near(x,y){return x&&y&&(qTpl(x)==qTpl(y)||qSim(x,y)>=0.5)}
+ for(var i=1;i<L.length;i++)if(near(L[i],L[i-1])){
+  for(var j=i+1;j<L.length;j++){
+   if(L[j].l!=L[i].l||near(L[j],L[i-1])||(j>i+1&&near(L[j],L[i+1])))continue;
+   if((j-1>i&&near(L[i],L[j-1]))||near(L[i],L[j+1]))continue;
+   var t=L[i];L[i]=L[j];L[j]=t;break}
+ }
+ return L;
+}
+/* Xếp câu: câu chưa gặp (trộn ngẫu nhiên, giãn cách câu na ná) trước, câu đã gặp (lâu nhất trước) sau */
 function fresh(pool){
  seenLoad();var a=[],b=[];pool.forEach(function(q){(SEEN.set[qKey(q)]?b:a).push(q)});
  b.sort(function(x,y){return SEEN.set[qKey(x)]-SEEN.set[qKey(y)]});
- return shuf(a).concat(b);
+ return spread(shuf(a)).concat(b);
 }
-function pickQs(pool,n){return fresh(pool).slice(0,n).sort(function(a,b){return a.l-b.l}).map(prep)}
+function pickQs(pool,n){return unclump(fresh(pool).slice(0,n).sort(function(a,b){return a.l-b.l})).map(prep)}
 var RC=2*Math.PI*20;
 function ring(){return '<div class="ring" aria-hidden="true"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" class="rt"/><circle cx="22" cy="22" r="20" class="rv" id="rv" stroke-dasharray="'+RC.toFixed(2)+'" stroke-dashoffset="0"/></svg><b id="rs"></b></div>'}
 function setRing(left,total){
@@ -991,7 +1016,7 @@ document.addEventListener('click',function(e){
  case 'rlv':st.rlv=v;review();break;
  case 'rn':st.rn=+v;review();break;
  case 'rvp':st.rvp=+v;review();break;
- case 'rstart':var P=rvPool();rrun(st.rn?fresh(P).slice(0,st.rn).sort(function(a,b){return a.l-b.l}).map(prep):shuf(P).sort(function(a,b){return a.l-b.l}).map(prep));break;
+ case 'rstart':var P=rvPool();rrun(unclump((st.rn?fresh(P).slice(0,st.rn):spread(shuf(P))).sort(function(a,b){return a.l-b.l})).map(prep));break;
  case 'rwrong':rrun(shuf(S.wrong));break;
  case 'prof':profile();break;
  case 'lb':lbScreen();break;
@@ -1012,7 +1037,7 @@ document.addEventListener('keydown',function(e){
 /* Giao tiếp với trò Nhảy bao bố (sack.js) */
 window.DTKAPI={st:st,GR:GR,AV:AV,LADDER:LADDER,roster:roster,setRoster:setRoster,scopeSelect:scopeSelect,scopeInfo:scopeInfo,bank:bank,award:award,rewardHTML:rewardHTML,celebrate:celebrate,snd:snd,numVal:numVal,fmt:fmt,ring:ring,setRing:setRing,qClass:qClass,qImg:qImg,home:home,gradeScreen:gradeScreen,header:header,stopAll:stopAll,loadGrade:loadGrade,
  setG:function(g){g=gkey(g);if(g){st.g=g;st.subj=GR[g].subj;save('dtk_grade',st.g);header()}},glab:glab,
- skCam:function(){return st.skcam},skFace:function(){return st.skface},setSkFace:function(f){st.skface=f=='environment'?'environment':'user';save('dtk_skface',st.skface)},dbg:function(){return{S:S,Q:Q,BANK:BANK,ask:ask,answer:answer,prep:prep}},pool:gamePool,scopeName:scopeName,esc:esc,shuf:shuf,prep:prep,judge:judge,ansText:ansText,menu:menu,setScreen:setScreen,confetti:confetti,LVN:LVN,stars:stars,sayB:sayB,sayAuto:sayAuto,fresh:fresh,teamsOf:teamsOf};
+ skCam:function(){return st.skcam},skFace:function(){return st.skface},setSkFace:function(f){st.skface=f=='environment'?'environment':'user';save('dtk_skface',st.skface)},dbg:function(){return{S:S,Q:Q,BANK:BANK,ask:ask,answer:answer,prep:prep}},pool:gamePool,scopeName:scopeName,esc:esc,shuf:shuf,prep:prep,judge:judge,ansText:ansText,menu:menu,setScreen:setScreen,confetti:confetti,LVN:LVN,stars:stars,sayB:sayB,sayAuto:sayAuto,fresh:fresh,unclump:unclump,teamsOf:teamsOf};
 
 /* ================= KHỞI ĐỘNG ================= */
 header();netGate();

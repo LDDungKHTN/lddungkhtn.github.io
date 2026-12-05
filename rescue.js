@@ -257,7 +257,7 @@ function start(){
  if(turn?st.sel.length<2:st.sel.length!=1)return alert(turn?'Chế độ 2 đội theo lượt: hãy chọn từ 2 thí sinh trở lên.':'Trò này chơi một người: hãy chọn 1 thí sinh.');
  var P=A.pool().filter(function(q){return q.t=='mc'||q.t=='tf'});
  if(P.length<VALVES+MAXW)return alert('Phạm vi này chưa đủ câu trắc nghiệm, đúng/sai. Hãy chọn phạm vi rộng hơn.');
- var qs=A.fresh(P).slice(0,Math.min(P.length,turn?48:24)).sort(function(a,b){return a.l-b.l}).map(A.prep);
+ var qs=A.unclump(A.fresh(P).slice(0,Math.min(P.length,turn?48:24)).sort(function(a,b){return a.l-b.l})).map(A.prep);
  var cam=!!st.rscam&&!!(window.DTKSACK&&DTKSACK.gcam);
  var room=function(k,pet){return{k:k,pet:pet,lv:8,open:0,wrong:0,burst:0,ok:0,phase:'play',mood:'',mt:0}};
  S={qs:qs,i:0,n:0,p:r[st.sel[0]],turn:turn,rooms:turn?[room(0,'dog'),room(1,'cat')]:[room(0,st.rspet=='cat'?'cat':'dog')],cur:0,

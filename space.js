@@ -182,7 +182,7 @@ function start(){
  var need2=turn?NT:vs?2*N:N;
  if(P.length<(turn?10:N))return alert('Phạm vi này chưa đủ câu trắc nghiệm, đúng/sai. Hãy chọn phạm vi rộng hơn.');
  if(turn)qs=A.fresh(P).slice(0,NT).map(A.prep);
- else if(!vs)qs=A.fresh(P).slice(0,N).sort(byL).map(A.prep);
+ else if(!vs)qs=A.unclump(A.fresh(P).slice(0,N).sort(byL)).map(A.prep);
  else{
   /* Đối kháng: mỗi phe một bộ câu hỏi KHÁC NHAU, từng cặp cùng cấp độ (và cùng dạng nếu được); bỏ câu nghe để hai phe không lẫn tiếng */
   var F=A.fresh(P.filter(function(q){return !q.lis}));

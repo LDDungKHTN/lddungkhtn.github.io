@@ -25,7 +25,7 @@ var SUBJ=[
  {id:'khtn',ico:'🔬',name:'Khoa học tự nhiên',short:'KHTN',keys:[6,7,8,9]},
  {id:'ls',ico:'🌏',name:'Lịch sử và Địa lí',short:'Sử – Địa',keys:['ls6','ls7','ls8','ls9']},
  {id:'en',ico:'🔤',name:'Tiếng Anh',short:'Tiếng Anh',keys:['en3','en4','en5','en6','en7','en8','en9']},
- {id:'nv',ico:'📖',name:'Ngữ văn (Tiếng Việt)',short:'Ngữ văn',keys:['nv6','nv7','nv8','nv9']},
+ {id:'nv',ico:'📖',name:'Ngữ văn (Tiếng Việt)',short:'Ngữ văn',keys:['tv5','nv6','nv7','nv8','nv9']},
  {id:'tn',ico:'🧭',name:'Hoạt động trải nghiệm, hướng nghiệp',short:'HĐTN',keys:['tn6','tn7','tn8','tn9']},
  {id:'gd',ico:'⚖️',name:'Giáo dục công dân',short:'GDCD',keys:['gd6','gd7','gd8','gd9']},
  {id:'th',ico:'💻',name:'Tin học',short:'Tin học',keys:['th6','th7','th8','th9']},
@@ -95,6 +95,9 @@ GR.tn7={n:7,subj:'tn',files:['cauhoi-tn7.js'],tag:'Nhà trường · Bản thân
  ch:[['Chủ đề 1 – 4: Bản thân và nhà trường',1,4],['Chủ đề 5 – 7: Gia đình, cộng đồng, môi trường',5,7],['Chủ đề 8 – 9: Hướng nghiệp',8,9]]};
 [6,8,9].forEach(function(n){GR['tn'+n]={n:n,subj:'tn',files:['cauhoi-tn'+n+'.js'],tag:GR.tn7.tag,bai:GR.tn7.bai.slice(),bn:GR.tn7.bn.slice(),ch:GR.tn7.ch.map(function(c){return c.slice()})}});
 /* Ngữ văn: chỉ phần Thực hành tiếng Việt (ngữ pháp, từ ngữ, dấu câu, biện pháp tu từ) – Kết nối tri thức */
+GR.tv5={n:5,subj:'nv',files:['cauhoi-tv5.js'],tag:'Tiếng Việt 5 – Luyện từ và câu: từ loại, đại từ, từ đồng nghĩa, từ đa nghĩa, kết từ, câu ghép, liên kết câu, dấu câu',
+ bai:['Luyện tập về danh từ, động từ, tính từ','Đại từ','Luyện tập về đại từ','Luyện tập về đại từ (tiếp theo)','Từ đồng nghĩa','Luyện tập về từ đồng nghĩa','Từ đa nghĩa','Luyện tập về từ đa nghĩa','Sử dụng từ điển','Luyện tập sử dụng từ điển','Dấu gạch ngang','Luyện tập về dấu gạch ngang','Biện pháp điệp từ, điệp ngữ','Luyện tập về điệp từ, điệp ngữ','Kết từ','Luyện tập về kết từ','Câu đơn và câu ghép','Cách nối các vế câu ghép','Cách nối các vế câu ghép (tiếp theo)','Luyện tập về câu ghép','Liên kết câu bằng cách lặp từ ngữ','Liên kết câu bằng từ ngữ nối','Liên kết câu bằng từ ngữ thay thế','Luyện tập về liên kết câu trong đoạn văn','Luyện tập về đại từ và kết từ','Luyện tập về từ đồng nghĩa và từ đa nghĩa','Luyện tập về câu ghép','Viết hoa danh từ chung để thể hiện sự tôn trọng đặc biệt','Cách viết tên người và tên địa lí nước ngoài','Luyện tập về dấu gạch ngang','Luyện tập về liên kết câu trong đoạn văn'],
+ ch:[['Thế giới tuổi thơ (Tập một)',1,4],['Thiên nhiên kì thú',5,8],['Trên con đường học tập',9,12],['Nghệ thuật muôn màu',13,16],['Vẻ đẹp cuộc sống (Tập hai)',17,20],['Hương sắc trăm miền',21,24],['Tiếp bước cha ông',25,28],['Thế giới của chúng ta',29,31]]};
 GR.nv6={n:6,subj:'nv',files:['cauhoi-nv6.js'],tag:'Thực hành tiếng Việt: cấu tạo từ, cụm từ, trạng ngữ, dấu câu, từ mượn, biện pháp tu từ',
  bai:['Tôi và các bạn','Gõ cửa trái tim','Yêu thương và chia sẻ','Quê hương yêu dấu','Những nẻo đường xứ sở','Chuyện kể về những người anh hùng','Thế giới cổ tích','Khác biệt và gần gũi','Trái Đất – ngôi nhà chung'],
  ch:[['Học kì I (Tập một)',1,5],['Học kì II (Tập hai)',6,9]]};
@@ -201,7 +204,7 @@ function stars(l){return '<span class="stars" aria-label="'+LVN[l-1]+'">'+'★�
 function setScreen(n){if(window.SND&&SND.bedOff)SND.bedOff();if(window.DTKSAY&&n!='play'&&n!='sack')DTKSAY.stop();if(n!='play'&&window.DTKSACK&&DTKSACK.gcam)DTKSACK.gcam.stop();document.body.setAttribute('data-scr',n);document.body.removeAttribute('data-game');document.body.classList.remove('tight','tighter');document.body.classList.toggle('playing',n=='play'||n=='sack');window.scrollTo(0,0)}
 
 /* ================= CHỈ CHƠI KHI CÓ INTERNET ================= */
-var APPV=101;
+var APPV=102;
 function netGate(){
  var off=navigator.onLine===false,o=document.getElementById('offline');
  if(off&&!o){o=document.createElement('div');o.id='offline';o.className='offline';o.setAttribute('role','alertdialog');

@@ -1,4 +1,4 @@
-/* Ngân hàng câu hỏi to9 – Kết nối tri thức – bài 1–32. 1678 câu.
+/* Ngân hàng câu hỏi to9 – Kết nối tri thức – bài 1–32. 1703 câu.
    Định dạng: {b:bài, t:mc|tf|num, l:1-4 (4 = nâng cao), c:chủ đề, q:câu hỏi, o:[4 đáp án], a:đáp án, e:giải thích} */
 DTK.add("to9",[
 {"b":1,"t":"mc","l":1,"c":"Phương trình, hệ phương trình bậc nhất hai ẩn","q":"Phương trình bậc nhất hai ẩn x, y có dạng","o":["a/x + b/y = c","ax + b = 0","ax² + by = c","ax + by = c (a, b không đồng thời bằng 0)"],"a":3,"e":"Theo nội dung bài học."},
@@ -1678,5 +1678,30 @@ DTK.add("to9",[
 {"b":6,"t":"num","l":2,"c":"Bất phương trình bậc nhất một ẩn","q":"Tìm số nguyên x nhỏ nhất thoả mãn 2x > –10.","a":-4,"e":"x > –5."},
 {"b":18,"t":"mc","l":2,"c":"Hàm số y = ax²","q":"Cho y = 4x². Tính y tại x = 4.","o":["63","64","65","66"],"a":1,"e":"Thay x."},
 {"b":18,"t":"num","l":2,"c":"Hàm số y = ax²","q":"Cho y = –5x². Tính y tại x = 5.","a":-125,"e":"Thay x."},
-{"b":18,"t":"num","l":2,"c":"Hàm số y = ax²","q":"Cho y = 3x². Tính y tại x = 0.","a":0,"e":"Thay x."}
+{"b":18,"t":"num","l":2,"c":"Hàm số y = ax²","q":"Cho y = 3x². Tính y tại x = 0.","a":0,"e":"Thay x."},
+{"b":23,"t":"mc","l":2,"c":"Tần số tương đối","q":"Một mẫu dữ liệu có 20 giá trị, trong đó giá trị x xuất hiện 1 lần. Tần số tương đối của x bằng bao nhiêu phần trăm?","o":["4","7","6","5"],"a":3,"e":"f = 1 : 20 . 100%."},
+{"b":23,"t":"num","l":2,"c":"Tần số tương đối","q":"Một mẫu dữ liệu có 25 giá trị, trong đó giá trị x xuất hiện 2 lần. Tần số tương đối của x bằng bao nhiêu phần trăm?","a":8,"e":"f = 2 : 25 . 100%."},
+{"b":23,"t":"mc","l":2,"c":"Tần số tương đối","q":"Một mẫu dữ liệu có 40 giá trị, trong đó giá trị x xuất hiện 1 lần. Tần số tương đối của x bằng bao nhiêu phần trăm?","o":["3,5","1,5","2,5","4,5"],"a":2,"e":"f = 1 : 40 . 100%."},
+{"b":23,"t":"num","l":2,"c":"Tần số tương đối","q":"Một mẫu dữ liệu có 50 giá trị, trong đó giá trị x xuất hiện 8 lần. Tần số tương đối của x bằng bao nhiêu phần trăm?","a":16,"e":"f = 8 : 50 . 100%."},
+{"b":23,"t":"mc","l":2,"c":"Tần số tương đối","q":"Một mẫu dữ liệu có 200 giá trị, trong đó giá trị x xuất hiện 40 lần. Tần số tương đối của x bằng bao nhiêu phần trăm?","o":["21","22","20","19"],"a":2,"e":"f = 40 : 200 . 100%."},
+{"b":23,"t":"num","l":2,"c":"Tần số tương đối","q":"Điều tra 40 bạn, lựa chọn A có tần số tương đối 40%. Có bao nhiêu bạn chọn A?","a":16,"e":"Tần số = 40 . 40%."},
+{"b":23,"t":"mc","l":2,"c":"Tần số tương đối","q":"Điều tra 50 bạn, lựa chọn A có tần số tương đối 40%. Có bao nhiêu bạn chọn A?","o":["22","21","20","19"],"a":2,"e":"Tần số = 50 . 40%."},
+{"b":23,"t":"num","l":2,"c":"Tần số tương đối","q":"Điều tra 80 bạn, lựa chọn A có tần số tương đối 15%. Có bao nhiêu bạn chọn A?","a":12,"e":"Tần số = 80 . 15%."},
+{"b":23,"t":"mc","l":2,"c":"Tần số tương đối","q":"Điều tra 200 bạn, lựa chọn A có tần số tương đối 30%. Có bao nhiêu bạn chọn A?","o":["62","61","60","59"],"a":2,"e":"Tần số = 200 . 30%."},
+{"b":30,"t":"num","l":2,"c":"Đa giác đều","q":"Tổng các góc trong của một đa giác 7 cạnh bằng bao nhiêu độ?","a":900,"e":"(n – 2) . 180°."},
+{"b":30,"t":"mc","l":2,"c":"Đa giác đều","q":"Tổng các góc trong của một đa giác 9 cạnh bằng bao nhiêu độ?","o":["1259","1260","1261","1262"],"a":1,"e":"(n – 2) . 180°."},
+{"b":30,"t":"num","l":2,"c":"Đa giác đều","q":"Tổng các góc trong của một đa giác 11 cạnh bằng bao nhiêu độ?","a":1620,"e":"(n – 2) . 180°."},
+{"b":30,"t":"mc","l":2,"c":"Đa giác đều","q":"Tổng các góc trong của một đa giác 14 cạnh bằng bao nhiêu độ?","o":["2160","2162","2159","2161"],"a":0,"e":"(n – 2) . 180°."},
+{"b":30,"t":"num","l":2,"c":"Đa giác đều","q":"Phép quay tâm O góc α (0° < α ≤ 360°) biến đa giác đều 5 cạnh tâm O thành chính nó. Góc α nhỏ nhất bằng bao nhiêu độ?","a":72,"e":"α nhỏ nhất = 360° : 5."},
+{"b":30,"t":"mc","l":2,"c":"Đa giác đều","q":"Phép quay tâm O góc α (0° < α ≤ 360°) biến đa giác đều 8 cạnh tâm O thành chính nó. Góc α nhỏ nhất bằng bao nhiêu độ?","o":["46","45","47","44"],"a":1,"e":"α nhỏ nhất = 360° : 8."},
+{"b":30,"t":"num","l":2,"c":"Đa giác đều","q":"Phép quay tâm O góc α (0° < α ≤ 360°) biến đa giác đều 10 cạnh tâm O thành chính nó. Góc α nhỏ nhất bằng bao nhiêu độ?","a":36,"e":"α nhỏ nhất = 360° : 10."},
+{"b":30,"t":"mc","l":2,"c":"Đa giác đều","q":"Phép quay tâm O góc α (0° < α ≤ 360°) biến đa giác đều 12 cạnh tâm O thành chính nó. Góc α nhỏ nhất bằng bao nhiêu độ?","o":["29","31","32","30"],"a":3,"e":"α nhỏ nhất = 360° : 12."},
+{"b":32,"t":"num","l":2,"c":"Hình cầu","q":"Diện tích mặt cầu bán kính 8 cm bằng bao nhiêu xăng-ti-mét vuông (π ≈ 3,14, làm tròn đến hàng phần mười)?","a":803.8,"e":"S = 4πR²."},
+{"b":32,"t":"mc","l":2,"c":"Hình cầu","q":"Diện tích mặt cầu bán kính 2 cm bằng bao nhiêu xăng-ti-mét vuông (π ≈ 3,14, làm tròn đến hàng phần mười)?","o":["52,2","51,2","49,2","50,2"],"a":3,"e":"S = 4πR²."},
+{"b":32,"t":"num","l":2,"c":"Hình cầu","q":"Diện tích mặt cầu bán kính 4 cm bằng bao nhiêu xăng-ti-mét vuông (π ≈ 3,14, làm tròn đến hàng phần mười)?","a":201,"e":"S = 4πR²."},
+{"b":32,"t":"mc","l":2,"c":"Hình cầu","q":"Diện tích mặt cầu bán kính 3 cm bằng bao nhiêu xăng-ti-mét vuông (π ≈ 3,14, làm tròn đến hàng phần mười)?","o":["114","115","112","113"],"a":3,"e":"S = 4πR²."},
+{"b":32,"t":"num","l":3,"c":"Hình cầu","q":"Thể tích hình cầu bán kính 12 cm bằng bao nhiêu xăng-ti-mét khối (π ≈ 3,14, làm tròn đến hàng phần mười)?","a":7234.6,"e":"V = 4/3 πR³."},
+{"b":32,"t":"mc","l":3,"c":"Hình cầu","q":"Thể tích hình cầu bán kính 3 cm bằng bao nhiêu xăng-ti-mét khối (π ≈ 3,14, làm tròn đến hàng phần mười)?","o":["113","114","112","115"],"a":0,"e":"V = 4/3 πR³."},
+{"b":32,"t":"num","l":3,"c":"Hình cầu","q":"Thể tích hình cầu bán kính 6 cm bằng bao nhiêu xăng-ti-mét khối (π ≈ 3,14, làm tròn đến hàng phần mười)?","a":904.3,"e":"V = 4/3 πR³."},
+{"b":32,"t":"mc","l":3,"c":"Hình cầu","q":"Thể tích hình cầu bán kính 12 cm bằng bao nhiêu xăng-ti-mét khối (π ≈ 3,14, làm tròn đến hàng phần mười)?","o":["7233,6","7234,6","7235,6","7236,6"],"a":1,"e":"V = 4/3 πR³."}
 ]);

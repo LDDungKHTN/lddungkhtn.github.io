@@ -24,7 +24,7 @@ var GR={
 var SUBJ=[
  {id:'khtn',ico:'🔬',name:'Khoa học tự nhiên',short:'KHTN',keys:[6,7,8,9]},
  {id:'ls',ico:'🌏',name:'Lịch sử và Địa lí',short:'Sử – Địa',keys:['ls6','ls7','ls8','ls9']},
- {id:'en',ico:'🔤',name:'Tiếng Anh',short:'Tiếng Anh',keys:['en6','en7','en8','en9']},
+ {id:'en',ico:'🔤',name:'Tiếng Anh',short:'Tiếng Anh',keys:['en3','en4','en5','en6','en7','en8','en9']},
  {id:'nv',ico:'📖',name:'Ngữ văn (Tiếng Việt)',short:'Ngữ văn',keys:['nv6','nv7','nv8','nv9']},
  {id:'tn',ico:'🧭',name:'Hoạt động trải nghiệm, hướng nghiệp',short:'HĐTN',keys:['tn6','tn7','tn8','tn9']},
  {id:'gd',ico:'⚖️',name:'Giáo dục công dân',short:'GDCD',keys:['gd6','gd7','gd8','gd9']},
@@ -105,6 +105,18 @@ GR.nv9={n:9,subj:'nv',files:['cauhoi-nv9.js'],tag:'Thực hành tiếng Việt: 
  bai:['Thế giới kì ảo','Những cung bậc tâm trạng','Hồn nước nằm trong tiếng mẹ cha','Khám phá vẻ đẹp văn chương','Đối diện với nỗi đau','Giải mã những bí mật','Hồn thơ muôn điệu','Tiếng nói của lương tri','Đi và suy ngẫm'],
  ch:[['Học kì I (Tập một)',1,5],['Học kì II (Tập hai)',6,9]]};
 /* Tiếng Anh (Global Success): câu hỏi được đọc bằng giọng tiếng Anh của trình duyệt (speak.js) */
+GR.en3={n:3,subj:'en',files:['cauhoi-en3.js'],tag:'Global Success 3 · 20 Units · Từ vựng, mẫu câu, phát âm, nghe từ – có giọng đọc tiếng Anh',
+ bai:['Hello','Our names','Our friends','Our bodies','My hobbies','Our school','Classroom instructions','My school things','Colours','Break time activities','My family','Jobs','My house','My bedroom','At the dining table','My pets','Our toys','Playing and doing','Outdoor activities','At the zoo'],
+ bn:['Unit 1','Unit 2','Unit 3','Unit 4','Unit 5','Unit 6','Unit 7','Unit 8','Unit 9','Unit 10','Unit 11','Unit 12','Unit 13','Unit 14','Unit 15','Unit 16','Unit 17','Unit 18','Unit 19','Unit 20'],
+ ch:[['Me and my friends',1,5],['Me and my school',6,10],['Me and my family',11,15],['Me and the world around',16,20]]};
+GR.en4={n:4,subj:'en',files:['cauhoi-en4.js'],tag:'Global Success 4 · 20 Units · Từ vựng, mẫu câu, phát âm, trọng âm – có giọng đọc tiếng Anh',
+ bai:['My friends','Time and daily routines','My week','My birthday party','Things we can do','Our school facilities','Our timetables','My favourite subjects','Our sports day','Our summer holidays','My home','Jobs','Appearance','Daily activities','My family’s weekends','Weather','In the city','At the shopping centre','The animal world','At summer camp'],
+ bn:['Unit 1','Unit 2','Unit 3','Unit 4','Unit 5','Unit 6','Unit 7','Unit 8','Unit 9','Unit 10','Unit 11','Unit 12','Unit 13','Unit 14','Unit 15','Unit 16','Unit 17','Unit 18','Unit 19','Unit 20'],
+ ch:[['Me and my friends',1,5],['Me and my school',6,10],['Me and my family',11,15],['Me and the world around',16,20]]};
+GR.en5={n:5,subj:'en',files:['cauhoi-en5.js'],tag:'Global Success 5 · 20 Units · Từ vựng, mẫu câu, trọng âm, ngữ điệu – có giọng đọc tiếng Anh',
+ bai:['All about me!','Our homes','My foreign friends','Our free-time activities','My future job','Our school rooms','Our favourite school activities','In our classroom','Our outdoor activities','Our school trip','Family time','Our Tet holiday','Our special days','Staying healthy','Our health','Seasons and the weather','Stories for children','Means of transport','Places of interest','Our summer holidays'],
+ bn:['Unit 1','Unit 2','Unit 3','Unit 4','Unit 5','Unit 6','Unit 7','Unit 8','Unit 9','Unit 10','Unit 11','Unit 12','Unit 13','Unit 14','Unit 15','Unit 16','Unit 17','Unit 18','Unit 19','Unit 20'],
+ ch:[['Me and my friends',1,5],['Me and my school',6,10],['Me and my family',11,15],['Me and the world around',16,20]]};
 GR.en6={n:6,subj:'en',files:['cauhoi-en6.js'],tag:'Global Success 6 · 12 Units · Từ vựng, ngữ pháp, phát âm, nghe từ – có giọng đọc tiếng Anh',
  bai:['My New School','My House','My Friends','My Neighbourhood','Natural Wonders of Viet Nam','Our Tet Holiday','Television','Sports and Games','Cities of the World','Our Houses in the Future','Our Greener World','Robots'],
  bn:['Unit 1','Unit 2','Unit 3','Unit 4','Unit 5','Unit 6','Unit 7','Unit 8','Unit 9','Unit 10','Unit 11','Unit 12'],
@@ -186,7 +198,7 @@ function stars(l){return '<span class="stars" aria-label="'+LVN[l-1]+'">'+'★�
 function setScreen(n){if(window.SND&&SND.bedOff)SND.bedOff();if(window.DTKSAY&&n!='play'&&n!='sack')DTKSAY.stop();if(n!='play'&&window.DTKSACK&&DTKSACK.gcam)DTKSACK.gcam.stop();document.body.setAttribute('data-scr',n);document.body.removeAttribute('data-game');document.body.classList.remove('tight','tighter');document.body.classList.toggle('playing',n=='play'||n=='sack');window.scrollTo(0,0)}
 
 /* ================= CHỈ CHƠI KHI CÓ INTERNET ================= */
-var APPV=98;
+var APPV=99;
 function netGate(){
  var off=navigator.onLine===false,o=document.getElementById('offline');
  if(off&&!o){o=document.createElement('div');o.id='offline';o.className='offline';o.setAttribute('role','alertdialog');
@@ -272,7 +284,7 @@ function gradeScreen(){
  var sj=SUBJ.filter(function(x){return x.id==st.subj})[0]||SUBJ[0];
  var card=function(g){var c=GR[g],n=BANK[g]&&!LOADING[g]?BANK[g].length:0;
   return '<button class="door g'+c.n+(st.g===g?' on':'')+'" data-act="pickg" data-v="'+g+'"><span class="num">'+c.n+'</span><span class="dl"><b>Lớp '+c.n+'</b><small>'+c.tag+'</small><em>'+(c.soon&&!n?'🛠 Đang soạn câu hỏi':n?n+' câu hỏi · '+c.bai.length+(c.subj=='en'?' Unit':c.subj=='tn'?' chủ đề':' bài'):c.bai.length+(c.subj=='en'?' Unit':c.subj=='tn'?' chủ đề':' bài'))+'</em></span></button>'};
- app.innerHTML='<section class="hero center"><div class="eyebrow">Gameshow ôn tập cho học sinh THCS</div><h1 class="title">ĐẤU TRƯỜNG<span>TRI THỨC</span></h1><p>Bám sát sách <b>Kết nối tri thức</b>. Chọn môn học và lớp của bạn để bước lên sân khấu!</p></section>'
+ app.innerHTML='<section class="hero center"><div class="eyebrow">Gameshow ôn tập cho học sinh tiểu học và THCS</div><h1 class="title">ĐẤU TRƯỜNG<span>TRI THỨC</span></h1><p>Bám sát sách <b>Kết nối tri thức</b>. Chọn môn học và lớp của bạn để bước lên sân khấu!</p></section>'
  +'<div class="subjs" role="tablist" aria-label="Chọn môn học">'+SUBJ.map(function(x){return '<button class="subj'+(x===sj?' on':'')+'" role="tab" aria-selected="'+(x===sj)+'" data-act="subj" data-v="'+x.id+'"><span>'+x.ico+'</span>'+x.name+'</button>'}).join('')+'</div>'
  +'<div class="doors">'+sj.keys.map(card).join('')+'</div>'
  +'<section class="panel joinbox"><h3>🌐 Có mã phòng chơi?</h3><div class="row"><input id="jcode" maxlength="5" placeholder="Nhập mã phòng (5 kí tự)" aria-label="Mã phòng" autocomplete="off" autocapitalize="characters"><button class="btn" data-act="rmjoin">Vào phòng</button></div><p class="muted small">Thầy cô hoặc bạn tạo phòng sẽ đọc mã, chiếu mã QR hoặc gửi đường link cho bạn.</p></section>';
@@ -496,7 +508,7 @@ function start(){
    Mỗi lượt, hai bạn cùng lúc nhận hai câu KHÁC NHAU có mức độ tương đương (bốc câu đã xếp theo mức độ rồi ghép cặp liền kề).
    Mỗi bên tự nhập đáp án và bấm Chốt (hoặc Enter). Lượt kết thúc khi cả hai đã chốt hoặc hết giờ.
    Thời gian mỗi lượt: lớp 6 và lớp 7 là 60 giây (mọi môn), các lớp khác theo thời gian của trò. */
-function nvTime(g){var c=gcfg();return c&&(c.n==6||c.n==7)?60:g.time}
+function nvTime(g){var c=gcfg();return c&&c.n<=7?60:g.time}
 function nvStart(){
  var g=GAMES.num,r=roster(),si=scopeInfo(),P=gamePool();
  var typed=P.filter(function(q){return q.t=='num'});

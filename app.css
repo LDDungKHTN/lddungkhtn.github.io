@@ -1,5 +1,5 @@
 /* ĐẤU TRƯỜNG KHTN – giao diện sân khấu. Không dùng color-mix để chạy được trên iOS 15. */
-:root{--bg:#0B0730;--bg2:#160D4F;--card:#1B1460;--card2:#251B7C;--ink:#F6F3FF;--muted:#B9B1EC;--line:#3A2E97;--gold:#FFC93C;--gold2:#FF9F1C;--pink:#FF4F9A;--pink2:#C2187A;--cyan:#2EE6F5;--ok:#22C672;--bad:#F2484E;--c6:#7CF05A;--c7:#2EE6F5;--c8:#FF6BD6;--c9:#FFC93C;
+:root{--bg:#0B0730;--bg2:#160D4F;--card:#1B1460;--card2:#251B7C;--ink:#F6F3FF;--muted:#B9B1EC;--line:#3A2E97;--gold:#FFC93C;--gold2:#FF9F1C;--pink:#FF4F9A;--pink2:#C2187A;--cyan:#2EE6F5;--ok:#22C672;--bad:#F2484E;--c3:#FF8A5B;--c4:#A78BFA;--c5:#5BC0FF;--c6:#7CF05A;--c7:#2EE6F5;--c8:#FF6BD6;--c9:#FFC93C;
  --fd:'Baloo 2',-apple-system,'Segoe UI',system-ui,Roboto,sans-serif;--fb:-apple-system,'Segoe UI',system-ui,Roboto,'Helvetica Neue',Arial,sans-serif;color-scheme:dark}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;background:var(--bg)}
@@ -34,7 +34,7 @@ header.top{display:flex;align-items:center;gap:10px;padding:10px 16px;max-width:
 @media(prefers-reduced-motion:no-preference){.atom{animation:spin 14s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}}
 .gchip{margin-left:auto;border:2px solid var(--gc,var(--cyan));background:rgba(255,255,255,.06);border-radius:999px;padding:4px 14px;font-weight:800;color:var(--gc,var(--cyan))}
 .gchip span{opacity:.8;margin-left:2px}
-.g6{--gc:var(--c6)}.g7{--gc:var(--c7)}.g8{--gc:var(--c8)}.g9{--gc:var(--c9)}
+.g3{--gc:var(--c3)}.g4{--gc:var(--c4)}.g5{--gc:var(--c5)}.g6{--gc:var(--c6)}.g7{--gc:var(--c7)}.g8{--gc:var(--c8)}.g9{--gc:var(--c9)}
 .icon{font-size:20px;width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:rgba(255,255,255,.05);flex:none}
 .gchip[hidden]+.icon{margin-left:auto}
 /* ---------- Bố cục ---------- */

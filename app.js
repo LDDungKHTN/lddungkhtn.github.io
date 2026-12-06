@@ -228,7 +228,7 @@ function stars(l){return '<span class="stars" aria-label="'+LVN[l-1]+'">'+'★�
 function setScreen(n){if(window.SND&&SND.bedOff)SND.bedOff();if(window.DTKSAY&&n!='play'&&n!='sack')DTKSAY.stop();if(n!='play'&&window.DTKSACK&&DTKSACK.gcam)DTKSACK.gcam.stop();document.body.setAttribute('data-scr',n);document.body.removeAttribute('data-game');document.body.classList.remove('tight','tighter');document.body.classList.toggle('playing',n=='play'||n=='sack');window.scrollTo(0,0)}
 
 /* ================= CHỈ CHƠI KHI CÓ INTERNET ================= */
-var APPV=110;
+var APPV=111;
 function netGate(){
  var off=navigator.onLine===false,o=document.getElementById('offline');
  if(off&&!o){o=document.createElement('div');o.id='offline';o.className='offline';o.setAttribute('role','alertdialog');
@@ -404,7 +404,7 @@ function menu(){
   +(st.gdcam?'<h3>Camera</h3><div class="chips"><button class="chip'+(st.skface=='user'?' on':'')+'" data-act="skface" data-v="user">🤳 Camera trước</button><button class="chip'+(st.skface=='environment'?' on':'')+'" data-act="skface" data-v="environment">📷 Camera sau</button></div><p class="muted small">'
    +(st.mode=='vs'?'Đối kháng: máy có 2 camera thì mỗi bạn dùng một camera; máy chỉ có 1 camera thì khung hình chia đôi: bạn thứ nhất đứng bên trái, bạn thứ hai đứng bên phải. ':'')
    +'Đứng cách camera khoảng 2 m, thấy rõ từ đầu đến hông. Lần đầu cần có mạng để tải bộ nhận dạng và cho phép dùng camera. Hình ảnh chỉ xử lí trên máy, không gửi đi đâu.</p>':'')
-  +'<p class="muted small">🟨 Đúng: vàng +1 điểm · 💎 Đúng câu 4 sao: kim cương +2 điểm · ⚫ Sai: đá 0 điểm. Mỗi câu: lớp 8, 9 có 30 giây; lớp 5, 6, 7 có 60 giây; các lớp khác 70 giây.</p></section>':'')
+  +'<p class="muted small">🟨 Đúng: vàng +1 điểm · 💎 Đúng câu 4 sao: kim cương +2 điểm · ⚫ Sai: đá 0 điểm. 🧨 Mỗi bạn có 2 thuốc nổ cho cả ván, nằm ở chân thợ mỏ: khi đang kéo lên một khối gắp nhầm, đưa hai tay thẳng ra trước camera (hoặc nhấn phím mũi tên lên ↑; bạn dùng chuột thì bấm chuột phải hoặc bấm vào thuốc nổ) để phá khối đó và gắp lại. Mỗi câu: lớp 8, 9 có 30 giây; lớp 5, 6, 7 có 60 giây; các lớp khác 70 giây.</p></section>':'')
  +(st.game=='space'?'<section class="panel"><h3>Cách điều khiển</h3><div class="modes two">'
   +'<button class="mode'+(st.spcam?' on':'')+'" data-act="spcam" data-v="1"><b>📷 Vận động qua camera</b><small>Bước sang trái, sang phải trước camera để lái tàu vũ trụ. Dừng dưới thiên thạch mang đáp án đúng đủ 5 giây để bắn laser (15 giây mỗi câu).</small></button>'
   +'<button class="mode'+(st.spcam?'':' on')+'" data-act="spcam" data-v="0"><b>👆 Chạm màn hình / bàn phím</b><small>Chạm hoặc kéo trên sân, hoặc dùng phím ← → để lái tàu.</small></button></div>'

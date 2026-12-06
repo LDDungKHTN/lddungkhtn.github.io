@@ -10,7 +10,7 @@
    Camera dùng bộ nhận dạng chung trong sack.js (DTKSACK.gcam). */
 (function(){
 var A=window.DTKAPI;if(!A)return;
-var WIN=10,MAXQ=40,GAP=5000,esc=A.esc,S=null,raf=0;
+var WIN=10,MAXQ=40,GAP=5000,SWING=0.85,esc=A.esc,S=null,raf=0;
 function $(id){return document.getElementById(id)}
 function snd(f,a){if(window.SND&&SND[f])SND[f](a)}
 function setVh(){document.documentElement.style.setProperty('--vh',window.innerHeight+'px')}
@@ -179,34 +179,23 @@ function next(){
 }
 function makeBlocks(labels,vals){
  var box=$('gmBl');box.innerHTML='';S.blocks=[];
- var W=S.W,H=S.H,top=S.mh+24,fs=Math.max(14,Math.min(24,W/42));
- for(var tryF=0;tryF<4;tryF++){
-  box.innerHTML='';S.blocks=labels.map(function(t,j){
-   var el=document.createElement('div');el.className='gm-blk';el.style.fontSize=fs+'px';
-   var len=String(t).length,w=Math.max(W*0.13,fs*3.2+52,Math.min(W*(S.vs?0.3:0.36),len*fs*0.6+56));el.style.width=w+'px';
-   el.innerHTML='<b>'+'ABCD'[j]+'</b><span>'+esc(t)+'</span>';box.appendChild(el);
-   return{el:el,j:j,v:vals[j],w:w,h:0,fx:0,fy:0,owner:-1,carried:false};
-  });
-  S.blocks.forEach(function(b){b.h=b.el.offsetHeight});
-  if(placeAll(top))break;fs*=0.85;
- }
- S.blocks.forEach(placePx);
-}
-function placeAll(top){
- var W=S.W,H=S.H,done=[],ok=true;
- var reach=function(cx,cy){return S.sides.every(function(sd){return Math.abs(Math.atan2(cx-sd.px,cy-sd.py))<1.05})};
- for(var i=0;i<S.blocks.length;i++){
-  var b=S.blocks[i],placed=false;
-  for(var t=0;t<500&&!placed;t++){
-   var marg=t<300?22:8,x=W*0.03+Math.random()*Math.max(1,W*0.94-b.w),y=top+(H-top)*0.08+Math.random()*Math.max(1,H-b.h-8-(top+(H-top)*0.08));
-   if(!reach(x+b.w/2,y+b.h/2))continue;
-   var hit=done.some(function(o){return x<o.x+o.w+marg&&x+b.w+marg>o.x&&y<o.y+o.h+marg&&y+b.h+marg>o.y});
-   if(hit)continue;
-   done.push({x:x,y:y,w:b.w,h:b.h});b.fx=x/W;b.fy=y/H;placed=true;
-  }
-  if(!placed)ok=false;
- }
- return ok;
+ /* Các khối xếp thành MỘT HÀNG NGANG theo thứ tự A, B, C, D, cách đều nhau, nằm trong tầm với của mọi dây gắp */
+ var W=S.W,H=S.H,n=labels.length,top=S.mh+24,cy=top+(H-top)*0.66,gap=Math.max(12,W*0.018);
+ /* Hàng khối trải gần hết bề ngang (2 đáp án thì gọn vào giữa); góc đung đưa của dây tự nới để với tới khối ngoài cùng */
+ var span=W*(n<=2?0.62:0.94),slot=span/n,x0=(W-span)/2,need=0;
+ S.sides.forEach(function(sd){for(var j=0;j<n;j++)need=Math.max(need,Math.abs(Math.atan2(x0+slot*(j+0.5)-sd.px,cy-sd.py)))});
+ S.amp=Math.min(1.45,Math.max(1.0,need+0.1));
+ var fs=Math.max(13,Math.min(24,W/42)),maxW=Math.min(slot-gap,W*0.42);
+ while(fs>13&&maxW<fs*4+52)fs-=1;
+ S.blocks=labels.map(function(t,j){
+  var el=document.createElement('div');el.className='gm-blk';el.style.fontSize=fs+'px';
+  var len=String(t).length,w=Math.min(maxW,Math.max(fs*3.4+56,len*fs*0.6+56));el.style.width=w+'px';
+  el.innerHTML='<b>'+'ABCD'[j]+'</b><span>'+esc(t)+'</span>';box.appendChild(el);
+  return{el:el,j:j,v:vals[j],w:w,h:0,cx:x0+slot*(j+0.5),fx:0,fy:0,owner:-1,carried:false};
+ });
+ var mh=0;S.blocks.forEach(function(b){b.h=b.el.offsetHeight;mh=Math.max(mh,b.h)});
+ var y0=Math.max(top+8,Math.min(H-mh-10,cy-mh/2));
+ S.blocks.forEach(function(b){b.fx=(b.cx-b.w/2)/W;b.fy=(y0+(mh-b.h)/2)/H;placePx(b)});
 }
 
 /* ================= VÒNG LẶP ================= */
@@ -217,7 +206,7 @@ function loop(){
   var dt=Math.min(0.05,(now-last)/1000);last=now;
   if(S.phase=='cal'&&S.cd){var left=3-Math.floor((Date.now()-S.cd)/1000),c=$('gmCount');if(c)c.textContent=left>0?left:'';if(left<=0)go()}
   if(S.phase=='play'&&!S.lock&&S.blocks.length)S.sides.forEach(function(sd){move(sd,dt)});
-  else if(S.phase=='cal')S.sides.forEach(function(sd){sd.ph+=dt*1.9;sd.ang=1.15*Math.sin(sd.ph)});
+  else if(S.phase=='cal')S.sides.forEach(function(sd){sd.ph+=dt*SWING;sd.ang=(S.amp||1.1)*Math.sin(sd.ph)});
   draw();
   if(S.phase!='play'||S.lock)return;
   var el=Date.now()-S.t0,p=Math.min(1,el/S.T),bar=$('gmBar');
@@ -236,7 +225,7 @@ function loop(){
 function tipOf(sd){return{x:sd.px+Math.sin(sd.ang)*sd.len,y:sd.py+Math.cos(sd.ang)*sd.len}}
 function move(sd,dt){
  var H=S.H,W=S.W;
- if(sd.state=='swing'){sd.ph+=dt*1.9;sd.ang=1.15*Math.sin(sd.ph);sd.len=26}
+ if(sd.state=='swing'){sd.ph+=dt*SWING;sd.ang=(S.amp||1.1)*Math.sin(sd.ph);sd.len=26}
  else if(sd.state=='out'){
   sd.len+=dt*Math.max(420,H*1.05);var t=tipOf(sd);
   if(t.x<0||t.x>W||t.y>H){sd.state='back';return}

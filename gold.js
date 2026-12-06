@@ -101,7 +101,7 @@ function start(){
  A.setScreen('play');document.body.setAttribute('data-game','gold');setVh();
  var pills=S.sides.map(function(sd){return '<span class="gm-pill p'+sd.k+'" id="gmS'+sd.k+'">'+(vs?esc(sd.p.n)+': ':'')+'<b>0</b>/'+WIN+' điểm</span>'}).join('');
  var who=S.sides.map(function(sd){return AVH(sd.p.e)+' '+esc(sd.p.n)}).join(' ⚔️ ');
- var ctl=cam?'📷 Vặn thân trên sang trái hoặc sang phải để phóng dây gắp.'
+ var ctl=cam?'📷 Xoay thân trên sang trái hoặc sang phải khoảng 70° (gần như quay nghiêng) để phóng dây gắp. Thanh nhỏ dưới khung camera chuyển xanh là đủ góc.'
   :vs?'Bạn bên TRÁI (xanh): bấm chuột (hoặc phím S). Bạn bên PHẢI (đỏ): phím mũi tên xuống ↓. Trên máy cảm ứng: chạm nửa sân của mình.'
   :'Bấm chuột, chạm màn hình hoặc nhấn phím ↓ để phóng dây gắp.';
  document.getElementById('app').innerHTML='<div class="gm'+(vs?' gm-vs':'')+'">'
@@ -347,19 +347,24 @@ function onTw(k,o,now){
  if(!S)return;var sd=S.sides[k];if(!sd)return;
  if(!o){sd.seen=0;return}
  if(!sd.seen)sd.seen=now;
- var D=sd.tw||(sd.tw={b:0,wb:0,arm:true,n:0});D.n++;
- if(o.r!=null)D.b=Math.max(o.r,D.b*0.985);D.wb=Math.max(o.w,D.wb*0.985);
- var rr=o.r!=null&&D.b?o.r/D.b:(D.wb?o.w/D.wb:1),zt=D.wb?o.dz/D.wb:0,lvl=Math.max(0,Math.min(1,Math.max((1-rr)/0.34,(zt-0.2)/0.55)));
- var bar=$('gmTw'+k);if(bar)bar.style.width=Math.round(lvl*100)+'%';
+ /* Góc xoay ước lượng từ độ "hẹp lại" của hai vai so với lúc đứng thẳng: bề rộng vai nhìn thấy ≈ bề rộng thật × cos(góc).
+    Dáng đứng thẳng được nhớ lâu (giảm rất chậm) để xoay giữ lâu cũng không làm máy "quên" bề rộng thật.
+    Chỉ thả dây khi xoay khoảng 70° (cos ≈ 0,34; cho phép tới 0,40 vì máy thường thấy vai rộng hơn thật khi xoay mạnh)
+    và giữ ít nhất 2 lần đo liên tiếp (khoảng 0,25 giây); phải quay về gần thẳng (dưới 35°) mới thả được lần sau. */
+ var D=sd.tw||(sd.tw={b:0,wb:0,arm:true,n:0,hit:0});D.n++;
+ if(o.r!=null)D.b=Math.max(o.r,D.b*0.997);D.wb=Math.max(o.w,D.wb*0.997);
+ var hip=o.r!=null&&D.b>0,rr=hip?o.r/D.b:(D.wb?o.w/D.wb:1),deg=Math.acos(Math.max(0,Math.min(1,rr)))*180/Math.PI;
+ var bar=$('gmTw'+k);if(bar){bar.style.width=Math.round(Math.min(1,deg/70)*100)+'%';bar.style.background=deg>=64?'#7CFF9E':'#FFD84D'}
  if(S.phase=='cal'){
   var all=S.sides.every(function(s){return s.seen&&now-s.seen>1200});
   if(all&&!S.cd){S.cd=Date.now();msgCal('✅ Máy đã nhận ra '+(S.vs?'cả hai bạn':'em')+'! Bắt đầu sau…')}
   else if(!S.cd)msgCal(S.vs?'👀 Đang nhận diện: '+S.sides.map(function(s){return (s.k?'Bạn bên phải ':'Bạn bên trái ')+(s.seen?'✅':'…')}).join(' · '):'👀 Đang nhận diện… đứng thẳng một chút');
   return;
  }
- if(D.n<6)return;
- var tw=rr<0.66||zt>0.75,rest=rr>0.86&&zt<0.4;
- if(tw&&D.arm){D.arm=false;fire(k)}else if(rest)D.arm=true;
+ if(D.n<10)return;
+ if(deg>=66)D.hit++;else D.hit=0;
+ if(D.arm&&D.hit>=(hip?2:3)){D.arm=false;D.hit=0;fire(k)}
+ else if(deg<35)D.arm=true;
 }
 function msgCal(t){var m=$('gmCalMsg');if(m)m.textContent=t}
 var CAM={on:false,src:[],raf:0,last:0,devs:[],lastMx:null,lastT:[0,0]};

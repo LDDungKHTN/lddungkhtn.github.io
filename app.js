@@ -228,7 +228,7 @@ function stars(l){return '<span class="stars" aria-label="'+LVN[l-1]+'">'+'★�
 function setScreen(n){if(window.SND&&SND.bedOff)SND.bedOff();if(window.DTKSAY&&n!='play'&&n!='sack')DTKSAY.stop();if(n!='play'&&window.DTKSACK&&DTKSACK.gcam)DTKSACK.gcam.stop();document.body.setAttribute('data-scr',n);document.body.removeAttribute('data-game');document.body.classList.remove('tight','tighter');document.body.classList.toggle('playing',n=='play'||n=='sack');window.scrollTo(0,0)}
 
 /* ================= CHỈ CHƠI KHI CÓ INTERNET ================= */
-var APPV=109;
+var APPV=110;
 function netGate(){
  var off=navigator.onLine===false,o=document.getElementById('offline');
  if(off&&!o){o=document.createElement('div');o.id='offline';o.className='offline';o.setAttribute('role','alertdialog');
@@ -400,7 +400,7 @@ function menu(){
    +'Đứng cách camera khoảng 2 m, chừa khoảng trống hai bên để bước qua lại. Lần đầu cần có mạng để tải bộ nhận dạng và cho phép dùng camera. Hình ảnh chỉ xử lí trên máy, không gửi đi đâu.</p>':'')+'</section>':'')
  +(st.game=='gold'?'<section class="panel"><h3>Cách điều khiển</h3><div class="modes two">'
   +'<button class="mode'+(st.gdcam?'':' on')+'" data-act="gdcam" data-v="0"><b>🖱️ Bấm chuột / bàn phím</b><small>'+(st.mode=='vs'?'Bạn bên trái (xanh) bấm chuột, bạn bên phải (đỏ) nhấn phím mũi tên xuống ↓. Máy cảm ứng: chạm vào nửa sân của mình.':'Bấm chuột, chạm màn hình hoặc nhấn phím ↓ khi dây gắp thẳng hàng với khối đáp án.')+'</small></button>'
-  +'<button class="mode'+(st.gdcam?' on':'')+'" data-act="gdcam" data-v="1"><b>📷 Vặn người qua camera</b><small>Chờ dây gắp thẳng hàng với khối đáp án rồi vặn thân trên sang trái hoặc sang phải, dây sẽ phóng ra gắp khối đó. Quay về tư thế thẳng để gắp lần sau.</small></button></div>'
+  +'<button class="mode'+(st.gdcam?' on':'')+'" data-act="gdcam" data-v="1"><b>📷 Vặn người qua camera</b><small>Chờ dây gắp thẳng hàng với khối đáp án rồi xoay thân trên sang trái hoặc sang phải khoảng 70° (gần như quay nghiêng), dây sẽ phóng ra gắp khối đó. Quay về tư thế thẳng để gắp lần sau.</small></button></div>'
   +(st.gdcam?'<h3>Camera</h3><div class="chips"><button class="chip'+(st.skface=='user'?' on':'')+'" data-act="skface" data-v="user">🤳 Camera trước</button><button class="chip'+(st.skface=='environment'?' on':'')+'" data-act="skface" data-v="environment">📷 Camera sau</button></div><p class="muted small">'
    +(st.mode=='vs'?'Đối kháng: máy có 2 camera thì mỗi bạn dùng một camera; máy chỉ có 1 camera thì khung hình chia đôi: bạn thứ nhất đứng bên trái, bạn thứ hai đứng bên phải. ':'')
    +'Đứng cách camera khoảng 2 m, thấy rõ từ đầu đến hông. Lần đầu cần có mạng để tải bộ nhận dạng và cho phép dùng camera. Hình ảnh chỉ xử lí trên máy, không gửi đi đâu.</p>':'')

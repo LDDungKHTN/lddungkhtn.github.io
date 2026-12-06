@@ -75,7 +75,7 @@ var CSS=''
 +'.gm-fb.show{opacity:1;transform:translateX(-50%) scale(1)}.gm-fb small{display:block;font-weight:600;font-size:clamp(13px,1.5vw,17px);color:#FFE7B8;margin-top:4px}'
 +'.gm-bub{position:absolute;top:calc(var(--mh) + 4px);z-index:6;transform:translateX(-50%);background:#fff;color:#222;border-radius:12px;padding:3px 10px;font-weight:800;font-size:15px;white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,.3);animation:gmpop 1.8s forwards;pointer-events:none}'
 +'@keyframes gmpop{0%{opacity:0;transform:translate(-50%,8px)}15%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-14px)}}'
-+'.gm-cam{position:absolute;bottom:6px;z-index:6;width:clamp(120px,17vw,220px);aspect-ratio:4/3;border-radius:10px;overflow:hidden;border:2px solid rgba(255,255,255,.7);background:#000}'
++'.gm-cam{position:absolute;top:4px;z-index:6;height:calc(var(--mh) - 8px);aspect-ratio:4/3;border-radius:10px;overflow:hidden;border:2px solid rgba(255,255,255,.7);background:#000}'
 +'.gm-cam.l{left:6px}.gm-cam.r{right:6px}.gm-cam video,.gm-cam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}'
 +'.gm-cam.mirror video,.gm-cam.mirror canvas{transform:scaleX(-1)}.gm-cam .gc-msg{position:absolute;left:0;right:0;bottom:0;font-size:11px;background:rgba(0,0,0,.6);padding:2px 4px}'
 +'.gm-cam select{position:absolute;top:2px;left:2px;right:2px;font-size:11px;max-width:calc(100% - 4px)}'
@@ -128,11 +128,14 @@ function start(){
 /* Kích thước sân, vị trí điểm treo dây của từng thợ mỏ */
 function layout(){
  var f=$('gmF'),cv=$('gmCv');if(!f||!cv||!S)return;
- var W=f.clientWidth,H=f.clientHeight,mh=Math.round(Math.max(64,Math.min(120,H*0.15))),dpr=window.devicePixelRatio||1;
+ /* Có camera: dải trời cao hơn để đặt khung camera ở hai góc trên, không che hàng đáp án */
+ var cam=!!$('gmC0'),W=f.clientWidth,H=f.clientHeight,mh=Math.round(cam?Math.max(84,Math.min(150,H*0.21)):Math.max(64,Math.min(120,H*0.15))),dpr=window.devicePixelRatio||1;
  f.style.setProperty('--mh',mh+'px');S.W=W;S.H=H;S.mh=mh;
  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);S.dpr=dpr;
+ /* Đối kháng có camera: đẩy thợ mỏ vào trong để không đứng chồng lên khung camera ở góc */
+ var off=S.vs?Math.min(0.42*W,Math.max(0.28*W,cam?(mh-8)*4/3+16+mh*0.95:0)):0;
  S.sides.forEach(function(sd){
-  sd.px=W*(S.vs?(sd.k?0.72:0.28):0.5);sd.py=mh-4;
+  sd.px=S.vs?(sd.k?W-off:off):W*0.5;sd.py=mh-4;
   var m=$('gmM'+sd.k);if(m)m.style.left=(sd.px)+'px';
   var t=$('gmT'+sd.k);if(t)t.style.left=sd.px+'px';
  });

@@ -237,7 +237,7 @@ function stars(l){return '<span class="stars" aria-label="'+LVN[l-1]+'">'+'★�
 function setScreen(n){if(window.SND&&SND.bedOff)SND.bedOff();if(window.DTKSAY&&n!='play'&&n!='sack')DTKSAY.stop();if(n!='play'&&window.DTKSACK&&DTKSACK.gcam)DTKSACK.gcam.stop();document.body.setAttribute('data-scr',n);document.body.removeAttribute('data-game');document.body.classList.remove('tight','tighter');document.body.classList.toggle('playing',n=='play'||n=='sack');window.scrollTo(0,0)}
 
 /* ================= CHỈ CHƠI KHI CÓ INTERNET ================= */
-var APPV=114;
+var APPV=115;
 function netGate(){
  var off=navigator.onLine===false,o=document.getElementById('offline');
  if(off&&!o){o=document.createElement('div');o.id='offline';o.className='offline';o.setAttribute('role','alertdialog');
@@ -526,6 +526,8 @@ window.addEventListener('resize',function(){if(document.body.classList.contains(
 /* Nút loa đọc câu hỏi tiếng Anh (speak.js) */
 function sayB(q,k){return window.DTKSAY?DTKSAY.btn(q,k):''}
 function sayAuto(q,k){if(window.DTKSAY)DTKSAY.auto(q,k)}
+/* Khung hình lớn đặt ngoài khung câu hỏi: màn hình ngang rộng thì chiếm nửa trái màn hình */
+function qFig(q){return q&&q.im?'<div class="qfig">'+qImg(q,'big')+'</div>':''}
 function qImg(q,c){return q&&q.im?'<img class="qimg'+(c?' '+c:'')+'" src="'+esc(q.im)+'" alt="Hình minh hoạ cho câu hỏi" decoding="async">':''}
 function qClass(q){var L=q.q.length+(q.o?q.o.join('').length/2:0);return L>190?' xl':L>120?' lg':''}
 
@@ -630,7 +632,7 @@ function ask(){
  +'<div class="qcard'+qClass(q)+'"><div class="qmeta"><span class="pill">'+esc(q.c)+'</span>'+sayB(q)+stars(q.l)+(q.b?'<span class="muted">'+esc(bname(gcfg(),q.b))+'</span>':'')+(mil?'<span class="prize">💰 '+LADDER[S.i].toLocaleString('vi-VN')+'</span>':'')+(fl?'<span class="fx-sc">⚡ '+S.sc[w]+'</span>':'')+'</div>'+(S.rv?'':ring())+'<p class="qtext">'+esc(q.q)+'</p>'+qImg(q)+(fl?'<div class="fbar" aria-hidden="true"><i id="fbar"></i></div>':'')+'</div>'
  +'<div class="answers'+(q.t=='tf'?' two':'')+'">'+optsHTML(q,'ans')+'</div>'
  +(mil?'':'<div class="tools"></div>')
- +'<div id="fb" class="fb" role="status" aria-live="polite"></div></div>');
+ +'<div id="fb" class="fb" role="status" aria-live="polite"></div>'+qFig(q)+'</div>');
  var inp=$('#num');if(inp&&!('ontouchstart' in window))inp.focus();
  if(mil&&S.cam)milCamMount(keepCam,q);
  sayAuto(q);
@@ -645,7 +647,7 @@ function flashArena(q,w){
   +'<div class="fl-stage">'+ppl+'<div class="fl-meta"><span class="pill">'+esc(q.c)+'</span>'+sayB(q)+stars(q.l)+(q.b?'<span>'+esc(bname(gcfg(),q.b))+'</span>':'')+'</div></div>'
   +'<div class="qcard fl-bar'+qClass(q)+'"><p class="qtext">'+esc(q.q)+'</p>'+qImg(q)+'<div class="fl-time" id="fltime" aria-label="Thời gian còn lại">00:'+('0'+S.g.time).slice(-2)+'</div><div class="fbar" aria-hidden="true"><i id="fbar"></i></div></div>'
   +'<div class="answers'+(q.t=='tf'?' two':'')+'">'+optsHTML(q,'ans')+'</div>'
-  +'<div id="fb" class="fb" role="status" aria-live="polite"></div></div>';
+  +'<div id="fb" class="fb" role="status" aria-live="polite"></div>'+qFig(q)+'</div>';
 }
 /* ===== Ai là triệu phú – trả lời bằng động tác qua camera =====
    Khung camera nằm giữa sân khấu và được giữ nguyên giữa các câu (không phải mở lại camera).
@@ -1096,6 +1098,9 @@ document.addEventListener('keydown',function(e){
 });
 
 /* Giao tiếp với trò Nhảy bao bố (sack.js) */
+/* Bấm vào hình câu hỏi: phóng to toàn màn hình; bấm lần nữa để đóng */
+document.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)return;var z=t.closest('.qzoom');if(z){z.remove();e.stopPropagation();return}var im=t.closest('img.qimg');if(!im)return;e.preventDefault();e.stopPropagation();var o=document.createElement('div');o.className='qzoom';o.setAttribute('role','dialog');o.setAttribute('aria-label','Hình phóng to');o.innerHTML='<img src="'+im.src+'" alt="Hình minh hoạ phóng to"><span aria-hidden="true">✕</span>';document.body.appendChild(o)},true);
+document.addEventListener('keydown',function(e){if(e.key=='Escape'){var z=document.querySelector('.qzoom');if(z)z.remove()}});
 window.DTKAPI={st:st,GR:GR,AV:AV,LADDER:LADDER,roster:roster,setRoster:setRoster,scopeSelect:scopeSelect,scopeInfo:scopeInfo,bank:bank,award:award,rewardHTML:rewardHTML,celebrate:celebrate,snd:snd,numVal:numVal,fmt:fmt,ring:ring,setRing:setRing,qClass:qClass,qImg:qImg,home:home,gradeScreen:gradeScreen,header:header,stopAll:stopAll,loadGrade:loadGrade,
  setG:function(g){g=gkey(g);if(g){st.g=g;st.subj=GR[g].subj;save('dtk_grade',st.g);header()}},glab:glab,
  skCam:function(){return st.skcam},skFace:function(){return st.skface},setSkFace:function(f){st.skface=f=='environment'?'environment':'user';save('dtk_skface',st.skface)},dbg:function(){return{S:S,Q:Q,BANK:BANK,ask:ask,answer:answer,prep:prep}},pool:gamePool,scopeName:scopeName,esc:esc,shuf:shuf,prep:prep,judge:judge,ansText:ansText,menu:menu,setScreen:setScreen,confetti:confetti,LVN:LVN,stars:stars,sayB:sayB,sayAuto:sayAuto,fresh:fresh,unclump:unclump,teamsOf:teamsOf};

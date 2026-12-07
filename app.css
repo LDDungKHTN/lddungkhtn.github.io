@@ -827,3 +827,23 @@ body[data-game=squid] .sq-brook .sq-av span{width:auto;filter:none}
 .nv-clock .ring{width:44px;height:44px}
 .fb.wait{opacity:.85}
 @media (max-width:760px) and (orientation:portrait){.nv-split{grid-template-columns:1fr}.nv-vs{display:none}}
+
+/* ===== Hình câu hỏi to, rõ =====
+   Màn hình dọc / hẹp: hình trong khung câu hỏi, rộng hết khung, cao gần nửa màn hình.
+   Màn hình ngang rộng: hình hiện ở khung riêng (.qfig) chiếm trọn nửa trái màn hình theo chiều cao; câu hỏi và đáp án ở nửa phải.
+   Bấm vào hình để phóng to toàn màn hình. */
+.arena .qcard>.qimg:not(.sm){width:100%;max-width:100%;max-height:46vh}
+.qimg{cursor:zoom-in}
+.qimg.gm{max-height:30vh;max-width:96%}
+.qfig{display:none}
+@media (min-width:860px) and (orientation:landscape){
+ body:has(.arena>.qfig){padding-left:50vw}
+ body:has(.arena>.qfig) main{max-width:none}
+ .arena>.qfig{display:flex;position:fixed;left:10px;top:10px;width:calc(50vw - 20px);height:calc(100vh - 20px);height:calc(100dvh - 20px);z-index:30;align-items:center;justify-content:center;background:#fff;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.45);overflow:hidden}
+ .arena>.qfig .qimg{width:100%;height:100%;max-width:none;max-height:none;margin:0;border-radius:0;box-shadow:none;object-fit:contain}
+ .arena:has(>.qfig) .qcard>.qimg{display:none}
+ .arena.has-ladder:has(>.qfig){grid-template-columns:minmax(0,1fr)!important}
+ .arena.has-ladder:has(>.qfig) .ladder{display:none}
+}.qzoom{position:fixed;inset:0;z-index:300;background:rgba(5,3,25,.92);display:flex;align-items:center;justify-content:center;padding:12px;cursor:zoom-out}
+.qzoom img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;background:#fff;border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.qzoom span{position:absolute;top:10px;right:14px;color:#fff;font-size:28px;font-weight:800}

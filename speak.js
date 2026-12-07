@@ -34,6 +34,30 @@ function cleanVi(s){return String(s).replace(/\s*(→|⟶|=>)\s*/g,' tạo thàn
  .replace(/(\d|[a-zA-Z])²/g,'$1 mũ hai').replace(/(\d|[a-zA-Z])³/g,'$1 mũ ba').replace(/⁻/g,' trừ ').replace(/⁺/g,' cộng ').replace(/≈/g,' xấp xỉ ').replace(/≥/g,' lớn hơn hoặc bằng ').replace(/≤/g,' nhỏ hơn hoặc bằng ')
  .replace(/°C/g,' độ C').replace(/%/g,' phần trăm').replace(/×/g,' nhân ')
  .replace(/_{2,}|\.{4,}|…{2,}/g,' chỗ trống ').replace(/\s\/\s/g,' hoặc ').replace(/\s+/g,' ').trim()}
+/* ===== Tên nguyên tố, tên chất (danh pháp IUPAC theo GDPT 2018) đọc bằng giọng Anh bản xứ =====
+   Trong câu tiếng Việt, cụm tên chất (vd: "sodium chloride", "iron(III) oxide", "sulfuric acid") được tách ra đọc giọng Anh,
+   phần còn lại đọc giọng Việt. Không có giọng Anh trên máy thì vẫn đọc bằng giọng Việt như cũ. */
+var CHEM=('hydrogen helium lithium beryllium boron carbon nitrogen oxygen fluorine neon sodium magnesium aluminium aluminum silicon phosphorus phosphorous sulfur sulphur chlorine argon potassium calcium scandium titanium vanadium chromium manganese iron cobalt nickel copper zinc gallium germanium arsenic selenium bromine krypton rubidium strontium silver cadmium iodine xenon caesium barium platinum gold mercury lead tungsten wolfram uranium molybdenum radium radon '
+ +'base oxide dioxide monoxide trioxide pentoxide tetroxide peroxide hydroxide hydride chloride fluoride bromide iodide sulfide sulfate sulfite nitrate nitrite nitride carbonate hydrogencarbonate bicarbonate phosphate hydrogenphosphate dihydrogenphosphate silicate acetate formate permanganate dichromate chromate cyanide hypochlorite chlorate ammonium ammonia acid hydrochloric hydrofluoric hydrobromic sulfuric sulfurous nitric nitrous phosphoric carbonic acetic citric lactic formic stearic oleic palmitic uric carboxylic amino nucleic '
+ +'difluoride dichloride diphosphorus dinitrogen tetroxide '
+ +'methane ethane propane butane pentane hexane heptane octane ethylene ethene propylene propene butylene butene acetylene ethyne benzene toluene alkane alkene alkyne hydrocarbon hydrocarbons alcohol ethylic methylic ethanol methanol methyl ethyl ethylate glycerol glycerin ester esters triester tristearin stearate glucose fructose saccharose sucrose maltose lactose cellulose glycogen galactose ribose deoxyribose amylose amylopectin starch protein proteins lipid lipids carbohydrate carbohydrates polymer polymers monomer monomers polyethylene polypropylene polystyrene polyvinyl vinyl styrene nylon teflon ozone bauxite pyrite hematite magnetite graphite dolomite apatite cryolite phosphorite calcite sphalerite limestone urea superphosphate diesel kerosene paraffin acetone phenolphthalein nucleotide nucleotides polypeptide peptide amylase lipase pepsin hemoglobin keratin collagen chlorophyll caffeine nicotine dioxin').split(' ');
+var CHEM_SET={};CHEM.forEach(function(w){CHEM_SET[w]=1});
+var CW='(?:'+CHEM.slice().sort(function(a,b){return b.length-a.length}).join('|')+')(?:\\((?:I|II|III|IV|V|VI|VII)\\))?';
+var CHEM_RE=new RegExp('(?<![A-Za-zÀ-ỹ])(?:poly\\()?'+CW+'(?:[ \\-]+(?:poly\\()?'+CW+'\\)?)*(?![A-Za-zÀ-ỹ])','gi');
+var ROM={I:'one',II:'two',III:'three',IV:'four',V:'five',VI:'six',VII:'seven'};
+function enChem(s){return s.replace(/\s*\((I|II|III|IV|V|VI|VII)\)/gi,function(m,r){return ' '+ROM[r.toUpperCase()]+' '}).replace(/[()]/g,' ').replace(/\s+/g,' ').trim().toLowerCase()}
+/* Tách một câu tiếng Việt thành các đoạn {t, lg} */
+function splitChem(s){
+ var out=[],last=0,m;s=String(s);CHEM_RE.lastIndex=0;
+ while((m=CHEM_RE.exec(s))){
+  var w=m[0];/* bỏ qua chữ "acid"/"base" đứng một mình ở đầu kiểu viết tắt? – vẫn đọc tiếng Anh vì đó là thuật ngữ */
+  if(m.index>last)out.push({t:s.slice(last,m.index),lg:'vi'});
+  out.push({t:enChem(w),lg:'en'});last=m.index+w.length;
+ }
+ if(last<s.length)out.push({t:s.slice(last),lg:'vi'});
+ return out.filter(function(x){return /[A-Za-zÀ-ỹ0-9]/.test(x.t)});
+}
+function hasChem(s){CHEM_RE.lastIndex=0;return CHEM_RE.test(String(s))}
 function parts(q,opts){
  if(!q)return[];
  if(q.en){
@@ -44,21 +68,26 @@ function parts(q,opts){
   return out.filter(Boolean);
  }
  /* Khoa học tự nhiên, Lịch sử – Địa lí: đọc đề; bấm loa thì đọc cả các đáp án */
- var v=[cleanVi(q.q)];
- if(opts&&q.t=='mc'&&q.o)q.o.forEach(function(o,i){v.push((q.nol?'':'ABCD'[i]+'. ')+cleanVi(o))});
+ var vi=function(s){if(!hasChem(s))return cleanVi(s);var sg=splitChem(s).map(function(x){return {t:x.lg=='vi'?cleanVi(x.t):x.t,lg:x.lg}}).filter(function(x){return x.t});return sg.length?sg:cleanVi(s)};
+ var v=[vi(q.q)];
+ if(opts&&q.t=='mc'&&q.o)q.o.forEach(function(o,i){var x=vi(o),p=q.nol?'':'ABCD'[i]+'. ';v.push(typeof x=='string'?p+x:(p?[{t:p,lg:'vi'}]:[]).concat(x))});
  if(opts&&q.t=='tf')v.push('Đúng hay sai?');
- return v.filter(Boolean);
+ return v.filter(function(x){return x&&(typeof x=='string'||x.length)});
 }
 function stop(){seq++;if(SS)try{SS.cancel()}catch(e){}}
 function speak(list,lg,slow){
  if(!SS||!list.length)return false;stop();var my=seq,V=VOICE[lg]||(VOICE[lg]=pick(lg));
  if(!V)return false;
+ /* Mỗi phần tử: chuỗi (đọc cả câu bằng ngôn ngữ lg) hoặc mảng đoạn {t,lg} (câu tiếng Việt có tên chất đọc giọng Anh).
+    Các đoạn trong cùng một câu nghỉ rất ngắn để nghe liền mạch. */
+ var Q=[];list.forEach(function(x){if(typeof x=='string')Q.push({t:x,lg:lg,gap:lg=='en'?250:180});else{var m=[];x.forEach(function(s){var p=m[m.length-1];if(p&&p.lg==s.lg)p.t=(p.t+' '+s.t).replace(/\s+/g,' ');else m.push({t:s.t,lg:s.lg})});m.forEach(function(s,j){Q.push({t:s.t.trim(),lg:s.lg,gap:j==m.length-1?180:20})})}});
  var go=function(i){
-  if(my!==seq||i>=list.length)return;
-  var u=new SpeechSynthesisUtterance(list[i]);
-  u.voice=V;u.lang=V.lang;
-  u.rate=lg=='en'?(slow?0.75:0.92):(slow?0.85:1.05);u.pitch=1;
-  u.onend=function(){setTimeout(function(){go(i+1)},lg=='en'?250:180)};u.onerror=function(){go(i+1)};
+  if(my!==seq||i>=Q.length)return;
+  var it=Q[i],L=it.lg,VV=VOICE[L]||(VOICE[L]=pick(L))||V;if(!VOICE[L])L=lg;
+  var u=new SpeechSynthesisUtterance(it.t);
+  u.voice=VV;u.lang=VV.lang;
+  u.rate=L=='en'?(slow?0.75:(lg=='vi'?0.95:0.92)):(slow?0.85:1.05);u.pitch=1;
+  u.onend=function(){setTimeout(function(){go(i+1)},it.gap)};u.onerror=function(){go(i+1)};
   SS.speak(u);
  };
  /* Chrome: cancel() rồi speak() ngay đôi khi bị nuốt mất câu – chờ một nhịp */

@@ -16,11 +16,11 @@ function snd(f,a){if(window.SND&&SND[f])SND[f](a)}
 function setVh(){document.documentElement.style.setProperty('--vh',window.innerHeight+'px')}
 function qTime(){var c=A.GR[A.st.g],n=c?c.n:6;return (n>=8?30:n>=5?60:70)*1000}
 function dynSVG(used){return '<svg viewBox="0 0 24 48" class="'+(used?'used':'')+'" aria-hidden="true"><path d="M12 10 Q16 4 13 1" stroke="#3b2210" stroke-width="2" fill="none"/><circle cx="13" cy="2" r="2.6" fill="#FFD23F"/><rect x="4" y="10" width="16" height="36" rx="4" fill="#D92B2B" stroke="#5a0f0f" stroke-width="2"/><rect x="4" y="20" width="16" height="5" fill="#F4E2C0"/><rect x="4" y="33" width="16" height="5" fill="#F4E2C0"/></svg>'}
-var DYN=2;
+var DYN=2,LOSE=3;
 var COL=[['#2F6FE0','#9CC4FF','Xanh'],['#D93A3A','#FFB0B0','Đỏ']];
 
 /* Thợ mỏ tự vẽ: mũ bảo hộ có đèn, đứng cạnh tời quay dây */
-function minerSVG(k,pull){
+function minerSVG(k,pull,tired){
  var c=COL[k][0];
  return '<svg viewBox="0 0 120 100" class="gm-svg" aria-hidden="true">'
   +'<rect x="70" y="58" width="44" height="30" rx="5" fill="#7a4a22" stroke="#3b2210" stroke-width="3"/>'
@@ -28,10 +28,11 @@ function minerSVG(k,pull){
   +'<g class="gm-reel'+(pull?' spin':'')+'" style="transform-origin:92px 73px"><line x1="92" y1="62" x2="92" y2="84" stroke="#3b2210" stroke-width="3"/><line x1="81" y1="73" x2="103" y2="73" stroke="#3b2210" stroke-width="3"/></g>'
   +'<rect x="20" y="52" width="34" height="34" rx="9" fill="'+c+'" stroke="#1d1d2b" stroke-width="3"/>'
   +'<rect x="24" y="84" width="10" height="14" rx="3" fill="#3a3a4a"/><rect x="40" y="84" width="10" height="14" rx="3" fill="#3a3a4a"/>'
-  +'<path d="M54 62 L78 '+(pull?'66':'70')+'" stroke="#f2c49b" stroke-width="7" stroke-linecap="round"/>'
+  +(tired?'<path d="M52 64 L60 86" stroke="#f2c49b" stroke-width="7" stroke-linecap="round"/>':'<path d="M54 62 L78 '+(pull?'66':'70')+'" stroke="#f2c49b" stroke-width="7" stroke-linecap="round"/>')
   +'<circle cx="37" cy="36" r="17" fill="#f2c49b" stroke="#1d1d2b" stroke-width="3"/>'
-  +'<circle cx="31" cy="36" r="2.4" fill="#1d1d2b"/><circle cx="43" cy="36" r="2.4" fill="#1d1d2b"/>'
-  +'<path d="M31 44 Q37 '+(pull?'45':'49')+' 43 44" stroke="#1d1d2b" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+  +(tired?'<path d="M27 34 L35 38 M27 38 L35 34 M39 34 L47 38 M39 38 L47 34" stroke="#1d1d2b" stroke-width="2.2" stroke-linecap="round"/><path d="M30 47 Q37 41 44 47" stroke="#1d1d2b" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M55 34 q3 6 0 9 q-3 -3 0 -9z" fill="#6fc3ff"/><path d="M16 40 q3 6 0 9 q-3 -3 0 -9z" fill="#6fc3ff"/>'
+   :'<circle cx="31" cy="36" r="2.4" fill="#1d1d2b"/><circle cx="43" cy="36" r="2.4" fill="#1d1d2b"/>'
+  +'<path d="M31 44 Q37 '+(pull?'45':'49')+' 43 44" stroke="#1d1d2b" stroke-width="2.4" fill="none" stroke-linecap="round"/>')
   +'<path d="M17 30 Q37 6 57 30 Z" fill="#FFC928" stroke="#1d1d2b" stroke-width="3"/><rect x="14" y="28" width="46" height="6" rx="3" fill="#FFC928" stroke="#1d1d2b" stroke-width="2.5"/>'
   +'<circle cx="37" cy="21" r="5" fill="#fffbe0" stroke="#1d1d2b" stroke-width="2"/>'
   +'</svg>';
@@ -44,6 +45,7 @@ var CSS=''
 +'.gm-hud{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700}'
 +'.gm-hud .gname{font-size:18px;margin-right:auto}'
 +'.gm-pill{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:3px 10px;font-size:14px;white-space:nowrap}'
++'.gm-pill.bad{background:rgba(255,70,70,.35)}'
 +'.gm-pill.p0{border-color:#9CC4FF}.gm-pill.p1{border-color:#FFB0B0}.gm-pill b{color:#FFD84D;font-size:16px}'
 +'.gm-q{position:relative;z-index:5;background:rgba(40,22,8,.92);border:2px solid #FFD27A;border-radius:14px;padding:6px 12px 8px;box-shadow:0 6px 16px rgba(0,0,0,.3);flex:none}'
 +'.gm-q small{color:#FFE7B8;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:clamp(13px,1.4vw,16px)}'
@@ -75,6 +77,10 @@ var CSS=''
 +'.gm-blk.home{transition:left .55s ease-in,top .55s ease-in,transform .55s ease-in,opacity .55s;transform:scale(.25);opacity:0}'
 +'.gm-fb{position:absolute;left:50%;top:calc(var(--mh) + 16px);transform:translateX(-50%) scale(.9);z-index:7;background:rgba(20,12,4,.92);border:2px solid #FFD27A;border-radius:14px;padding:8px 14px;font-weight:800;font-size:clamp(16px,2.2vw,24px);text-align:center;max-width:86%;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none}'
 +'.gm-fb.show{opacity:1;transform:translateX(-50%) scale(1)}.gm-fb small{display:block;font-weight:600;font-size:clamp(13px,1.5vw,17px);color:#FFE7B8;margin-top:4px}'
++'.gm-hp{position:absolute;z-index:6;top:2px;transform:translateX(-50%);width:calc(var(--mh) * 0.75);min-width:54px;height:11px;border-radius:7px;background:rgba(0,0,0,.45);border:2px solid #fff;overflow:hidden;box-shadow:0 2px 5px rgba(0,0,0,.35)}'
++'.gm-hp i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#3fdc6a,#8BFF9E);transition:width .5s,background .5s}'
++'.gm-hp.h2 i{background:linear-gradient(90deg,#f5b301,#FFE066)}.gm-hp.h1 i{background:linear-gradient(90deg,#e23030,#ff7a7a)}.gm-hp.h0{border-color:#ff6b6b}'
++'.gm-hp.hit{animation:gmhit .5s}@keyframes gmhit{25%{transform:translateX(-58%)}50%{transform:translateX(-42%)}75%{transform:translateX(-55%)}}'
 +'.gm-dyn{position:absolute;z-index:6;top:calc(var(--mh) * 0.5);height:calc(var(--mh) * 0.48);display:flex;gap:3px;align-items:flex-end;padding:2px 4px;border:0;background:rgba(0,0,0,.18);border-radius:8px;cursor:pointer}'
 +'.gm-dyn svg{height:100%;width:auto;display:block}.gm-dyn svg.used{opacity:.18;filter:grayscale(1)}.gm-dyn.ready{background:rgba(255,80,40,.35);box-shadow:0 0 0 3px rgba(255,200,60,.8);animation:gmglow .7s ease-in-out infinite alternate}'
 +'@keyframes gmglow{to{box-shadow:0 0 0 6px rgba(255,120,40,.55)}}'
@@ -107,7 +113,7 @@ function start(){
  var mk=function(k){return{k:k,p:r[st.sel[k]],score:0,gold:0,dia:0,stone:0,xp:0,stk:0,best:0,ph:Math.random()*6,ang:0,state:'swing',len:0,item:null,got:false,seen:0,dyn:DYN}};
  S={qs:qs,i:-1,vs:vs,sides:vs?[mk(0),mk(1)]:[mk(0)],cam:cam,phase:'cal',lock:true,T:qTime(),blocks:[]};
  A.setScreen('play');document.body.setAttribute('data-game','gold');setVh();
- var pills=S.sides.map(function(sd){return '<span class="gm-pill p'+sd.k+'" id="gmS'+sd.k+'">'+(vs?esc(sd.p.n)+': ':'')+'<b>0</b>/'+WIN+' điểm</span>'}).join('');
+ var pills=S.sides.map(function(sd){return '<span class="gm-pill p'+sd.k+'" id="gmS'+sd.k+'">'+(vs?esc(sd.p.n)+': ':'')+'<b>0</b>/'+WIN+' điểm · ⚫ 0/'+LOSE+' đá</span>'}).join('');
  var who=S.sides.map(function(sd){return AVH(sd.p.e)+' '+esc(sd.p.n)}).join(' ⚔️ ');
  var ctl=cam?'📷 Xoay thân trên sang trái hoặc sang phải khoảng 70° (gần như quay nghiêng) để phóng dây gắp. Thanh nhỏ dưới khung camera chuyển xanh là đủ góc.'
   :vs?'Bạn bên TRÁI (xanh): bấm chuột (hoặc phím S). Bạn bên PHẢI (đỏ): phím mũi tên xuống ↓. Trên máy cảm ứng: chạm nửa sân của mình.'
@@ -118,12 +124,12 @@ function start(){
   +'<button class="btn ghost sm" data-act="snd" aria-label="Bật hoặc tắt âm thanh">'+(window.SND&&!SND.isOn()?'🔇':'🔊')+'</button></div>'
   +'<div class="gm-q" id="gmQ"><small>'+who+'</small><p>Chuẩn bị đào vàng!</p><div class="gm-bar" id="gmBar"><i></i></div><div class="gm-gap" id="gmGap"></div></div>'
   +'<div class="gm-field" id="gmF"><canvas class="gm-cv" id="gmCv"></canvas><div id="gmBl"></div>'
-  +S.sides.map(function(sd){return '<div class="gm-miner" id="gmM'+sd.k+'">'+minerSVG(sd.k,false)+'</div><button class="gm-dyn" id="gmD'+sd.k+'" data-act="gddyn" data-v="'+sd.k+'" aria-label="Thuốc nổ: phá khối đang gắp" title="Thuốc nổ: phá khối đang kéo lên">'+dynSVG(0)+dynSVG(0)+'</button>'+(vs?'<div class="gm-tag" id="gmT'+sd.k+'" style="background:'+COL[sd.k][0]+'">'+esc(sd.p.n)+'</div>':'')}).join('')
+  +S.sides.map(function(sd){return '<div class="gm-miner" id="gmM'+sd.k+'">'+minerSVG(sd.k,false)+'</div><div class="gm-hp" id="gmHp'+sd.k+'" title="Sức mạnh thợ mỏ" aria-label="Sức mạnh: đầy"><i></i></div><button class="gm-dyn" id="gmD'+sd.k+'" data-act="gddyn" data-v="'+sd.k+'" aria-label="Thuốc nổ: phá khối đang gắp" title="Thuốc nổ: phá khối đang kéo lên">'+dynSVG(0)+dynSVG(0)+'</button>'+(vs?'<div class="gm-tag" id="gmT'+sd.k+'" style="background:'+COL[sd.k][0]+'">'+esc(sd.p.n)+'</div>':'')}).join('')
   +(cam?S.sides.map(function(sd){var side=vs?(sd.k?'r':'l'):'r';return '<div class="gm-cam '+side+'" id="gmC'+sd.k+'"><video playsinline muted autoplay></video><canvas></canvas><div class="gc-msg"></div>'+(vs?'<select id="gmSel'+sd.k+'" aria-label="Chọn camera" hidden></select>':'')+'<div class="gm-tw"><i id="gmTw'+sd.k+'"></i></div></div>'}).join(''):'')
   +'<div class="gm-fb" id="gmFb" role="status"></div>'
   +'<div class="gm-cal" id="gmCal"><div><h3 style="margin:0">⛏️ Sẵn sàng đào vàng!</h3>'
   +'<div class="gm-legend"><span>🟨 Đúng: <b>vàng</b> +1</span><span>💎 Đúng câu 4 sao: <b>kim cương</b> +2</span><span>⚫ Sai: <b>đá</b> 0</span><span>🧨 2 thuốc nổ: phá khối gắp nhầm để gắp lại (đưa 2 tay ra trước · phím ↑ · chuột phải)</span></div>'
-  +'<p style="margin:0">Ai đạt <b>'+WIN+' điểm</b> trước là thắng. Mỗi câu '+Math.round(S.T/1000)+' giây.'+(vs?' Ai gắp trúng khối trước thì khối thuộc về người đó; bạn còn lại có 5 giây để gắp khối khác.':'')+'</p>'
+  +'<p style="margin:0">Ai đạt <b>'+WIN+' điểm</b> trước là thắng. Gắp phải <b>'+LOSE+' viên đá</b> thì thợ mỏ <b>kiệt sức</b>, không gắp được nữa và thua. Mỗi câu '+Math.round(S.T/1000)+' giây.'+(vs?' Ai gắp trúng khối trước thì khối thuộc về người đó; bạn còn lại có 5 giây để gắp khối khác.':'')+'</p>'
   +'<small>'+ctl+'</small>'
   +(cam?'<p id="gmCalMsg" style="margin:0">📷 Đang mở camera…</p><small>Đứng cách camera khoảng 2 m, thấy rõ từ đầu đến hông. Chờ dây gắp thẳng hàng với khối đáp án rồi vặn người.</small>':'')
   +'<big id="gmCount"></big><button class="btn" data-act="gdgo">▶ Bắt đầu</button></div></div>'
@@ -145,7 +151,8 @@ function layout(){
  S.sides.forEach(function(sd){
   sd.px=S.vs?(sd.k?W-off:off):W*0.5;sd.py=mh-4;
   var m=$('gmM'+sd.k);if(m)m.style.left=(sd.px)+'px';
-  var t=$('gmT'+sd.k);if(t)t.style.left=sd.px+'px';
+  var t=$('gmT'+sd.k);if(t)t.style.left=(sd.px+mh*0.22)+'px';
+  var hp=$('gmHp'+sd.k);if(hp)hp.style.left=(sd.px-mh*0.5)+'px';
   var dy=$('gmD'+sd.k);if(dy){if(S.vs&&sd.k){dy.style.left='';dy.style.right=(W-(sd.px-mh*0.95))+'px'}else{dy.style.right='';dy.style.left=(sd.px+mh*0.32)+'px'}}
  });
  S.blocks.forEach(placePx);
@@ -174,7 +181,7 @@ document.addEventListener('keydown',function(e){
  else if(S.vs&&(e.key=='w'||e.key=='W')){e.preventDefault();boom(0)}
 });
 function fire(k){
- if(!S||S.phase!='play'||S.lock)return;var sd=S.sides[k];if(!sd||sd.got||sd.state!='swing')return;
+ if(!S||S.phase!='play'||S.lock)return;var sd=S.sides[k];if(!sd||sd.tired||sd.got||sd.state!='swing')return;
  sd.state='out';sd.len=20;snd('tap');
 }
 
@@ -235,7 +242,7 @@ function loop(){
    if(gp)gp.textContent=rest&&g>0?'⏳ '+rest.p.n+' còn '+Math.ceil(g/1000)+' giây để gắp khối khác':'';}
   else if(gp&&gp.textContent)gp.textContent='';
   var allGot=S.sides.every(function(sd){return sd.got});
-  var won=S.sides.some(function(sd){return sd.score>=WIN});
+  var won=S.sides.some(function(sd){return sd.score>=WIN||sd.stone>=LOSE});
   if(idle&&(won||allGot||(S.vs&&S.first&&Date.now()-S.first>=GAP)||p>=1))finishQ(p>=1&&!S.first);
  };
  raf=requestAnimationFrame(step);
@@ -270,7 +277,9 @@ function boom(k){
  if(S.vs&&!S.blocks.some(function(x){return x.owner>=0}))S.first=0;
 }
 function dynShow(sd){var e=$('gmD'+sd.k);if(!e)return;var h='';for(var i=0;i<DYN;i++)h+=dynSVG(i>=sd.dyn);e.innerHTML=h;e.classList.toggle('ready',sd.dyn>0&&sd.state=='back'&&!!sd.item)}
-function setPull(sd,on){var m=$('gmM'+sd.k);if(m)m.innerHTML=minerSVG(sd.k,on)}
+/* Thanh sức mạnh: mỗi viên đá làm tụt 1/3 */
+function hpShow(sd,hit){var e=$('gmHp'+sd.k);if(!e)return;var left=Math.max(0,LOSE-sd.stone);e.firstChild.style.width=(left/LOSE*100)+'%';e.className='gm-hp h'+left;e.setAttribute('aria-label','Sức mạnh: còn '+left+'/'+LOSE);if(hit){void e.offsetWidth;e.classList.add('hit')}}
+function setPull(sd,on){var m=$('gmM'+sd.k);if(m)m.innerHTML=minerSVG(sd.k,on,sd.tired)}
 /* Gắp trúng khối: khối thuộc về người gắp, lập tức hoá thành vàng / kim cương / đá */
 function grab(sd,b){
  var q=S.q,ok=A.judge(q,b.v),kind=ok?(q.l>=4?'diamond':'gold'):'stone';
@@ -283,9 +292,9 @@ function arrive(sd,b){
  var q=S.q,pts=b.kind=='diamond'?2:b.kind=='gold'?1:0;
  sd.score+=pts;if(b.kind=='diamond')sd.dia++;else if(b.kind=='gold')sd.gold++;else sd.stone++;
  if(pts){sd.stk++;if(sd.stk>sd.best)sd.best=sd.stk;sd.xp+=10+2*q.l+(pts>1?5:0)}else sd.stk=0;
- var pl=$('gmS'+sd.k);if(pl)pl.innerHTML=(S.vs?esc(sd.p.n)+': ':'')+'<b>'+sd.score+'</b>/'+WIN+' điểm';
+ var pl=$('gmS'+sd.k);if(pl)pl.innerHTML=(S.vs?esc(sd.p.n)+': ':'')+'<b>'+sd.score+'</b>/'+WIN+' điểm · ⚫ '+sd.stone+'/'+LOSE+' đá'+(sd.stone>=LOSE?' 😵':'');if(pl)pl.classList.toggle('bad',sd.stone>=LOSE-1);
  var f=$('gmF'),bub=document.createElement('div');bub.className='gm-bub';bub.style.left=sd.px+'px';
- bub.textContent=b.kind=='diamond'?'💎 +2 kim cương!':b.kind=='gold'?'🟨 +1 vàng!':'⚫ Đá rồi, 0 điểm';f.appendChild(bub);setTimeout(function(){bub.remove()},1900);
+ bub.textContent=b.kind=='diamond'?'💎 +2 kim cương!':b.kind=='gold'?'🟨 +1 vàng!':sd.stone>=LOSE?'😵 Viên đá thứ '+LOSE+' – thợ mỏ kiệt sức!':'⚫ Đá rồi! '+sd.stone+'/'+LOSE+' viên đá';if(sd.stone>=LOSE&&!sd.tired){sd.tired=true;setPull(sd,false)}hpShow(sd,b.kind=='stone');f.appendChild(bub);setTimeout(function(){bub.remove()},1900);
  b.el.classList.add('home');b.el.style.left=(sd.px-b.w/2)+'px';b.el.style.top=(sd.py-20)+'px';
  if(pts)snd('coin'in(window.SND||{})?'coin':'happy');
 }
@@ -337,7 +346,7 @@ function finishQ(timeout){
  else html=S.sides.map(function(sd,i){var k=res[i];return '<span style="color:'+COL[sd.k][1]+'">'+esc(sd.p.n)+'</span>: '+(k=='diamond'?'💎 +2':k=='gold'?'🟨 +1':k=='stone'?'⚫ 0':'— chưa gắp')}).join(' · ')+'<small>✔ Đáp án đúng: '+ans+(q.e?' – '+esc(q.e):'')+'</small>';
  fb.innerHTML=html;fb.className='gm-fb show';
  if(timeout&&!res.some(Boolean))snd('crash');
- var win=S.sides.some(function(sd){return sd.score>=WIN});
+ var win=S.sides.some(function(sd){return sd.score>=WIN||sd.stone>=LOSE});
  var wait=win?1800:(q.e&&(res.indexOf('stone')>=0||!res.some(Boolean)||S.vs))?4200:2600;
  setTimeout(function(){if(S!==me||S.phase!='play')return;fb.className='gm-fb';if(win)end();else next()},wait);
 }
@@ -346,15 +355,15 @@ function finishQ(timeout){
 function end(){
  if(!S)return;S.phase='end';
  if(window.DTKSACK&&DTKSACK.gcam)DTKSACK.gcam.stop();camStop();cancelAnimationFrame(raf);
- var res=S.sides.map(function(sd){return A.award(sd.p.n,{xp:sd.xp+(sd.score>=WIN?40:0),streak:sd.best,badges:sd.score>=WIN?['gold']:[]})});
+ var res=S.sides.map(function(sd){return A.award(sd.p.n,{xp:sd.xp+(sd.score>=WIN?40:0),streak:sd.best,badges:sd.score>=WIN&&sd.stone<LOSE?['gold']:[]})});
  A.setScreen('result');
- var card=function(sd,mood){return '<div style="flex:1;min-width:160px"><div style="width:130px;height:108px;margin:0 auto">'+minerSVG(sd.k,mood)+'</div><b>'+AVH(sd.p.e)+' '+esc(sd.p.n)+'</b>'
+ var card=function(sd,mood){return '<div style="flex:1;min-width:160px"><div style="width:130px;height:108px;margin:0 auto">'+minerSVG(sd.k,mood&&!sd.tired,sd.tired)+'</div><b>'+AVH(sd.p.e)+' '+esc(sd.p.n)+'</b>'
   +'<div style="font-size:clamp(28px,5vw,40px);font-weight:900;color:#FFD84D">'+sd.score+' điểm</div>'
   +'<p style="margin:0">🟨 '+sd.gold+' vàng · 💎 '+sd.dia+' kim cương · ⚫ '+sd.stone+' đá</p></div>'};
  var head,body,party;
- if(S.vs){var a=S.sides[0],b=S.sides[1],w=a.score==b.score?null:(a.score>b.score?a:b);party=!!w;
-  head=w?'🏆 '+esc(w.p.n)+' THẮNG!':'🤝 HAI BẠN HOÀ NHAU!';body='<div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">'+card(a,w===a)+card(b,w===b)+'</div>'}
- else{var sd=S.sides[0];party=sd.score>=WIN;head=party?'🏆 THỢ MỎ XUẤT SẮC!':'⛏️ CỐ LÊN NHÉ!';body=card(sd,party)+(party?'':'<p>Hết câu hỏi trước khi đủ '+WIN+' điểm. Chơi lại để đào thêm vàng!</p>')}
+ if(S.vs){var a=S.sides[0],b=S.sides[1],oa=a.stone>=LOSE,ob=b.stone>=LOSE,w=oa!=ob?(oa?b:a):(a.score==b.score?null:(a.score>b.score?a:b));party=!!w;
+  head=w?'🏆 '+esc(w.p.n)+' THẮNG!':'🤝 HAI BẠN HOÀ NHAU!';if(oa!=ob)head+='<br><small style="font-size:.5em">'+esc((oa?a:b).p.n)+' gắp phải '+LOSE+' viên đá, thợ mỏ kiệt sức</small>';body='<div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">'+card(a,w===a)+card(b,w===b)+'</div>'}
+ else{var sd=S.sides[0],out=sd.stone>=LOSE;party=sd.score>=WIN&&!out;head=party?'🏆 THỢ MỎ XUẤT SẮC!':out?'😵 THỢ MỎ KIỆT SỨC!':'⛏️ CỐ LÊN NHÉ!';body=card(sd,party)+(party?'':out?'<p>Em đã gắp phải '+LOSE+' viên đá nên thợ mỏ kiệt sức, không gắp được nữa. Chơi lại và nhớ dùng thuốc nổ để phá khối gắp nhầm nhé!</p>':'<p>Hết câu hỏi trước khi đủ '+WIN+' điểm. Chơi lại để đào thêm vàng!</p>')}
  document.getElementById('app').innerHTML=(party?A.confetti(30):'')+'<section class="hero center result'+(party?' win':'')+'"><h1 class="title sm">'+head+'</h1>'+body+'</section>'
   +'<div class="rewards">'+S.sides.map(function(sd,i){return A.rewardHTML(sd.p.n,sd.p.e,res[i])}).join('')+'</div><div class="cta"><button class="btn big" data-act="start">↻ Chơi lại</button><button class="btn ghost" data-act="menu">Đổi trò chơi</button></div>';
  snd(party?'win':'sad');A.celebrate(res);S=null;
@@ -374,10 +383,16 @@ function twistOf(lm){
 /* Hai tay đưa thẳng ra trước: cả hai cổ tay ở khoảng ngang ngực – vai, nằm trước thân (gần camera hơn vai rõ rệt)
    và không dang rộng sang hai bên. */
 function armsFwd(lm,v,w){
- if(!v(lm[15])||!v(lm[16]))return false;w=Math.max(w,0.02);
- var sy=(lm[11].y+lm[12].y)/2,sz=((lm[11].z||0)+(lm[12].z||0))/2,mx=(lm[11].x+lm[12].x)/2,hy=v(lm[23])&&v(lm[24])?(lm[23].y+lm[24].y)/2:sy+2.2*w;
- var ok=function(p){return p.y>sy-0.7*w&&p.y<sy+0.5*(hy-sy)&&Math.abs(p.x-mx)<1.4*w&&(sz-(p.z||0))>0.85*w};
- return ok(lm[15])&&ok(lm[16]);
+ /* Nhạy hơn: tay chĩa vào camera thường bị mờ nên chấp nhận độ tin cậy thấp; không bắt buộc độ sâu (z hay sai).
+    Dựa vào hình: hai cổ tay và hai khuỷu tay cùng nâng lên ngang ngực, ở trước thân (không dang rộng);
+    tay buông xuôi thì cổ tay ở dưới hông nên không bị nhầm. */
+ var vv=function(p){return p&&(p.visibility==null||p.visibility>0.15)};
+ if(!vv(lm[15])||!vv(lm[16]))return false;w=Math.max(w,0.02);
+ var sy=(lm[11].y+lm[12].y)/2,sz=((lm[11].z||0)+(lm[12].z||0))/2,mx=(lm[11].x+lm[12].x)/2,hy=v(lm[23])&&v(lm[24])?(lm[23].y+lm[24].y)/2:sy+2.2*w,T=Math.max(hy-sy,w);
+ var wr=function(p){return p.y>sy-0.9*w&&p.y<sy+0.62*T&&Math.abs(p.x-mx)<1.7*w};
+ var el=function(p){return !vv(p)||p.y<sy+0.72*T};
+ var deep=function(p){return (sz-(p.z||0))>0.5*w};
+ return wr(lm[15])&&wr(lm[16])&&((el(lm[13])&&el(lm[14]))||(deep(lm[15])&&deep(lm[16])));
 }
 function onTw(k,o,now){
  if(!S)return;var sd=S.sides[k];if(!sd)return;
@@ -399,7 +414,7 @@ function onTw(k,o,now){
  }
  if(D.n<10)return;
  /* Thuốc nổ: giữ hai tay ra trước 3 lần đo liên tiếp (~0,35 giây); hạ tay xuống mới dùng được lần sau */
- if(o.fwd&&deg<40){D.fh=(D.fh||0)+1;if(D.fh>=3&&D.farm!==false){D.farm=false;boom(k)}}else{D.fh=0;if(!o.fwd)D.farm=true}
+ if(o.fwd&&deg<55){D.fh=(D.fh||0)+1;if(D.fh>=2&&D.farm!==false){D.farm=false;boom(k)}}else{D.fh=0;if(!o.fwd)D.farm=true}
  if(deg>=66)D.hit++;else D.hit=0;
  if(D.arm&&D.hit>=(hip?2:3)){D.arm=false;D.hit=0;fire(k)}
  else if(deg<35)D.arm=true;
@@ -494,5 +509,5 @@ function click(a,v){
 }
 /* Đổi cỡ màn hình: nếu chưa ai gắp khối nào thì xếp lại cả hàng khối cho vừa màn hình mới */
 var rzT=0;window.addEventListener('resize',function(){if(!S)return;setVh();clearTimeout(rzT);rzT=setTimeout(function(){if(!S)return;layout();if(S.phase=='play'&&!S.lock&&S.lab&&S.blocks.length&&S.blocks.every(function(b){return b.owner==-1}))makeBlocks(S.lab,S.vals)},120)});
-window.DTKGOLD={start:start,stop:stop,click:click,S:function(){return S},fire:fire,onTw:onTw,minerSVG:minerSVG};
+window.DTKGOLD={start:start,stop:stop,click:click,S:function(){return S},fire:fire,onTw:onTw,twistOf:twistOf,minerSVG:minerSVG};
 })();

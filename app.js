@@ -199,7 +199,7 @@ var GAMES={
  sack:{ico:'🦘',name:'Nhảy bao bố',team:1,d:'Hai đội Xanh – Đỏ thi cùng lúc, mỗi đội 10 câu trắc nghiệm, đúng/sai. Trả lời bằng chạm hoặc bằng động tác tay qua camera.'},
  rescue:{ico:'🌊',name:'Giải cứu thú cưng',modes:['solo','turn'],d:'Vận động trước camera. Cún con, mèo con bị nhốt trong phòng kín đang ngập nước: trả lời đúng để mở van thoát nước, sai quá 3 câu là giải cứu thất bại. Chơi theo đội: mỗi đội một phòng, đội nào cứu được trước thắng.'},
  fruit:{ico:'🧺',name:'Hứng hoa quả',modes:['solo','vs','turn'],d:'Chơi đơn hoặc đối kháng 2 bạn, vận động trước camera. Mỗi bạn đóng vai một con vật, bước sang trái – phải để hứng quả mang đáp án đúng đang rơi. 10 câu, mỗi quả đúng được 1 điểm.'},
- gold:{ico:'⛏️',name:'Đào vàng tri thức',modes:['solo','vs'],d:'Chơi đơn hoặc đối kháng 2 bạn. Dây gắp đung đưa, chờ dây thẳng hàng với khối đáp án rồi bấm chuột / phím ↓ hoặc vặn người trước camera để gắp. Đúng hoá vàng (+1), đúng câu 4 sao hoá kim cương (+2), sai hoá đá (0). Ai đủ 10 điểm trước thắng.'},
+ gold:{ico:'⛏️',name:'Đào vàng tri thức',modes:['solo','vs'],d:'Chơi đơn hoặc đối kháng 2 bạn. Dây gắp đung đưa, chờ dây thẳng hàng với khối đáp án rồi bấm chuột / phím ↓ hoặc vặn người trước camera để gắp. Đúng hoá vàng (+1), đúng câu 4 sao hoá kim cương (+2), sai hoá đá (0). Ai đủ 10 điểm trước thắng; gắp phải 3 viên đá thì thợ mỏ kiệt sức và thua.'},
  space:{ico:'🚀',name:'Bảo vệ Trái Đất',modes:['solo','vs','turn'],d:'Chơi đơn, đối kháng 2 bạn (chia đôi màn hình) hoặc 2 đội theo lượt, vận động trước camera. Lái tàu vũ trụ đến thiên thạch mang đáp án đúng và giữ 5 giây để bắn laser tiêu diệt sinh vật ngoài hành tinh. 15 câu, mỗi câu 15 giây; chọn sai thì Trái Đất bị tấn công, quá 3 lần là thua.'}};
 var MODES={solo:{ico:'🎯',name:'Chơi đơn',k:1,d:'Một mình thử thách và leo bảng vàng.'},vs:{ico:'⚔️',name:'Đối kháng',k:2,d:'Hai bạn thay phiên trả lời, ai nhiều điểm hơn thắng.'},relay:{ico:'🏃',name:'Tiếp sức',k:3,d:'Ba bạn chuyền gậy từng câu, đúng liên tiếp được thưởng chuỗi.'},
  /* Chỉ có ở các trò vận động qua camera (Giải cứu, Hứng hoa quả, Vượt cầu sinh tồn): bạn thứ 1, 3, 5… vào Đội Xanh, bạn 2, 4, 6… vào Đội Đỏ */
@@ -228,7 +228,7 @@ function stars(l){return '<span class="stars" aria-label="'+LVN[l-1]+'">'+'★�
 function setScreen(n){if(window.SND&&SND.bedOff)SND.bedOff();if(window.DTKSAY&&n!='play'&&n!='sack')DTKSAY.stop();if(n!='play'&&window.DTKSACK&&DTKSACK.gcam)DTKSACK.gcam.stop();document.body.setAttribute('data-scr',n);document.body.removeAttribute('data-game');document.body.classList.remove('tight','tighter');document.body.classList.toggle('playing',n=='play'||n=='sack');window.scrollTo(0,0)}
 
 /* ================= CHỈ CHƠI KHI CÓ INTERNET ================= */
-var APPV=112;
+var APPV=113;
 function netGate(){
  var off=navigator.onLine===false,o=document.getElementById('offline');
  if(off&&!o){o=document.createElement('div');o.id='offline';o.className='offline';o.setAttribute('role','alertdialog');
@@ -404,7 +404,7 @@ function menu(){
   +(st.gdcam?'<h3>Camera</h3><div class="chips"><button class="chip'+(st.skface=='user'?' on':'')+'" data-act="skface" data-v="user">🤳 Camera trước</button><button class="chip'+(st.skface=='environment'?' on':'')+'" data-act="skface" data-v="environment">📷 Camera sau</button></div><p class="muted small">'
    +(st.mode=='vs'?'Đối kháng: máy có 2 camera thì mỗi bạn dùng một camera; máy chỉ có 1 camera thì khung hình chia đôi: bạn thứ nhất đứng bên trái, bạn thứ hai đứng bên phải. ':'')
    +'Đứng cách camera khoảng 2 m, thấy rõ từ đầu đến hông. Lần đầu cần có mạng để tải bộ nhận dạng và cho phép dùng camera. Hình ảnh chỉ xử lí trên máy, không gửi đi đâu.</p>':'')
-  +'<p class="muted small">🟨 Đúng: vàng +1 điểm · 💎 Đúng câu 4 sao: kim cương +2 điểm · ⚫ Sai: đá 0 điểm. 🧨 Mỗi bạn có 2 thuốc nổ cho cả ván, nằm ở chân thợ mỏ: khi đang kéo lên một khối gắp nhầm, đưa hai tay thẳng ra trước camera (hoặc nhấn phím mũi tên lên ↑; bạn dùng chuột thì bấm chuột phải hoặc bấm vào thuốc nổ) để phá khối đó và gắp lại. Mỗi câu: lớp 8, 9 có 30 giây; lớp 5, 6, 7 có 60 giây; các lớp khác 70 giây.</p></section>':'')
+  +'<p class="muted small">🟨 Đúng: vàng +1 điểm · 💎 Đúng câu 4 sao: kim cương +2 điểm · ⚫ Sai: đá 0 điểm; gắp phải 3 viên đá thì thợ mỏ kiệt sức, không gắp được nữa và thua (thanh sức mạnh trên đầu thợ mỏ tụt 1/3 sau mỗi viên đá). 🧨 Mỗi bạn có 2 thuốc nổ cho cả ván, nằm ở chân thợ mỏ: khi đang kéo lên một khối gắp nhầm, đưa hai tay thẳng ra trước camera (hoặc nhấn phím mũi tên lên ↑; bạn dùng chuột thì bấm chuột phải hoặc bấm vào thuốc nổ) để phá khối đó và gắp lại. Mỗi câu: lớp 8, 9 có 30 giây; lớp 5, 6, 7 có 60 giây; các lớp khác 70 giây.</p></section>':'')
  +(st.game=='space'?'<section class="panel"><h3>Cách điều khiển</h3><div class="modes two">'
   +'<button class="mode'+(st.spcam?' on':'')+'" data-act="spcam" data-v="1"><b>📷 Vận động qua camera</b><small>Bước sang trái, sang phải trước camera để lái tàu vũ trụ. Dừng dưới thiên thạch mang đáp án đúng đủ 5 giây để bắn laser (15 giây mỗi câu).</small></button>'
   +'<button class="mode'+(st.spcam?'':' on')+'" data-act="spcam" data-v="0"><b>👆 Chạm màn hình / bàn phím</b><small>Chạm hoặc kéo trên sân, hoặc dùng phím ← → để lái tàu.</small></button></div>'

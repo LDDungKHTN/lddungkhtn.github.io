@@ -24,14 +24,29 @@ var GR={
 var SUBJ=[
  {id:'khtn',ico:'🔬',name:'Khoa học tự nhiên',short:'KHTN',keys:[6,7,8,9]},
  {id:'ls',ico:'🌏',name:'Lịch sử và Địa lí',short:'Sử – Địa',keys:['ls6','ls7','ls8','ls9']},
- {id:'en',ico:'🔤',name:'Tiếng Anh',short:'Tiếng Anh',keys:['en3','en4','en5','en6','en7','en8','en9']},
- {id:'nv',ico:'📖',name:'Ngữ văn (Tiếng Việt)',short:'Ngữ văn',keys:['tv2','tv3','tv4','tv5','nv6','nv7','nv8','nv9']},
+ {id:'en',ico:'🔤',name:'Tiếng Anh',short:'Tiếng Anh',keys:['en1','en2','en3','en4','en5','en6','en7','en8','en9']},
+ {id:'nv',ico:'📖',name:'Ngữ văn (Tiếng Việt)',short:'Ngữ văn',keys:['tv1','tv2','tv3','tv4','tv5','nv6','nv7','nv8','nv9']},
  {id:'tn',ico:'🧭',name:'Hoạt động trải nghiệm, hướng nghiệp',short:'HĐTN',keys:['tn6','tn7','tn8','tn9']},
  {id:'gd',ico:'⚖️',name:'Giáo dục công dân',short:'GDCD',keys:['gd6','gd7','gd8','gd9']},
  {id:'th',ico:'💻',name:'Tin học',short:'Tin học',keys:['th6','th7','th8','th9']},
  {id:'cn',ico:'🛠️',name:'Công nghệ',short:'Công nghệ',keys:['cn6','cn7','cn8','cn9']},
- {id:'to',ico:'➗',name:'Toán',short:'Toán',keys:['to2','to3','to4','to5','to6','to7','to8','to9']},
+ {id:'to',ico:'➗',name:'Toán',short:'Toán',keys:['to1','to2','to3','to4','to5','to6','to7','to8','to9']},
  {id:'kh',ico:'🌱',name:'Khoa học (Tự nhiên và xã hội)',short:'Khoa học',keys:['xh2','xh3','kh4','kh5']}];
+/* Lớp 1 (Kết nối tri thức) và Tiếng Anh 1, 2 (Global Success) – nhiều câu có hình */
+GR.to1={n:1,subj:'to',files:['cauhoi-to1.js'],tag:'Các số đến 10, đến 100 · Cộng, trừ trong phạm vi 10, 100 · Hình phẳng, hình khối · Đo độ dài · Xem giờ, xem lịch – nhiều câu có hình',
+ bai:['Các số 0, 1, 2, 3, 4, 5','Các số 6, 7, 8, 9, 10','Nhiều hơn, ít hơn, bằng nhau','So sánh số','Mấy và mấy','Luyện tập chung','Hình vuông, hình tròn, hình tam giác, hình chữ nhật','Thực hành lắp ghép, xếp hình','Luyện tập chung','Phép cộng trong phạm vi 10','Phép trừ trong phạm vi 10','Bảng cộng, bảng trừ trong phạm vi 10','Luyện tập chung','Khối lập phương, khối hộp chữ nhật','Vị trí, định hướng trong không gian','Luyện tập chung','Ôn tập các số trong phạm vi 10','Ôn tập phép cộng, phép trừ trong phạm vi 10','Ôn tập hình học','Ôn tập chung','Số có hai chữ số','So sánh số có hai chữ số','Bảng các số từ 1 đến 100','Luyện tập chung','Dài hơn, ngắn hơn','Đơn vị đo độ dài','Thực hành ước lượng và đo độ dài','Luyện tập chung','Phép cộng số có hai chữ số với số có một chữ số','Phép cộng số có hai chữ số với số có hai chữ số','Phép trừ số có hai chữ số cho số có một chữ số','Phép trừ số có hai chữ số cho số có hai chữ số','Luyện tập chung','Xem giờ đúng trên đồng hồ','Các ngày trong tuần','Thực hành xem lịch và giờ','Luyện tập chung','Ôn tập các số và phép tính trong phạm vi 10','Ôn tập các số và phép tính trong phạm vi 100','Ôn tập hình học và đo lường','Ôn tập chung'],
+ ch:[['Chủ đề 1. Các số từ 0 đến 10',1,6],['Chủ đề 2. Làm quen với một số hình phẳng',7,9],['Chủ đề 3. Phép cộng, phép trừ trong phạm vi 10',10,13],['Chủ đề 4. Làm quen với một số hình khối',14,16],['Chủ đề 5. Ôn tập học kì 1',17,20],['Chủ đề 6. Các số đến 100',21,24],['Chủ đề 7. Độ dài và đo độ dài',25,28],['Chủ đề 8. Phép cộng, phép trừ (không nhớ) trong phạm vi 100',29,33],['Chủ đề 9. Thời gian, giờ và lịch',34,37],['Chủ đề 10. Ôn tập cuối năm',38,41]]};
+GR.tv1={n:1,subj:'nv',files:['cauhoi-tv1.js'],tag:'Tiếng Việt 1 – Âm, chữ, vần, thanh, ghép tiếng, chính tả c/k, g/gh, ng/ngh – nhiều câu có hình',
+ bai:['A a','B b dấu huyền','C c dấu sắc','E e Ê ê','Ôn tập và kể chuyện','O o dấu hỏi','Ô ô dấu nặng','D d Đ đ','Ơ ơ dấu ngã','Ôn tập và kể chuyện','I i K k','H h L l','U u Ư ư','Ch ch Kh kh','Ôn tập và kể chuyện','M m N n','G g Gi gi','Gh gh Nh nh','Ng ng Ngh ngh','Ôn tập và kể chuyện','R r S s','T t Tr tr','Th th ia','ua ưa','Ôn tập và kể chuyện','Ph ph Qu qu','V v X x','Y y','Luyện tập chính tả','Ôn tập và kể chuyện','an ăn ân','on ôn ơn','en ên in un','am ăm âm','Ôn tập và kể chuyện','om ôm ơm','em êm im um','ai ay ây','oi ôi ơi','Ôn tập và kể chuyện','ui ưi','ao eo','au âu êu','iu ưu','Ôn tập và kể chuyện','ac ăc âc','oc ôc uc ưc','at ăt ât','ot ôt ơt','Ôn tập và kể chuyện','et êt it','ut ưt','ap ăp âp','op ôp ơp','Ôn tập và kể chuyện','ep êp ip up','anh ênh inh','ach êch ich','ang ăng âng','Ôn tập và kể chuyện','ong ông ung ưng','iêc iên iêp','iêng iêm yên','iêt iêu yêu','Ôn tập và kể chuyện','uôi uôm','uôc uôt','uôn uông','ươi ươu','Ôn tập và kể chuyện','ươc ươt','ươm ươp','ươn ương','oa oe','Ôn tập và kể chuyện','oan oăn oat oăt','oai uê uy','uân uât','uyên uyêt','Ôn tập và kể chuyện','Ôn tập','Ôn tập','Ôn tập','Tôi và các bạn','Mái ấm gia đình','Mái trường mến yêu','Điều em cần biết','Bài học từ cuộc sống','Thiên nhiên kì thú','Thế giới trong mắt em','Đất nước và con người'],
+ ch:[['Tập 1 – Âm và chữ',1,30],['Tập 1 – Vần',31,80],['Tập 1 – Ôn tập',81,83],['Tập 2 – Các chủ đề',84,91]]};
+GR.en1={n:1,subj:'en',files:['cauhoi-en1.js'],tag:'Global Success 1 · 16 Units · Chữ cái, từ vựng qua tranh, mẫu câu – có giọng đọc tiếng Anh',
+ bai:['In the school playground','In the dining room','At the street market','In the bedroom','At the fish and chip shop','In the classroom','In the garden','In the park','In the shop','At the zoo','At the bus stop','At the lake','In the school canteen','In the toy shop','At the football match','At home'],
+ bn:['Unit 1','Unit 2','Unit 3','Unit 4','Unit 5','Unit 6','Unit 7','Unit 8','Unit 9','Unit 10','Unit 11','Unit 12','Unit 13','Unit 14','Unit 15','Unit 16'],
+ ch:[['Units 1–4',1,4],['Units 5–8',5,8],['Units 9–12',9,12],['Units 13–16',13,16]]};
+GR.en2={n:2,subj:'en',files:['cauhoi-en2.js'],tag:'Global Success 2 · 16 Units · Âm, từ vựng qua tranh, mẫu câu – có giọng đọc tiếng Anh',
+ bai:['At my birthday party','In the backyard','At the seaside','In the countryside','In the classroom','On the farm','In the kitchen','In the village','In the grocery store','At the zoo','In the playground','At the café','In the maths class','At home','In the clothes shop','At the campsite'],
+ bn:['Unit 1','Unit 2','Unit 3','Unit 4','Unit 5','Unit 6','Unit 7','Unit 8','Unit 9','Unit 10','Unit 11','Unit 12','Unit 13','Unit 14','Unit 15','Unit 16'],
+ ch:[['Units 1–4',1,4],['Units 5–8',5,8],['Units 9–12',9,12],['Units 13–16',13,16]]};
 /* Tự nhiên và xã hội 3, Khoa học 4, 5 (Kết nối tri thức) */
 GR.xh2={n:2,subj:'kh',files:['cauhoi-xh2.js'],tag:'Gia đình · Trường học · Cộng đồng địa phương · Thực vật, động vật · Cơ quan vận động, hô hấp, bài tiết · Các mùa, thiên tai',
  bai:['Các thế hệ trong gia đình','Nghề nghiệp của người lớn trong gia đình','Phòng tránh ngộ độc khi ở nhà','Giữ sạch nhà ở','Ôn tập chủ đề Gia đình','Chào đón ngày khai giảng','Ngày hội đọc sách của chúng em','An toàn khi ở trường','Giữ vệ sinh trường học','Ôn tập chủ đề Trường học','Hoạt động mua bán hàng hoá','Thực hành mua bán hàng hoá','Hoạt động giao thông','Cùng tham gia giao thông','Ôn tập chủ đề Cộng đồng địa phương','Thực vật sống ở đâu?','Động vật sống ở đâu?','Cần làm gì để bảo vệ môi trường sống của thực vật và động vật?','Thực vật và động vật quanh em','Ôn tập chủ đề Thực vật và động vật','Tìm hiểu cơ quan vận động','Chăm sóc, bảo vệ cơ quan vận động','Tìm hiểu cơ quan hô hấp','Chăm sóc, bảo vệ cơ quan hô hấp','Tìm hiểu cơ quan bài tiết nước tiểu','Chăm sóc, bảo vệ cơ quan bài tiết nước tiểu','Ôn tập chủ đề Con người và sức khoẻ','Các mùa trong năm','Một số thiên tai thường gặp','Luyện tập ứng phó với thiên tai','Ôn tập chủ đề Trái Đất và bầu trời'],
@@ -237,7 +252,7 @@ function stars(l){return '<span class="stars" aria-label="'+LVN[l-1]+'">'+'★�
 function setScreen(n){if(window.SND&&SND.bedOff)SND.bedOff();if(window.DTKSAY&&n!='play'&&n!='sack')DTKSAY.stop();if(n!='play'&&window.DTKSACK&&DTKSACK.gcam)DTKSACK.gcam.stop();document.body.setAttribute('data-scr',n);document.body.removeAttribute('data-game');document.body.classList.remove('tight','tighter');document.body.classList.toggle('playing',n=='play'||n=='sack');window.scrollTo(0,0)}
 
 /* ================= CHỈ CHƠI KHI CÓ INTERNET ================= */
-var APPV=115;
+var APPV=116;
 function netGate(){
  var off=navigator.onLine===false,o=document.getElementById('offline');
  if(off&&!o){o=document.createElement('div');o.id='offline';o.className='offline';o.setAttribute('role','alertdialog');

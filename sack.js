@@ -380,7 +380,8 @@ function splitOverlay(cv,k,user){
  if(!cv||!cv.width)return;var x=cv.getContext('2d'),W=cv.width,H=cv.height;
  var rect=function(a,b,fill){var x0=user?1-b:a,x1=user?1-a:b;x.fillStyle=fill;x.fillRect(x0*W,0,(x1-x0)*W,H)};
  var z=SPLIT.z[k],o=SPLIT.z[1-k],col=k?'rgba(255,111,111,':'rgba(76,154,255,';
- rect(0,1,'rgba(0,0,0,0)');rect(z[0],z[1],col+'0.16)');rect(o[0],o[1],'rgba(0,0,0,0.55)');rect(SPLIT.z[0][1],SPLIT.z[1][0],'rgba(0,0,0,0.7)');
+ /* Che hẳn phần không phải của mình (vùng phe kia + khoảng trống giữa + mép ngoài) để mỗi bên chỉ thấy chính mình */
+ var dark='rgba(8,10,34,0.94)';rect(z[0],z[1],col+'0.12)');rect(0,z[0],dark);rect(z[1],1,dark);
  [z[0],z[1]].forEach(function(e){var px=(user?1-e:e)*W;x.strokeStyle=col+'0.95)';x.lineWidth=Math.max(3,W/160);x.setLineDash([W/40,W/60]);x.beginPath();x.moveTo(px,0);x.lineTo(px,H);x.stroke()});x.setLineDash([]);
 }
 /* Giữ cùng một động tác đủ HOLD ms thì chốt đáp án. Sau mỗi câu phải hạ tay xuống trước khi trả lời câu mới. */

@@ -43,16 +43,18 @@ var CHEM=('hydrogen helium lithium beryllium boron carbon nitrogen oxygen fluori
  +'methane ethane propane butane pentane hexane heptane octane ethylene ethene propylene propene butylene butene acetylene ethyne benzene toluene alkane alkene alkyne hydrocarbon hydrocarbons alcohol ethylic methylic ethanol methanol methyl ethyl ethylate glycerol glycerin ester esters triester tristearin stearate glucose fructose saccharose sucrose maltose lactose cellulose glycogen galactose ribose deoxyribose amylose amylopectin starch protein proteins lipid lipids carbohydrate carbohydrates polymer polymers monomer monomers polyethylene polypropylene polystyrene polyvinyl vinyl styrene nylon teflon ozone bauxite pyrite hematite magnetite graphite dolomite apatite cryolite phosphorite calcite sphalerite limestone urea superphosphate diesel kerosene paraffin acetone phenolphthalein nucleotide nucleotides polypeptide peptide amylase lipase pepsin hemoglobin keratin collagen chlorophyll caffeine nicotine dioxin').split(' ');
 var CHEM_SET={};CHEM.forEach(function(w){CHEM_SET[w]=1});
 var CW='(?:'+CHEM.slice().sort(function(a,b){return b.length-a.length}).join('|')+')(?:\\((?:I|II|III|IV|V|VI|VII)\\))?';
-var CHEM_RE=new RegExp('(?<![A-Za-zÀ-ỹ])(?:poly\\()?'+CW+'(?:[ \\-]+(?:poly\\()?'+CW+'\\)?)*(?![A-Za-zÀ-ỹ])','gi');
+/* Không dùng lookbehind (?<!…): Safari iOS ≤16.3 báo lỗi cú pháp. Ký tự đứng trước được bắt vào nhóm 1. */
+var CHEM_RE=new RegExp('(^|[^A-Za-zÀ-ỹ])(?:poly\\()?'+CW+'(?:[ \\-]+(?:poly\\()?'+CW+'\\)?)*(?![A-Za-zÀ-ỹ])','gi');
 var ROM={I:'one',II:'two',III:'three',IV:'four',V:'five',VI:'six',VII:'seven'};
 function enChem(s){return s.replace(/\s*\((I|II|III|IV|V|VI|VII)\)/gi,function(m,r){return ' '+ROM[r.toUpperCase()]+' '}).replace(/[()]/g,' ').replace(/\s+/g,' ').trim().toLowerCase()}
 /* Tách một câu tiếng Việt thành các đoạn {t, lg} */
 function splitChem(s){
  var out=[],last=0,m;s=String(s);CHEM_RE.lastIndex=0;
  while((m=CHEM_RE.exec(s))){
-  var w=m[0];/* bỏ qua chữ "acid"/"base" đứng một mình ở đầu kiểu viết tắt? – vẫn đọc tiếng Anh vì đó là thuật ngữ */
-  if(m.index>last)out.push({t:s.slice(last,m.index),lg:'vi'});
-  out.push({t:enChem(w),lg:'en'});last=m.index+w.length;
+  var w=m[0].slice(m[1].length),at=m.index+m[1].length;
+  if(!w){CHEM_RE.lastIndex=m.index+1;continue}
+  if(at>last)out.push({t:s.slice(last,at),lg:'vi'});
+  out.push({t:enChem(w),lg:'en'});last=at+w.length;
  }
  if(last<s.length)out.push({t:s.slice(last),lg:'vi'});
  return out.filter(function(x){return /[A-Za-zÀ-ỹ0-9]/.test(x.t)});

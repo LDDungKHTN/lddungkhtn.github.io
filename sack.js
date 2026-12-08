@@ -241,10 +241,29 @@ function classify(lm,ar){return BODY.b.classify(lm,ar)}
 /* Đáp án: trắc nghiệm A–D → 0–3; đúng/sai: A (quay trái) = Đúng, B (quay phải) = Sai */
 function gestVal(q,g){if(!g)return null;if(q.t=='tf')return g=='L'?'1':g=='R'?'0':null;return {L:'0',R:'1',C:'2',D:'3'}[g]}
 function loadLib(){if(MPLIB)return MPLIB;var imp=new Function('u','return import(u)');MPLIB=imp(MPCDN+'/vision_bundle.mjs').then(function(m){return m.FilesetResolver.forVisionTasks(MPCDN+'/wasm').then(function(fs){return{m:m,fs:fs}})});MPLIB.catch(function(){MPLIB=null});return MPLIB}
+/* Safari (Mac, iPhone, iPad – kể cả Chrome trên iPhone vì cùng nhân WebKit): chế độ GPU của MediaPipe hay tạo được
+   nhưng nhận dạng lỗi/không ra kết quả → dùng CPU ngay. Trình duyệt khác: thử GPU, lỗi liên tục thì tự chuyển sang CPU. */
+var IS_WK=(function(){var u=navigator.userAgent||'';return /iPhone|iPad|iPod/.test(u)||(/Safari\//.test(u)&&!/Chrome\/|Chromium\/|Edg\/|OPR\/|Firefox\//.test(u))||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1)})();
 function makePL(n){
  return loadLib().then(function(L){
   var o=function(d){return{baseOptions:{modelAssetPath:MPMODEL,delegate:d},runningMode:'VIDEO',numPoses:n,minPoseDetectionConfidence:0.5,minTrackingConfidence:0.5}};
-  return L.m.PoseLandmarker.createFromOptions(L.fs,o('GPU')).catch(function(){return L.m.PoseLandmarker.createFromOptions(L.fs,o('CPU'))});
+  var cpu=function(){return L.m.PoseLandmarker.createFromOptions(L.fs,o('CPU'))};
+  var first=IS_WK?cpu():L.m.PoseLandmarker.createFromOptions(L.fs,o('GPU')).catch(cpu);
+  return first.then(function(raw){
+   /* Vỏ bọc: thời điểm luôn tăng dần (MediaPipe báo lỗi nếu trùng), đếm lỗi để chuyển GPU → CPU */
+   var w={raw:raw,cpu:IS_WK,bad:0,lastT:0,swapping:false};
+   w.detectForVideo=function(v,t){
+    if(!w.raw)throw new Error('pl not ready');
+    t=Math.max(t,w.lastT+1);w.lastT=t;
+    try{var r=w.raw.detectForVideo(v,t);w.bad=0;return r}
+    catch(e){
+     if(++w.bad>=8&&!w.cpu&&!w.swapping){w.swapping=true;cpu().then(function(c){try{w.raw.close()}catch(_){}w.raw=c;w.cpu=true;w.bad=0;w.swapping=false}).catch(function(){w.swapping=false})}
+     throw e;
+    }
+   };
+   w.close=function(){try{w.raw&&w.raw.close()}catch(e){}};
+   return w;
+  });
  }).then(function(pl){
   /* Chạy thử một lần trên ảnh trống: lần nhận dạng đầu tiên luôn rất chậm, làm trước để vào trận không bị khựng */
   try{var c=document.createElement('canvas');c.width=c.height=64;c.getContext('2d').fillRect(0,0,64,64);pl.detectForVideo(c,performance.now())}catch(e){}

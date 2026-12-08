@@ -246,7 +246,8 @@ function loadLib(){if(MPLIB)return MPLIB;var imp=new Function('u','return import
 var IS_WK=(function(){var u=navigator.userAgent||'';return /iPhone|iPad|iPod/.test(u)||(/Safari\//.test(u)&&!/Chrome\/|Chromium\/|Edg\/|OPR\/|Firefox\//.test(u))||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1)})();
 function makePL(n){
  return loadLib().then(function(L){
-  var o=function(d){return{baseOptions:{modelAssetPath:MPMODEL,delegate:d},runningMode:'VIDEO',numPoses:n,minPoseDetectionConfidence:0.5,minTrackingConfidence:0.5}};
+  /* Safari: OffscreenCanvas + WebGL của Safari hay lỗi → đưa cho MediaPipe một <canvas> thường để xử lý ảnh */
+  var o=function(d){var x={baseOptions:{modelAssetPath:MPMODEL,delegate:d},runningMode:'VIDEO',numPoses:n,minPoseDetectionConfidence:0.5,minTrackingConfidence:0.5};if(IS_WK)x.canvas=document.createElement('canvas');return x};
   var cpu=function(){return L.m.PoseLandmarker.createFromOptions(L.fs,o('CPU'))};
   var first=IS_WK?cpu():L.m.PoseLandmarker.createFromOptions(L.fs,o('GPU')).catch(cpu);
   return first.then(function(raw){
@@ -255,8 +256,8 @@ function makePL(n){
    w.detectForVideo=function(v,t){
     if(!w.raw)throw new Error('pl not ready');
     t=Math.max(t,w.lastT+1);w.lastT=t;
-    try{var r=w.raw.detectForVideo(v,t);w.bad=0;return r}
-    catch(e){
+    try{var r=w.raw.detectForVideo(v,t);w.bad=0;w.ok=(w.ok||0)+1;return r}
+    catch(e){w.err=String(e&&e.message||e).slice(0,140);w.errs=(w.errs||0)+1;
      if(++w.bad>=8&&!w.cpu&&!w.swapping){w.swapping=true;cpu().then(function(c){try{w.raw.close()}catch(_){}w.raw=c;w.cpu=true;w.bad=0;w.swapping=false}).catch(function(){w.swapping=false})}
      throw e;
     }
@@ -403,7 +404,7 @@ function camStop(){
 var G1=null;
 function gcamStart(box,onG,cf,opt){
  gcamStop();
- var me=G1={raf:0,last:0,cost:0,stream:null},msg=function(m){var e=box.querySelector('.gc-msg');if(e){e.textContent=m||'';e.hidden=!m}};
+ var me=G1={raf:0,last:0,cost:0,stream:null,miss:0,warn:0},msg=function(m){var e=box.querySelector('.gc-msg');if(e){e.textContent=m||'';e.hidden=!m}};
  box.classList.toggle('mirror',camFace()=='user');
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg('Trình duyệt này không hỗ trợ camera. Hãy chạm để chọn đáp án.');return Promise.resolve(false)}
  msg('📷 Đang mở camera '+(camFace()=='user'?'trước':'sau')+'…');
@@ -417,7 +418,9 @@ function gcamStart(box,onG,cf,opt){
     if(G1!==me)return;me.raf=requestAnimationFrame(loop);
     var now=performance.now();if(now-me.last<Math.max(110,me.cost*2.5))return;me.last=now;
     if(document.hidden||v.readyState<2||!v.videoWidth)return;
-    var t0=performance.now(),res;try{res=pl.detectForVideo(v,now)}catch(e){return}
+    var t0=performance.now(),res;try{res=pl.detectForVideo(v,now)}catch(e){if(pl.bad>=8){me.warn=1;me.miss=0}if(pl.bad>=8)msg('⚠️ Máy chưa nhận dạng được động tác ('+(pl.err||'lỗi')+'). Hãy chạm để chọn đáp án.');return}
+    /* Báo khi lâu không thấy người: thường do ngồi quá gần, camera không thấy hai vai */
+    var nP=res&&res.landmarks?res.landmarks.length:0;if(nP){me.miss=0;if(me.warn){me.warn=0;msg('')}}else if(++me.miss>40&&!me.warn){me.warn=1;msg('🙋 Chưa thấy bạn: lùi ra xa để camera thấy đầu và hai vai.')}
     /* Chỉ nhận người đứng ở giữa khung hình (vai nằm trong vùng giữa); người đứng lệch hai bên bị bỏ qua */
     var best=null,bd=1,LMS=res&&res.landmarks||[];
     /* opt.any (trò Hứng hoa quả): người chơi đi lại khắp khung hình → chọn người đứng gần camera nhất (vai rộng nhất) */

@@ -871,3 +871,8 @@ body.cam-live .fr-fruit.right i{filter:drop-shadow(0 0 8px #FFE27A)!important}
 body.cam-live .rs-valve.open .vl{filter:none!important}
 /* Chuyển động trang trí lặp liên tục: dừng lại khi có camera */
 body.cam-live .sq-river i,body.cam-live .rs-water::before,body.cam-live .rs-water::after,body.cam-live .rs-bub,body.cam-live .rs-splash,body.cam-live .sp-rock .rk{animation:none!important}
+/* v120: Bảo vệ Trái Đất, Hứng hoa quả, Đào vàng – khung câu hỏi nằm đè lên sân chơi → hình nhỏ gọn bên phải câu hỏi
+   (không làm khung dài ra che đáp án). Bấm vào hình vẫn phóng to toàn màn hình. */
+.qimg.gm.fq{float:right;width:auto;height:auto;max-width:34%;max-height:min(15vh,104px);margin:2px 0 4px 10px}
+.sp-bar,.fr-bar,.gm-bar{clear:both}
+@media (max-height:500px){.qimg.gm.fq{max-height:min(13vh,70px)}}

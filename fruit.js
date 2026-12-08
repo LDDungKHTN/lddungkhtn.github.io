@@ -352,7 +352,7 @@ function next(){
   sd.vals=q.t=='tf'?['1','0']:labels.map(function(x,j){return String(j)});
   var qv=Object.assign({},q,{o:labels,nol:1});qvs.push(qv);
   var head='<small>'+(S.turn?'<b style="color:'+(S.team?'#FFB3B3':'#B9D8FF')+'">Lượt '+(S.team?'🔴 Đội Đỏ':'🔵 Đội Xanh')+': '+AVH(S.who.e)+' '+esc(S.who.n)+'</b> · ':'')+(S.vs?'<b style="color:'+(k?'#FFB3B3':'#B9D8FF')+'">'+(k?'PHE 2':'PHE 1')+' · '+esc(sd.p.n)+'</b> · ':'')+esc(q.c)+' – '+A.LVN[q.l-1]+(q.t=='tf'?' · Đúng hay sai?':'')+(A.sayB?' '+A.sayB(qv,'fr'+k):'')+'</small>';
-  var card=$(S.vs?'frQ'+k:'frQ');card.innerHTML=head+'<p>'+esc(q.q)+'</p>'+A.qImg(q,'gm')+'<div class="fr-bar"><i></i></div>';
+  var card=$(S.vs?'frQ'+k:'frQ');card.innerHTML=head+A.qImg(q,'gm fq')+'<p>'+esc(q.q)+'</p>'+'<div class="fr-bar"><i></i></div>';
   $('frL'+k).innerHTML=labels.map(function(t,j){return '<div class="fr-lane" data-l="'+j+'"><div class="fr-fruit" id="frF'+k+'_'+j+'"><b>'+'ABCD'[j]+'</b><i>'+fr[j]+'</i><span>'+esc(t)+'</span></div></div>'}).join('');
   var fb=$('frFb'+k);fb.className='fr-fb';setMood(sd,'idle');
  });

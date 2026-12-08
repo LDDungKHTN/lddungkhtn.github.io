@@ -195,7 +195,7 @@ function next(){
  S.sides.forEach(function(sd){sd.got=false;sd.state='swing';sd.len=0;sd.item=null});
  $('gmNo').textContent='Câu '+(S.i+1);
  var qv=Object.assign({},q,{o:labels,nol:1});
- $('gmQ').innerHTML='<small>'+esc(q.c)+' – '+(A.stars?A.stars(q.l):A.LVN[q.l-1])+(q.l>=4?' · 💎 câu kim cương':'')+(q.t=='tf'?' · Đúng hay sai?':'')+(A.sayB?' '+A.sayB(qv,'gm'):'')+'</small><p>'+esc(q.q)+'</p>'+A.qImg(q,'gm')+'<div class="gm-bar" id="gmBar"><i></i></div><div class="gm-gap" id="gmGap"></div>';
+ $('gmQ').innerHTML='<small>'+esc(q.c)+' – '+(A.stars?A.stars(q.l):A.LVN[q.l-1])+(q.l>=4?' · 💎 câu kim cương':'')+(q.t=='tf'?' · Đúng hay sai?':'')+(A.sayB?' '+A.sayB(qv,'gm'):'')+'</small>'+A.qImg(q,'gm fq')+'<p>'+esc(q.q)+'</p>'+'<div class="gm-bar" id="gmBar"><i></i></div><div class="gm-gap" id="gmGap"></div>';
  var fb=$('gmFb');fb.className='gm-fb';
  /* Đặt các khối đáp án: ngẫu nhiên, không chồng nhau, nằm trong tầm với của dây */
  S.lab=labels;S.vals=vals;setTimeout(function(){if(!S||S.q!==q)return;layout();makeBlocks(labels,vals)},30);

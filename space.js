@@ -309,7 +309,7 @@ function useDev(k,id){
 }
 function camLoop(){
  if(!CAM.on||!S)return;CAM.raf=requestAnimationFrame(camLoop);
- var now=performance.now();if(now-CAM.last<Math.max(110,(CAM.cost||0)*2.5))return;CAM.last=now;if(document.hidden)return;
+ var now=performance.now();if(now-CAM.last<Math.max(125,(CAM.cost||0)*3))return;CAM.last=now;if(document.hidden)return;
  var t0=performance.now(),L=DTKSACK.gcam.lib,user=DTKSACK.gcam.face()=='user',seen={};
  CAM.src.forEach(function(s){
   if(!s||!s.pl)return;var b=$('spC'+s.sides[0]),v=b&&b.querySelector('video');if(!v||v.readyState<2||!v.videoWidth)return;

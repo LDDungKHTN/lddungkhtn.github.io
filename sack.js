@@ -278,7 +278,11 @@ function preload(){if(!navigator.mediaDevices)return;sharedPL().catch(function()
 function camReady(){if(!S||!S.wait)return;S.wait=false;var w=$('skwait');if(w)w.remove();[S.b,S.r].forEach(function(t){if(!t.lock&&!t.done)t.t0=Date.now()})}
 /* Camera trước ('user') hay camera sau ('environment'). Camera trước hiển thị kiểu soi gương; camera sau hiển thị như ảnh thật. */
 function camFace(){return A.skFace?A.skFace():'user'}
-function getStream(id){var c={audio:false,video:{width:{ideal:640},height:{ideal:480},frameRate:{ideal:24,max:30}}};if(id)c.video.deviceId={exact:id};else c.video.facingMode={ideal:camFace()};return navigator.mediaDevices.getUserMedia(c)}
+/* Khi có camera đang chạy: body có lớp cam-live → CSS tắt bớt hiệu ứng nặng (bóng đổ, chuyển động trang trí), 3D chạy 30 hình/giây.
+   Ảnh 480×360 là đủ: bộ nhận dạng chỉ dùng ảnh 256×256, ảnh nhỏ hơn giúp máy nhẹ hơn nhiều. */
+var LIVE=[],liveT=0;
+function liveWatch(st){LIVE.push(st);document.body.classList.add('cam-live');if(!liveT)liveT=setInterval(function(){LIVE=LIVE.filter(function(s){return s.getTracks().some(function(t){return t.readyState=='live'})});if(!LIVE.length){document.body.classList.remove('cam-live');clearInterval(liveT);liveT=0}},1500)}
+function getStream(id){var c={audio:false,video:{width:{ideal:480},height:{ideal:360},frameRate:{ideal:24,max:30}}};if(id)c.video.deviceId={exact:id};else c.video.facingMode={ideal:camFace()};return navigator.mediaDevices.getUserMedia(c).then(function(st){liveWatch(st);return st})}
 function attach(k,stream,shared){var f=$('cam_'+k);if(!f)return;f.classList.toggle('half',!!shared);f.classList.toggle('right',!!shared&&k=='r');var v=f.querySelector('video');v.srcObject=stream;var p=v.play();if(p&&p.catch)p.catch(function(){})}
 /* Mỗi nguồn: {id, stream, video, teams:['b','r'] hoặc ['b'], pl} */
 function camStart(){
@@ -317,7 +321,7 @@ function useOwn(k,id){
 function loop(){
  if(!CAM.on)return;CAM.raf=requestAnimationFrame(loop);
  /* Nhận dạng khoảng 8–10 lần/giây là đủ để chốt động tác giữ 1 giây; máy yếu thì tự giãn ra để không giật */
- var now=performance.now();if(now-CAM.last<Math.max(110,(CAM.cost||0)*2.5))return;CAM.last=now;
+ var now=performance.now();if(now-CAM.last<Math.max(125,(CAM.cost||0)*3))return;CAM.last=now;
  if(document.hidden)return;var t0=performance.now();
  var seen={};
  Object.keys(CAM.src).forEach(function(key){
@@ -338,7 +342,9 @@ function loop(){
 function draw(k,v,lm){var c=$('cam_'+k);if(c)drawTo(c.querySelector('canvas'),v,lm,k=='b'?'#4C9AFF':'#FF6F6F')}
 function drawTo(c,v,lm,col){
  if(!c)return;
- if(c.width!=v.videoWidth){c.width=v.videoWidth;c.height=v.videoHeight}
+ /* Canvas vẽ khung xương chỉ cần nửa độ phân giải video (đỡ tốn công vẽ) */
+ var cw=Math.round(v.videoWidth/2),ch=Math.round(v.videoHeight/2);
+ if(c.width!=cw||c.height!=ch){c.width=cw;c.height=ch}
  var x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);if(!lm)return;
  var P=function(i){return[lm[i].x*c.width,lm[i].y*c.height]};
  x.lineWidth=Math.max(4,c.width/120);x.strokeStyle=col;x.lineCap='round';
@@ -410,13 +416,14 @@ function gcamStart(box,onG,cf,opt){
  msg('📷 Đang mở camera '+(camFace()=='user'?'trước':'sau')+'…');
  return getStream(null).then(function(st){
   if(G1!==me){st.getTracks().forEach(function(t){t.stop()});return false}
-  me.stream=st;var vs=box.querySelectorAll('video'),v=vs[0];[].forEach.call(vs,function(x){x.srcObject=st;var p=x.play();if(p&&p.catch)p.catch(function(){})});
+  /* Chỉ dùng MỘT video: trước đây có thêm video nền làm mờ (blur) rất nặng – nay bỏ, thay bằng viền tối tĩnh bằng CSS */
+  me.stream=st;var vs=box.querySelectorAll('video'),v=vs[0];[].forEach.call(vs,function(x,i){if(i){x.remove();return}x.classList.remove('gc-bg');x.srcObject=st;var p=x.play();if(p&&p.catch)p.catch(function(){})});
   msg('⏳ Đang tải bộ nhận dạng động tác…');
   return sharedPL().then(function(pl){
    if(G1!==me)return false;msg('');
    var loop=function(){
     if(G1!==me)return;me.raf=requestAnimationFrame(loop);
-    var now=performance.now();if(now-me.last<Math.max(110,me.cost*2.5))return;me.last=now;
+    var now=performance.now();if(now-me.last<Math.max(125,me.cost*3))return;me.last=now;
     if(document.hidden||v.readyState<2||!v.videoWidth)return;
     var t0=performance.now(),res;try{res=pl.detectForVideo(v,now)}catch(e){if(pl.bad>=8){me.warn=1;me.miss=0}if(pl.bad>=8)msg('⚠️ Máy chưa nhận dạng được động tác ('+(pl.err||'lỗi')+'). Hãy chạm để chọn đáp án.');return}
     /* Báo khi lâu không thấy người: thường do ngồi quá gần, camera không thấy hai vai */

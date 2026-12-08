@@ -847,3 +847,27 @@ body[data-game=squid] .sq-brook .sq-av span{width:auto;filter:none}
 }.qzoom{position:fixed;inset:0;z-index:300;background:rgba(5,3,25,.92);display:flex;align-items:center;justify-content:center;padding:12px;cursor:zoom-out}
 .qzoom img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;background:#fff;border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
 .qzoom span{position:absolute;top:10px;right:14px;color:#fff;font-size:28px;font-weight:800}
+
+/* ===== v119: CHẾ ĐỘ NHẸ KHI CAMERA ĐANG CHẠY (body.cam-live do sack.js bật/tắt) =====
+   Bộ nhận dạng động tác đã chiếm nhiều sức máy → bỏ video nền làm mờ, bóng đổ nhiều lớp, chuyển động trang trí lặp liên tục. */
+.gc-box video.gc-bg{filter:none;transform:none}
+.gc-box.mirror video.gc-bg{transform:scaleX(-1)}
+.gc-box video.gc-sharp{display:none}
+.gc-box canvas{background:radial-gradient(ellipse 38% 62% at 50% 52%,transparent 62%,rgba(0,0,0,.42) 100%)}
+body.cam-live .gc-box{box-shadow:none}
+body.cam-live .title,body.cam-live .trophy,body.cam-live .sq-cliff,body.cam-live .sq-av span,
+body.cam-live[data-game=squid] .stone,body.cam-live[data-game=squid] .plat,body.cam-live .sq-river i+i,
+body.cam-live[data-game=squid] .sq-brook .stone,body.cam-live[data-game=squid] .sq-brook .sq-av span,
+body.cam-live .sq-crowd .sq-mate,body.cam-live .sq-kid3d .k3,body.cam-live .sq-crowd3d img,
+body.cam-live .fr-fruit i,body.cam-live .fr-pet .body,
+body.cam-live .sp-rock .ring,body.cam-live .sp-ship .body,body.cam-live .sp-3d,
+body.cam-live .rs-valve,body.cam-live .rs-man .pet3,body.cam-live .rs-man svg{filter:none!important}
+/* Các trạng thái phiến đá Vượt cầu vẫn giữ màu báo hiệu, chỉ còn 1 lớp sáng nhẹ */
+body.cam-live[data-game=squid] .sq-row.next .stone{filter:brightness(.55)!important}
+body.cam-live[data-game=squid] .stone.done{filter:drop-shadow(0 0 6px #4BE38D)!important}
+body.cam-live[data-game=squid] .stone.reveal{filter:drop-shadow(0 0 8px #FFC93C)!important}
+body.cam-live[data-game=squid] .sq-row.cur .stone.hold{filter:brightness(1.18) drop-shadow(0 0 8px #FFE27A)!important}
+body.cam-live .fr-fruit.right i{filter:drop-shadow(0 0 8px #FFE27A)!important}
+body.cam-live .rs-valve.open .vl{filter:none!important}
+/* Chuyển động trang trí lặp liên tục: dừng lại khi có camera */
+body.cam-live .sq-river i,body.cam-live .rs-water::before,body.cam-live .rs-water::after,body.cam-live .rs-bub,body.cam-live .rs-splash,body.cam-live .sp-rock .rk{animation:none!important}

@@ -360,8 +360,12 @@
   if(st.step===shipStep&&st.host){st.host.classList.remove('is3d');if(st.host.parentNode)st.host.parentNode.classList.remove('s3');st.host.__s3=null}
   if(st.step===fieldStep&&st.host){st.host.classList.remove('s3f');st.host.__f3=null;(st.objs||[]).forEach(function(o){if(o.el){o.el.__r3=null;o.el.__a3=null}})}
  }
+ var lastT=0;
  function tick(now){
   raf=list.length?requestAnimationFrame(tick):0;
+  /* Camera đang chạy: vẽ 3D khoảng 30 hình/giây, độ nét 1x để nhường máy cho bộ nhận dạng động tác */
+  var cl=document.body.classList.contains('cam-live');if(cl&&now-lastT<30)return;lastT=now;
+  if(cl)list.forEach(function(st){try{if(st.ren.getPixelRatio()>1)st.ren.setPixelRatio(1)}catch(e){}});
   for(var k=list.length-1;k>=0;k--){
    var st=list[k];if(!st.host.isConnected){dispose(st);continue}
    try{st.step(st,now)}catch(e){}

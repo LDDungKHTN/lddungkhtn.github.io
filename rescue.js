@@ -274,8 +274,10 @@ function start(){
   +'<button class="btn ghost sm" data-act="snd" aria-label="Bật hoặc tắt âm thanh">'+(window.SND&&!SND.isOn()?'🔇':'🔊')+'</button></div>'
   +'<div class="rs-main">'+(turn?scenes[0]+'<div class="rs-side" id="rsSide">'+camBox+'<div id="rsQ"></div></div>'+scenes[1]:scenes[0]+'<div class="rs-side" id="rsSide"><div id="rsQ"></div></div>')+'</div></div>';
  S.rooms.forEach(function(R){lives(R);render(R);
-  /* nước 3D (máy không hỗ trợ WebGL thì giữ nước vẽ bằng CSS) */
-  if(window.DTKWATER)DTKWATER.mount($('rsScene'+R.k),function(){var o=[];for(var i=0;i<R.open;i++)if(o.indexOf(drainX(i))<0)o.push(drainX(i));return{lv:R.lv,flow:R.flow||0,opens:o}})});
+  /* nước 3D (máy không hỗ trợ WebGL thì giữ nước vẽ bằng CSS).
+     Máy yếu (≤4 nhân hoặc ≤4 GB RAM) chơi bằng camera: dùng nước CSS nhẹ để bộ nhận dạng động tác chạy mượt */
+  var weak=(navigator.hardwareConcurrency||4)<=4||(navigator.deviceMemory&&navigator.deviceMemory<=4);
+  if(window.DTKWATER&&!(cam&&weak))DTKWATER.mount($('rsScene'+R.k),function(){var o=[];for(var i=0;i<R.open;i++)if(o.indexOf(drainX(i))<0)o.push(drainX(i));return{lv:R.lv,flow:R.flow||0,opens:o}})});
  if(cam)calStart();else if(turn)swap();else ask();
  clearInterval(tmr);tmr=setInterval(tick,100);
 }

@@ -76,13 +76,21 @@ function parts(q,opts){
  if(opts&&q.t=='tf')v.push('Đúng hay sai?');
  return v.filter(function(x){return x&&(typeof x=='string'||x.length)});
 }
-function stop(){seq++;if(SS)try{SS.cancel()}catch(e){}}
-function speak(list,lg,slow){
- if(!SS||!list.length)return false;stop();var my=seq,V=VOICE[lg]||(VOICE[lg]=pick(lg));
- if(!V)return false;
+/* Chế độ "Đọc qua TV (AirPlay)": giọng tự tạo trong trình duyệt (tts-tv.js), phát qua Web Audio nên truyền được sang TV */
+function tv(){return !!(window.DTKTTS&&DTKTTS.on())}
+function stop(){seq++;if(SS)try{SS.cancel()}catch(e){}if(window.DTKTTS)DTKTTS.stop()}
+function queue(list,lg){
  /* Mỗi phần tử: chuỗi (đọc cả câu bằng ngôn ngữ lg) hoặc mảng đoạn {t,lg} (câu tiếng Việt có tên chất đọc giọng Anh).
     Các đoạn trong cùng một câu nghỉ rất ngắn để nghe liền mạch. */
  var Q=[];list.forEach(function(x){if(typeof x=='string')Q.push({t:x,lg:lg,gap:lg=='en'?250:180});else{var m=[];x.forEach(function(s){var p=m[m.length-1];if(p&&p.lg==s.lg)p.t=(p.t+' '+s.t).replace(/\s+/g,' ');else m.push({t:s.t,lg:s.lg})});m.forEach(function(s,j){Q.push({t:s.t.trim(),lg:s.lg,gap:j==m.length-1?180:20})})}});
+ return Q;
+}
+function speak(list,lg,slow){
+ if(!list.length)return false;
+ if(tv()){stop();return DTKTTS.play(queue(list,lg),slow)}
+ if(!SS)return false;stop();var my=seq,V=VOICE[lg]||(VOICE[lg]=pick(lg));
+ if(!V)return false;
+ var Q=queue(list,lg);
  var go=function(i){
   if(my!==seq||i>=Q.length)return;
   var it=Q[i],L=it.lg,VV=VOICE[L]||(VOICE[L]=pick(L))||V;if(!VOICE[L])L=lg;
@@ -96,14 +104,14 @@ function speak(list,lg,slow){
  setTimeout(function(){go(0)},60);return true;
 }
 function on(){return !window.SND||!SND.isOn||SND.isOn()}
-function hasVoice(lg){if(!SS)return false;if(!VOICE[lg])VOICE[lg]=pick(lg);return !!VOICE[lg]}
+function hasVoice(lg){if(tv())return true;if(!SS)return false;if(!VOICE[lg])VOICE[lg]=pick(lg);return !!VOICE[lg]}
 var API=window.DTKSAY={
- ok:!!SS,
+ ok:!!SS||!!window.DTKTTS,
  has:function(q){return !!(q&&hasVoice(lang(q))&&parts(q,true).length)},
  /* Nút loa: bấm để nghe lại câu hỏi và các đáp án. key phân biệt khi có nhiều câu cùng lúc (Nhảy bao bố) */
  btn:function(q,key){if(!API.has(q))return '';key=key||'main';CUR[key]=q;var en=lang(q)=='en';return '<button class="say-btn" data-act="say" data-v="'+key+'" aria-label="'+(en?'Nghe đọc câu hỏi bằng tiếng Anh':'Nghe đọc câu hỏi')+'" title="'+(en?'Nghe đọc (tiếng Anh)':'Nghe đọc câu hỏi và đáp án')+'">🔊</button>'},
  /* Tự đọc đề khi hiện câu mới (chỉ khi đang bật âm thanh) */
- auto:function(q,key){if(!q||!SS)return;CUR[key||'main']=q;if(!on()||!hasVoice(lang(q)))return;var me=++seq;setTimeout(function(){if(me===seq)speak(parts(q,false),lang(q),false)},450)},
+ auto:function(q,key){if(!q||(!SS&&!tv()))return;CUR[key||'main']=q;if(!on()||!hasVoice(lang(q)))return;var me=++seq;setTimeout(function(){if(me===seq)speak(parts(q,false),lang(q),false)},450)},
  say:function(key){var q=CUR[key||'main'];if(!q)return;var p=parts(q,true);if(q.lis){API._n=(API._n||0)+1;speak(p,'en',API._n%2==0)}else speak(p,lang(q),false)},
  stop:stop,voice:function(lg){var V=VOICE[lg||'en'];return V?V.name+' ('+V.lang+')':null},parts:parts,clean:cleanVi
 };

@@ -231,7 +231,9 @@ function start(){
   +'</div></div>';
  S.sides.forEach(bindPointer);
  /* Thay bản vẽ phẳng bằng phi thuyền 3D (nếu máy hỗ trợ WebGL; không thì giữ hình 2D) */
- if(window.DTKSHIP3D)S.sides.forEach(function(sd){var b=document.querySelector('#spShip'+sd.k+' .body');if(b)DTKSHIP3D.mount(b);if(DTKSHIP3D.field)DTKSHIP3D.field($('spH'+sd.k))});
+ /* Chơi bằng CAMERA thì KHÔNG dùng 3D: bộ nhận dạng động tác đã cần nhiều sức máy → giữ hình 2D nhẹ cho mượt (máy cũ) */
+ if(cam){var scn=$('spScene');if(scn)scn.classList.add('sp-lite')}
+ if(window.DTKSHIP3D&&!cam)S.sides.forEach(function(sd){var b=document.querySelector('#spShip'+sd.k+' .body');if(b)DTKSHIP3D.mount(b);if(DTKSHIP3D.field)DTKSHIP3D.field($('spH'+sd.k))});
  if(cam)camStart();
  loop();
 }
@@ -413,13 +415,14 @@ function loop(){
     if(bd&&bd.__s3){bd.__s3.motion(sd.vx,sd.tilt);bd.style.transform=''}
     else if(bd&&!sh.classList.contains('fire'))bd.style.transform='rotate('+sd.tilt.toFixed(2)+'deg) scaleX('+(1-Math.abs(sd.tilt)/80).toFixed(3)+')'}
    var lane=laneOf(sd.ax,sd.n);sd.lane=lane;
-   var ls=$('spL'+sd.k);if(ls)[].forEach.call(ls.children,function(l,j){l.classList.toggle('on',j==lane&&act&&!sd.fired)});
+   /* Chỉ đổi giao diện khi có thay đổi (đỡ tính lại kiểu chữ/hình mỗi khung hình) */
+   var ls=$('spL'+sd.k),key=lane+'|'+(act&&!sd.fired);if(ls&&sd.lk!==key){sd.lk=key;[].forEach.call(ls.children,function(l,j){l.classList.toggle('on',j==lane&&act&&!sd.fired)})}
    if(!act||!sd.n||sd.fired)return;
    /* Giữ tàu gần giữa một thiên thạch đủ 5 giây thì bắn (không đếm khi đứng ở ranh giới hai ô) */
    var w=100/sd.n,mid=Math.abs(shipPct(sd.ax)-(lane+.5)*w)<0.36*w;
    if(!sd.dw||sd.dw.lane!==lane||!mid)sd.dw={lane:lane,t:now};
    var hp=Math.min(1,(now-sd.dw.t)/HOLD);
-   [].forEach.call(ls.children,function(l,j){var rg=l.querySelector('.ring');if(rg)rg.style.setProperty('--p',j==lane?hp.toFixed(3):0)});
+   var hk=lane+':'+hp.toFixed(2);if(sd.hk!==hk){sd.hk=hk;[].forEach.call(ls.children,function(l,j){var rg=l.querySelector('.ring');if(rg)rg.style.setProperty('--p',j==lane?hp.toFixed(2):0)})}
    if(hp>=1||p>=1)fire(sd,lane);
   });
   if(S.phase=='cal'&&S.cd){var left=3-Math.floor((now-S.cd)/1000),c=$('spCount');if(c)c.textContent=left>0?left:'';if(left<=0)go()}

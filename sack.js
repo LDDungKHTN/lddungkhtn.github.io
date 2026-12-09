@@ -244,7 +244,52 @@ function loadLib(){if(MPLIB)return MPLIB;var imp=new Function('u','return import
 /* Safari (Mac, iPhone, iPad – kể cả Chrome trên iPhone vì cùng nhân WebKit): chế độ GPU của MediaPipe hay tạo được
    nhưng nhận dạng lỗi/không ra kết quả → dùng CPU ngay. Trình duyệt khác: thử GPU, lỗi liên tục thì tự chuyển sang CPU. */
 var IS_WK=(function(){var u=navigator.userAgent||'';return /iPhone|iPad|iPod/.test(u)||(/Safari\//.test(u)&&!/Chrome\/|Chromium\/|Edg\/|OPR\/|Firefox\//.test(u))||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1)})();
+/* ===== Nhận dạng trong LUỒNG PHỤ (pose-worker.js) =====
+   Trước đây MediaPipe chạy chung luồng với phần vẽ trò chơi: mỗi lần nhận dạng (30–100 ms trên máy cũ) làm hình đứng lại → giật.
+   Nay trang chính chỉ chụp một khung hình nhỏ 320 px (~2 ms) gửi sang luồng phụ, rồi dùng kết quả mới nhất đã có.
+   Safari giữ cách cũ (đã chạy tốt trên Mac/iPhone). Luồng phụ lỗi thì tự quay về cách cũ. */
+var USE_WORKER=!IS_WK&&typeof Worker!='undefined'&&typeof OffscreenCanvas!='undefined';
+function workerPL(n){
+ return new Promise(function(res,rej){
+  var wk;try{wk=new Worker('pose-worker.js?v=123')}catch(e){rej(e);return}
+  var to=setTimeout(function(){wk.terminate();rej(new Error('worker timeout'))},45000);
+  wk.onerror=function(){clearTimeout(to);wk.terminate();rej(new Error('worker error'))};
+  wk.onmessage=function(e){var m=e.data;if(m.type==='ready'){clearTimeout(to);res(wrapWorker(wk,n))}else if(m.type==='error'){clearTimeout(to);wk.terminate();rej(new Error(m.msg))}};
+  wk.postMessage({type:'init',cdn:MPCDN,model:MPMODEL,n:n,gpu:true});
+ });
+}
+function wrapWorker(wk,n){
+ var w={worker:true,busy:0,res:{landmarks:[]},bad:0,lastT:0,id:0,cv:document.createElement('canvas'),lastV:null,main:null};
+ var g=w.cv.getContext('2d',{willReadFrequently:true});
+ wk.onmessage=function(e){var m=e.data;if(m.type!=='res')return;w.busy=0;
+  if(m.err){w.err=m.err;w.errs=(w.errs||0)+1;w.bad++}else{w.bad=0;w.ok=(w.ok||0)+1;w.res={landmarks:m.lm||[]}}};
+ w.detectForVideo=function(v,t){
+  if(w.main)return w.main.detectForVideo(v,t);
+  if(w.bad>=8){ /* luồng phụ lỗi liên tục → chuyển hẳn về cách cũ */
+   if(!w.fb){w.fb=mainPL(n).then(function(p){w.main=p;try{wk.terminate()}catch(_){}}).catch(function(){})}
+   throw new Error(w.err||'worker detect error');
+  }
+  if(v!==w.lastV){w.lastV=v;w.res={landmarks:[]}}
+  var now=Date.now();if(w.busy&&now-w.busy>2500)w.busy=0; /* lỡ mất kết quả thì gửi lại */
+  if(!w.busy){
+   var vw=v.videoWidth||v.width,vh=v.videoHeight||v.height;
+   if(vw&&vh){
+    var W=320,H=Math.round(320*vh/vw);if(w.cv.width!==W||w.cv.height!==H){w.cv.width=W;w.cv.height=H}
+    g.drawImage(v,0,0,W,H);var d=g.getImageData(0,0,W,H);
+    t=Math.max(t,w.lastT+1);w.lastT=t;w.busy=now;
+    wk.postMessage({type:'frame',id:++w.id,buf:d.data.buffer,w:W,h:H,t:t},[d.data.buffer]);
+   }
+  }
+  return w.res;
+ };
+ w.close=function(){try{wk.terminate()}catch(e){}if(w.main)w.main.close()};
+ return w;
+}
 function makePL(n){
+ if(USE_WORKER)return workerPL(n).catch(function(){return mainPL(n)});
+ return mainPL(n);
+}
+function mainPL(n){
  return loadLib().then(function(L){
   /* Safari: OffscreenCanvas + WebGL của Safari hay lỗi → đưa cho MediaPipe một <canvas> thường để xử lý ảnh */
   var o=function(d){var x={baseOptions:{modelAssetPath:MPMODEL,delegate:d},runningMode:'VIDEO',numPoses:n,minPoseDetectionConfidence:0.5,minTrackingConfidence:0.5};if(IS_WK)x.canvas=document.createElement('canvas');return x};

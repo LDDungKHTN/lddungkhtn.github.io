@@ -133,6 +133,8 @@ function gurgle(){
 function g(f){return function(a){try{if(on&&ac())f(a)}catch(e){}}}
 window.SND={milQ:g(milQ),bedOn:g(bedOn),bedOff:function(){bedOff()},milLock:g(milLock),milOk:g(milOk),milBad:g(milBad),zap:g(zap),tick:g(tick),beat:g(beat),ok:g(clap),bad:g(crash),crash:g(crash),clap:g(clap),step:g(step),win:g(win),buzz:g(buzz),sad:g(sad),happy:g(happy),tap:g(tap),badge:g(badge),meow:g(meow),bark:g(bark),creak:g(creak),gurgle:g(gurgle),
  isOn:function(){return on},
+ /* Giọng đọc qua TV (tts-tv.js) phát qua cùng đường âm thanh của trò chơi để AirPlay truyền được */
+ ctx:function(){return ac()},out:function(){ac();return OUT},
  toggle:function(){on=!on;if(!on)bedOff();try{localStorage.setItem('kh7_snd2',on?'on':'off')}catch(e){}show();if(on&&ac())tap();return on}};
 var btn=document.getElementById('sndBtn');
 function show(){if(btn)btn.textContent=on?'🔊':'🔇';[].forEach.call(document.querySelectorAll('[data-act="snd"]'),function(b){b.textContent=on?'🔊':'🔇'})}

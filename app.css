@@ -876,3 +876,13 @@ body.cam-live .sq-river i,body.cam-live .rs-water::before,body.cam-live .rs-wate
 .qimg.gm.fq{float:right;width:48%;max-width:48%;height:auto;max-height:min(24vh,170px);object-fit:contain;margin:0 0 4px 2%}
 .sp-bar,.fr-bar,.gm-bar{clear:both}
 @media (max-height:500px){.qimg.gm.fq{max-height:min(20vh,90px)}}
+/* v122: nút Đọc qua TV (AirPlay) ở Sảnh chờ */
+.tts-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 10px}
+.tts-bar .btn.on{background:linear-gradient(#22C672,#159a55);border-color:#22C672;color:#fff}
+/* v123: Bảo vệ Trái Đất chơi bằng camera (.sp-lite) – bản nhẹ nhất cho máy cũ:
+   không 3D (tàu, thiên thạch vẽ 2D), chỉ giữ 1 lớp sao trôi chậm, bỏ vệt sao tốc độ, bỏ bóng đổ quanh thiên thạch và tàu. */
+.sp-lite .sp-stars .s2,.sp-lite .sp-stars .s3,.sp-lite .sp-stars .s4{display:none}
+.sp-lite .sp-stars .s1{animation-duration:16s!important}
+.sp-lite .sp-rock .ring,.sp-lite .sp-ship .body,.sp-lite .sp-rock .rk,.sp-lite .sp-rock>span{filter:none!important;box-shadow:none!important}
+.sp-lite .sp-rock .rk,.sp-lite .sp-rock .ring .rt-o{animation:none!important}
+.sp-lite .sp-earth{transition:none!important}

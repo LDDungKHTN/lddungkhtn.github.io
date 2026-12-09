@@ -252,7 +252,7 @@ function stars(l){return '<span class="stars" aria-label="'+LVN[l-1]+'">'+'★�
 function setScreen(n){if(window.SND&&SND.bedOff)SND.bedOff();if(window.DTKSAY&&n!='play'&&n!='sack')DTKSAY.stop();if(n!='play'&&window.DTKSACK&&DTKSACK.gcam)DTKSACK.gcam.stop();document.body.setAttribute('data-scr',n);document.body.removeAttribute('data-game');document.body.classList.remove('tight','tighter');document.body.classList.toggle('playing',n=='play'||n=='sack');window.scrollTo(0,0)}
 
 /* ================= CHỈ CHƠI KHI CÓ INTERNET ================= */
-var APPV=121;
+var APPV=123;
 function netGate(){
  var off=navigator.onLine===false,o=document.getElementById('offline');
  if(off&&!o){o=document.createElement('div');o.id='offline';o.className='offline';o.setAttribute('role','alertdialog');
@@ -398,6 +398,7 @@ function menu(){
  var need=g.team?0:(M.min||k),ok=g.team||(M.min?st.sel.length>=M.min:st.sel.length==k);
  app.innerHTML='<div class="bar-top"><button class="btn ghost sm" data-act="home">◀ Thí sinh</button><h2>Sảnh chờ</h2></div>'
  +(window.DTKLIC?DTKLIC.bar():'')
+ +ttsBar()
  +'<section class="panel"><h3>① Phạm vi câu hỏi</h3>'+scopeSelect()+'<p class="muted small">Chọn một bài hoặc một chương: mỗi câu 30 giây, có cả câu nâng cao.</p></section>'
  +'<section class="panel"><h3>② Trò chơi</h3><div class="games">'+Object.keys(GAMES).map(function(id){var x=GAMES[id];return '<button class="game'+(id==st.game?' on':'')+'" data-act="game" data-v="'+id+'"><span class="gi">'+x.ico+'</span><b>'+x.name+'</b><small>'+x.d+'</small></button>'}).join('')+'</div></section>'
  +(g.team?'<section class="panel"><h3>③ Cách trả lời</h3><div class="modes two">'
@@ -542,6 +543,17 @@ window.addEventListener('resize',function(){if(document.body.classList.contains(
 function sayB(q,k){return window.DTKSAY?DTKSAY.btn(q,k):''}
 function sayAuto(q,k){if(window.DTKSAY)DTKSAY.auto(q,k)}
 /* Khung hình lớn đặt ngoài khung câu hỏi: màn hình ngang rộng thì chiếm nửa trái màn hình */
+/* Nút "Đọc qua TV (AirPlay)": iPad/iPhone không truyền giọng đọc của máy sang TV → dùng giọng tự tạo (tts-tv.js) */
+function ttsTxt(){
+ var s=window.DTKTTS?DTKTTS.status():null;if(!s||!s.on)return 'Đang tắt – dùng giọng đọc của máy.';
+ if(s.err&&!s.ready)return '⚠️ Chưa tải được giọng đọc ('+s.err+'). Kiểm tra mạng rồi bấm lại.';
+ return s.ready?'✅ Sẵn sàng – giọng đọc phát cùng âm thanh trò chơi, truyền được sang TV.':'⏳ Đang tải giọng đọc lần đầu (~126 MB)… '+s.pct+'%';
+}
+function ttsBar(){
+ if(!window.DTKTTS)return '';var o=DTKTTS.on();
+ return '<div class="tts-bar"><button class="btn sm'+(o?' on':' ghost')+'" data-act="ttstv" aria-pressed="'+o+'">📺 Đọc qua TV (AirPlay): <b>'+(o?'BẬT':'TẮT')+'</b></button> <span class="muted small" id="ttsSt">'+ttsTxt()+'</span></div>';
+}
+if(window.DTKTTS)DTKTTS.onChange(function(){var e=document.getElementById('ttsSt');if(e)e.textContent=ttsTxt()});
 function qFig(q){return q&&q.im?'<div class="qfig">'+qImg(q,'big')+'</div>':''}
 function qImg(q,c){return q&&q.im?'<img class="qimg'+(c?' '+c:'')+'" src="'+esc(q.im)+'" alt="Hình minh hoạ cho câu hỏi" decoding="async">':''}
 function qClass(q){var L=q.q.length+(q.o?q.o.join('').length/2:0);return L>190?' xl':L>120?' lg':''}
@@ -1069,6 +1081,7 @@ document.addEventListener('click',function(e){
   if(r.some(function(p){return p.n.toLowerCase()==n.toLowerCase()}))return alert('Tên này đã có. Hãy thêm họ hoặc số để phân biệt.');
   if(r.length>=16)return alert('Tối đa 16 thí sinh trên một máy.');r.push({n:n,e:st.av});setRoster(r);snd('tap');home();setTimeout(function(){var x=$('#nm');if(x&&!('ontouchstart' in window))x.focus()},0);break;
  case 'del':var r2=roster(),p=r2[+v];if(p&&confirm('Xoá thí sinh '+p.n+'? Điểm kinh nghiệm của bạn ấy vẫn được giữ.')){r2.splice(+v,1);setRoster(r2);st.sel=[];st.rvp=-1;home()}break;
+ case 'ttstv':if(window.DTKTTS){var tvOn=!DTKTTS.on();DTKTTS.set(tvOn);if(window.SND&&SND.ctx)SND.ctx();if(!tvOn&&window.DTKSAY)DTKSAY.stop();menu()}break;
  case 'home':S=null;home();break;
  case 'menu':S=null;menu();break;
  case 'mode':st.mode=v;st.sel=st.sel.slice(0,MODES[v].k);menu();break;

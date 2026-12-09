@@ -231,9 +231,9 @@ function start(){
   +'</div></div>';
  S.sides.forEach(bindPointer);
  /* Thay bản vẽ phẳng bằng phi thuyền 3D (nếu máy hỗ trợ WebGL; không thì giữ hình 2D) */
- /* Chơi bằng CAMERA thì KHÔNG dùng 3D: bộ nhận dạng động tác đã cần nhiều sức máy → giữ hình 2D nhẹ cho mượt (máy cũ) */
- if(cam){var scn=$('spScene');if(scn)scn.classList.add('sp-lite')}
- if(window.DTKSHIP3D&&!cam)S.sides.forEach(function(sd){var b=document.querySelector('#spShip'+sd.k+' .body');if(b)DTKSHIP3D.mount(b);if(DTKSHIP3D.field)DTKSHIP3D.field($('spH'+sd.k))});
+ /* Đồ hoạ 3D hoặc 2D nhẹ theo lựa chọn ở Sảnh chờ (mặc định: camera → 2D cho máy cũ mượt, chạm → 3D) */
+ var g3=A.spGfx3d?A.spGfx3d():!cam;if(!g3){var scn=$('spScene');if(scn)scn.classList.add('sp-lite')}
+ if(window.DTKSHIP3D&&g3)S.sides.forEach(function(sd){var b=document.querySelector('#spShip'+sd.k+' .body');if(b)DTKSHIP3D.mount(b);if(DTKSHIP3D.field)DTKSHIP3D.field($('spH'+sd.k))});
  if(cam)camStart();
  loop();
 }

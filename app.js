@@ -252,7 +252,7 @@ function stars(l){return '<span class="stars" aria-label="'+LVN[l-1]+'">'+'★�
 function setScreen(n){if(window.SND&&SND.bedOff)SND.bedOff();if(window.DTKSAY&&n!='play'&&n!='sack')DTKSAY.stop();if(n!='play'&&window.DTKSACK&&DTKSACK.gcam)DTKSACK.gcam.stop();document.body.setAttribute('data-scr',n);document.body.removeAttribute('data-game');document.body.classList.remove('tight','tighter');document.body.classList.toggle('playing',n=='play'||n=='sack');window.scrollTo(0,0)}
 
 /* ================= CHỈ CHƠI KHI CÓ INTERNET ================= */
-var APPV=123;
+var APPV=124;
 function netGate(){
  var off=navigator.onLine===false,o=document.getElementById('offline');
  if(off&&!o){o=document.createElement('div');o.id='offline';o.className='offline';o.setAttribute('role','alertdialog');
@@ -433,6 +433,10 @@ function menu(){
  +(st.game=='space'?'<section class="panel"><h3>Cách điều khiển</h3><div class="modes two">'
   +'<button class="mode'+(st.spcam?' on':'')+'" data-act="spcam" data-v="1"><b>📷 Vận động qua camera</b><small>Bước sang trái, sang phải trước camera để lái tàu vũ trụ. Dừng dưới thiên thạch mang đáp án đúng đủ 5 giây để bắn laser (15 giây mỗi câu).</small></button>'
   +'<button class="mode'+(st.spcam?'':' on')+'" data-act="spcam" data-v="0"><b>👆 Chạm màn hình / bàn phím</b><small>Chạm hoặc kéo trên sân, hoặc dùng phím ← → để lái tàu.</small></button></div>'
+  /* Đồ hoạ 3D hoặc 2D: mặc định 2D khi dùng camera (máy cũ mượt hơn), 3D khi chạm/bàn phím; thầy cô chọn lại được */
+  +(function(){var g3=spGfx3d();return '<h3>Đồ hoạ</h3><div class="modes two">'
+   +'<button class="mode'+(g3?' on':'')+'" data-act="spgfx" data-v="3d"><b>🌌 3D đẹp</b><small>Tàu, thiên thạch, người ngoài hành tinh và vụ nổ 3D. Cần máy khá mạnh, nhất là khi chơi bằng camera.</small></button>'
+   +'<button class="mode'+(g3?'':' on')+'" data-act="spgfx" data-v="2d"><b>⚡ 2D nhẹ – mượt</b><small>Hình vẽ phẳng, ít hiệu ứng. Hợp máy cũ và khi chơi bằng camera.</small></button></div>'})()
   +(st.spcam?'<h3>Camera</h3><div class="chips"><button class="chip'+(st.skface=='user'?' on':'')+'" data-act="skface" data-v="user">🤳 Camera trước</button><button class="chip'+(st.skface=='environment'?' on':'')+'" data-act="skface" data-v="environment">📷 Camera sau</button></div><p class="muted small">Đứng cách camera khoảng 2 m, chừa khoảng trống hai bên để bước qua lại. Khi một câu chỉ còn dưới 5 giây, hết giờ tàu dừng ở đâu sẽ bắn vào thiên thạch ở đó. '+(st.mode=='vs'?'Đối kháng: mỗi phe nửa màn hình, câu hỏi hai bên khác nhau; máy có 2 camera thì mỗi phe dùng một camera, chỉ có 1 camera thì phe 1 đứng bên trái, phe 2 đứng bên phải khung hình. ':'')+(st.mode=='turn'?'2 đội theo lượt: mỗi câu một bạn ra lái tàu, hai đội thay phiên (mỗi đội tối đa 10 câu), mỗi đội một Trái Đất 3 lớp khiên. ':'')+'Lần đầu cần có mạng để tải bộ nhận dạng và cho phép dùng camera. Hình ảnh chỉ xử lí trên máy, không gửi đi đâu.</p>':'')+'</section>':'')
  +(st.game=='rescue'?'<section class="panel"><h3>Cách trả lời</h3><div class="modes two">'
   +'<button class="mode'+(st.rscam?' on':'')+'" data-act="rscam" data-v="1"><b>📷 Vận động qua camera</b><small>Giữ động tác khoảng 1 giây để chốt: A quay người sang trái · B quay người sang phải · C đưa hai tay lên cao và vỗ tay · D cúi người về phía trước. Câu đúng/sai: A là Đúng, B là Sai.</small></button>'
@@ -544,6 +548,8 @@ function sayB(q,k){return window.DTKSAY?DTKSAY.btn(q,k):''}
 function sayAuto(q,k){if(window.DTKSAY)DTKSAY.auto(q,k)}
 /* Khung hình lớn đặt ngoài khung câu hỏi: màn hình ngang rộng thì chiếm nửa trái màn hình */
 /* Nút "Đọc qua TV (AirPlay)": iPad/iPhone không truyền giọng đọc của máy sang TV → dùng giọng tự tạo (tts-tv.js) */
+/* Bảo vệ Trái Đất: dùng 3D hay 2D. Chưa chọn thì: camera → 2D, chạm/bàn phím → 3D */
+function spGfx3d(){var v=null;try{v=localStorage.getItem('dtk_spgfx')}catch(e){}return v=='3d'?true:v=='2d'?false:!st.spcam}
 function ttsTxt(){
  var s=window.DTKTTS?DTKTTS.status():null;if(!s||!s.on)return 'Đang tắt – dùng giọng đọc của máy.';
  if(s.err&&!s.ready)return '⚠️ Chưa tải được giọng đọc ('+s.err+'). Kiểm tra mạng rồi bấm lại.';
@@ -1068,6 +1074,7 @@ document.addEventListener('click',function(e){
  switch(a){
  case 'subj':st.subj=v;save('dtk_subj',v);snd('tap');gradeScreen();break;
  case 'spcam':st.spcam=v=='1';save('dtk_spcam',st.spcam);menu();break;
+ case 'spgfx':try{localStorage.setItem('dtk_spgfx',v)}catch(e){}menu();break;
  case 'frcam':st.frcam=v=='1';save('dtk_frcam',st.frcam);menu();break;
  case 'gdcam':st.gdcam=v=='1';save('dtk_gdcam',st.gdcam);menu();break;
  case 'frpet':st.frpet=v;save('dtk_frpet',v);menu();break;
@@ -1129,7 +1136,7 @@ document.addEventListener('keydown',function(e){
 /* Bấm vào hình câu hỏi: phóng to toàn màn hình; bấm lần nữa để đóng */
 document.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)return;var z=t.closest('.qzoom');if(z){z.remove();e.stopPropagation();return}var im=t.closest('img.qimg');if(!im)return;e.preventDefault();e.stopPropagation();var o=document.createElement('div');o.className='qzoom';o.setAttribute('role','dialog');o.setAttribute('aria-label','Hình phóng to');o.innerHTML='<img src="'+im.src+'" alt="Hình minh hoạ phóng to"><span aria-hidden="true">✕</span>';document.body.appendChild(o)},true);
 document.addEventListener('keydown',function(e){if(e.key=='Escape'){var z=document.querySelector('.qzoom');if(z)z.remove()}});
-window.DTKAPI={st:st,GR:GR,AV:AV,LADDER:LADDER,roster:roster,setRoster:setRoster,scopeSelect:scopeSelect,scopeInfo:scopeInfo,bank:bank,award:award,rewardHTML:rewardHTML,celebrate:celebrate,snd:snd,numVal:numVal,fmt:fmt,ring:ring,setRing:setRing,qClass:qClass,qImg:qImg,home:home,gradeScreen:gradeScreen,header:header,stopAll:stopAll,loadGrade:loadGrade,
+window.DTKAPI={spGfx3d:spGfx3d,st:st,GR:GR,AV:AV,LADDER:LADDER,roster:roster,setRoster:setRoster,scopeSelect:scopeSelect,scopeInfo:scopeInfo,bank:bank,award:award,rewardHTML:rewardHTML,celebrate:celebrate,snd:snd,numVal:numVal,fmt:fmt,ring:ring,setRing:setRing,qClass:qClass,qImg:qImg,home:home,gradeScreen:gradeScreen,header:header,stopAll:stopAll,loadGrade:loadGrade,
  setG:function(g){g=gkey(g);if(g){st.g=g;st.subj=GR[g].subj;save('dtk_grade',st.g);header()}},glab:glab,
  skCam:function(){return st.skcam},skFace:function(){return st.skface},setSkFace:function(f){st.skface=f=='environment'?'environment':'user';save('dtk_skface',st.skface)},dbg:function(){return{S:S,Q:Q,BANK:BANK,ask:ask,answer:answer,prep:prep}},pool:gamePool,scopeName:scopeName,esc:esc,shuf:shuf,prep:prep,judge:judge,ansText:ansText,menu:menu,setScreen:setScreen,confetti:confetti,LVN:LVN,stars:stars,sayB:sayB,sayAuto:sayAuto,fresh:fresh,unclump:unclump,teamsOf:teamsOf};
 

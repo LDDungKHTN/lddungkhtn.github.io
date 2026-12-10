@@ -237,7 +237,7 @@ function camStart(){
   var id0=(st0.getVideoTracks()[0].getSettings()||{}).deviceId;
   return navigator.mediaDevices.enumerateDevices().then(function(ds){
    CAM.devs=ds.filter(function(d){return d.kind=='videoinput'});
-   var other=CAM.devs.filter(function(d){return d.deviceId&&d.deviceId!==id0})[0];
+   /* Bắt đầu luôn chỉ mở MỘT camera (chia đôi khung hình). iPad/điện thoại có camera trước và sau – trước đây tự mở cả hai. Muốn mỗi phe một camera riêng thì chọn trong ô chọn camera. */var other=null;
    CAM.src[0]={stream:st0,dev:id0,sides:other?[0]:[0,1],shared:!other};
    attach(0,st0);if(!other)attach(1,st0);
    fillSel();

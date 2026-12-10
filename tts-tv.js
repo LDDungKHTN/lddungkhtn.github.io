@@ -19,28 +19,50 @@ var LIB=null,V={},seq=0,cur=null,prog={},listeners=[];
 function on(){try{return localStorage.getItem(KEY)==='1'}catch(e){return false}}
 function set(v){try{localStorage.setItem(KEY,v?'1':'0')}catch(e){}if(v)warm();emit()}
 function emit(){listeners.forEach(function(f){try{f(status())}catch(e){}})}
+/* src[k]: 'disk' (mở từ bản đã lưu trên máy) | 'net' (đang/đã tải từ mạng); saved[k]: true/false (lưu được hay không) */
+var src={},saved={};
 function status(){
- var s={on:on(),ready:!!(V.vi&&V.vi.sess&&V.en&&V.en.sess),err:LIB&&LIB.err||null,pct:0};
- var t=0,l=0;['vi','en'].forEach(function(k){var p=prog[k];if(p){t+=p.t||0;l+=p.l||0}});s.pct=t?Math.round(l/t*100):(s.ready?100:0);
+ var s={on:on(),ready:!!(V.vi&&V.vi.sess&&V.en&&V.en.sess),err:LIB&&LIB.err||null,pct:0,net:false,unsaved:false};
+ var t=0,l=0;['vi','en'].forEach(function(k){var p=prog[k];if(p){t+=p.t||0;l+=p.l||0}if(src[k]=='net')s.net=true;if(saved[k]===false)s.unsaved=true});
+ s.pct=t?Math.round(l/t*100):(s.ready?100:0);
  return s;
 }
-/* Tải tệp lớn có lưu Cache Storage; báo tiến độ */
+/* ===== Lưu giọng đọc trên máy (chỉ tải lần đầu) =====
+   Thử Cache Storage trước; Safari cũ hay giới hạn dung lượng → nếu không lưu được thì lưu vào IndexedDB.
+   Dùng Blob (Safari giữ trên ổ đĩa) thay vì nhiều bản sao trong bộ nhớ – iPad hết bộ nhớ sẽ tự tải lại trang. */
+var DB=null;
+function idb(){
+ if(DB)return DB;
+ DB=new Promise(function(res,rej){try{var r=indexedDB.open('dtk-piper',1);r.onupgradeneeded=function(){r.result.createObjectStore('f')};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}}catch(e){rej(e)}});
+ DB.catch(function(){DB=null});return DB;
+}
+function idbGet(url){return idb().then(function(db){return new Promise(function(res){var q=db.transaction('f').objectStore('f').get(url);q.onsuccess=function(){res(q.result||null)};q.onerror=function(){res(null)}})}).catch(function(){return null})}
+function idbPut(url,blob){return idb().then(function(db){return new Promise(function(res,rej){var tx=db.transaction('f','readwrite');tx.objectStore('f').put(blob,url);tx.oncomplete=function(){res(true)};tx.onerror=tx.onabort=function(){rej(tx.error)}})})}
+function fromDisk(url){
+ var c=window.caches?caches.open(CACHE).then(function(c){return c.match(url)}).then(function(r){return r?r.blob():null}).catch(function(){return null}):Promise.resolve(null);
+ return c.then(function(b){return b&&b.size>1e6?b:idbGet(url).then(function(x){return x&&x.size>1e6?x:null})});
+}
+function toDisk(url,blob){
+ var viaIdb=function(){return idbPut(url,blob).then(function(){return true}).catch(function(){return false})};
+ if(!window.caches)return viaIdb();
+ return caches.open(CACHE).then(function(c){return c.put(url,new Response(blob,{headers:{'Content-Type':'application/octet-stream'}})).then(function(){
+  /* Safari đôi khi báo lưu xong nhưng thực ra không giữ – kiểm tra lại */
+  return c.match(url).then(function(r){return !!r})})}).catch(function(){return false})
+  .then(function(ok){return ok||viaIdb()});
+}
+/* Tải tệp lớn: đã lưu thì mở từ máy; chưa thì tải (báo tiến độ) rồi lưu lại */
 function getFile(url,k){
- var useC=!!window.caches;
- return (useC?caches.open(CACHE).then(function(c){return c.match(url).then(function(r){return {c:c,r:r}})}):Promise.resolve({}))
- .then(function(o){
-  if(o.r){if(k)prog[k]={t:1,l:1};return o.r.arrayBuffer()}
+ return fromDisk(url).then(function(b){
+  if(b){src[k]='disk';saved[k]=true;prog[k]={t:1,l:1};emit();return b.arrayBuffer()}
+  src[k]='net';emit();
   return fetch(url).then(function(res){
    if(!res.ok)throw new Error('Tải giọng đọc lỗi '+res.status);
    var total=+(res.headers.get('Content-Length')||0),rd=res.body&&res.body.getReader&&res.body.getReader();
-   if(!rd)return res.arrayBuffer().then(function(b){if(k)prog[k]={t:1,l:1};return b});
+   var done=function(blob){return toDisk(url,blob).then(function(ok){saved[k]=ok;emit();return blob.arrayBuffer()})};
+   if(!rd)return res.blob().then(function(b){prog[k]={t:1,l:1};return done(b)});
    var parts=[],got=0;
-   var pump=function(){return rd.read().then(function(x){if(x.done)return;parts.push(x.value);got+=x.value.length;if(k){prog[k]={t:total||got,l:got};emit()}return pump()})};
-   return pump().then(function(){
-    var b=new Uint8Array(got),p=0;parts.forEach(function(a){b.set(a,p);p+=a.length});
-    if(o.c)o.c.put(url,new Response(b.slice(0),{headers:{'Content-Type':'application/octet-stream'}})).catch(function(){});
-    return b.buffer;
-   });
+   var pump=function(){return rd.read().then(function(x){if(x.done)return;parts.push(x.value);got+=x.value.length;prog[k]={t:total||got,l:got};emit();return pump()})};
+   return pump().then(function(){var blob=new Blob(parts,{type:'application/octet-stream'});parts=null;return done(blob)});
   });
  });
 }
@@ -68,8 +90,11 @@ function voice(k){
  o.p.catch(function(e){delete V[k];if(LIB)LIB.err=String(e&&e.message||e);emit()});
  return o.p;
 }
-/* Tải sẵn cả hai giọng (khi bật chế độ) */
-function warm(){return Promise.all([voice('vi'),voice('en')]).catch(function(){})}
+/* Tải sẵn hai giọng LẦN LƯỢT (đỡ tốn bộ nhớ trên iPad); xin quyền lưu lâu dài để Safari không tự xoá */
+function warm(){
+ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){})}catch(e){}
+ return voice('vi').then(function(){return voice('en')}).catch(function(){});
+}
 /* Văn bản → mẫu âm thanh (Float32Array) */
 function synth(text,k,rate){
  return voice(k).then(function(o){

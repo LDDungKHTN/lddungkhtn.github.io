@@ -11,7 +11,8 @@ self.onmessage=function(e){
    var mod={exports:{}};(new Function('module','exports',src))(mod,mod.exports);V=mod.exports;
    return V.FilesetResolver.forVisionTasks(m.cdn+'/wasm');
   }).then(function(fs){
-    var opt=function(d){var o={baseOptions:{modelAssetPath:m.model,delegate:d},runningMode:'VIDEO',numPoses:m.n,minPoseDetectionConfidence:0.5,minTrackingConfidence:0.5};if(typeof OffscreenCanvas!=='undefined')o.canvas=new OffscreenCanvas(1,1);return o};
+    /* m.buf: mô hình đã lưu trên máy (trang chính gửi sang) → không phải tải lại */
+    var opt=function(d){var o={baseOptions:m.buf?{modelAssetBuffer:new Uint8Array(m.buf.slice(0)),delegate:d}:{modelAssetPath:m.model,delegate:d},runningMode:'VIDEO',numPoses:m.n,minPoseDetectionConfidence:0.5,minTrackingConfidence:0.5};if(typeof OffscreenCanvas!=='undefined')o.canvas=new OffscreenCanvas(1,1);return o};
     var cpu=function(){return V.PoseLandmarker.createFromOptions(fs,opt('CPU'))};
     return (m.gpu?V.PoseLandmarker.createFromOptions(fs,opt('GPU')).catch(cpu):cpu()).then(function(pl){PL=pl;
      /* chạy thử một lần (lần đầu luôn chậm) */

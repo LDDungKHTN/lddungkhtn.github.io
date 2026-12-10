@@ -252,7 +252,7 @@ function stars(l){return '<span class="stars" aria-label="'+LVN[l-1]+'">'+'★�
 function setScreen(n){if(window.SND&&SND.bedOff)SND.bedOff();if(window.DTKSAY&&n!='play'&&n!='sack')DTKSAY.stop();if(n!='play'&&window.DTKSACK&&DTKSACK.gcam)DTKSACK.gcam.stop();document.body.setAttribute('data-scr',n);document.body.removeAttribute('data-game');document.body.classList.remove('tight','tighter');document.body.classList.toggle('playing',n=='play'||n=='sack');window.scrollTo(0,0)}
 
 /* ================= CHỈ CHƠI KHI CÓ INTERNET ================= */
-var APPV=124;
+var APPV=125;
 function netGate(){
  var off=navigator.onLine===false,o=document.getElementById('offline');
  if(off&&!o){o=document.createElement('div');o.id='offline';o.className='offline';o.setAttribute('role','alertdialog');
@@ -553,7 +553,9 @@ function spGfx3d(){var v=null;try{v=localStorage.getItem('dtk_spgfx')}catch(e){}
 function ttsTxt(){
  var s=window.DTKTTS?DTKTTS.status():null;if(!s||!s.on)return 'Đang tắt – dùng giọng đọc của máy.';
  if(s.err&&!s.ready)return '⚠️ Chưa tải được giọng đọc ('+s.err+'). Kiểm tra mạng rồi bấm lại.';
- return s.ready?'✅ Sẵn sàng – giọng đọc phát cùng âm thanh trò chơi, truyền được sang TV.':'⏳ Đang tải giọng đọc lần đầu (~126 MB)… '+s.pct+'%';
+ var warn=s.unsaved?' ⚠️ Máy không cho lưu giọng đọc nên lần sau sẽ phải tải lại (hãy giải phóng bớt dung lượng iPad).':'';
+ if(s.ready)return '✅ Sẵn sàng – giọng đọc phát cùng âm thanh trò chơi, truyền được sang TV.'+warn;
+ return (s.net?'⏳ Đang tải giọng đọc lần đầu (~126 MB, chỉ tải một lần)… '+s.pct+'%':'⏳ Đang mở giọng đọc đã lưu trên máy…')+warn;
 }
 function ttsBar(){
  if(!window.DTKTTS)return '';var o=DTKTTS.on();

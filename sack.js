@@ -240,6 +240,20 @@ var BODY={b:makeBody(),r:makeBody()};
 function classify(lm,ar){return BODY.b.classify(lm,ar)}
 /* Đáp án: trắc nghiệm A–D → 0–3; đúng/sai: A (quay trái) = Đúng, B (quay phải) = Sai */
 function gestVal(q,g){if(!g)return null;if(q.t=='tf')return g=='L'?'1':g=='R'?'0':null;return {L:'0',R:'1',C:'2',D:'3'}[g]}
+/* Mô hình nhận dạng (~5,5 MB) lưu trong Cache Storage: chỉ tải lần đầu, lần sau mở từ máy (iPad hay phải tải lại) */
+var MODELBUF=null;
+function modelBuf(){
+ if(MODELBUF)return MODELBUF;
+ var get=function(){return fetch(MPMODEL).then(function(r){if(!r.ok)throw new Error('model '+r.status);return r.arrayBuffer()})};
+ MODELBUF=(window.caches?caches.open('dtk-pose-v1').then(function(c){
+  return c.match(MPMODEL).then(function(r){
+   if(r)return r.arrayBuffer();
+   return get().then(function(b){c.put(MPMODEL,new Response(b.slice(0))).catch(function(){});return b});
+  });
+ }).catch(get):get());
+ MODELBUF.catch(function(){MODELBUF=null});
+ return MODELBUF;
+}
 function loadLib(){if(MPLIB)return MPLIB;var imp=new Function('u','return import(u)');MPLIB=imp(MPCDN+'/vision_bundle.mjs').then(function(m){return m.FilesetResolver.forVisionTasks(MPCDN+'/wasm').then(function(fs){return{m:m,fs:fs}})});MPLIB.catch(function(){MPLIB=null});return MPLIB}
 /* Safari (Mac, iPhone, iPad – kể cả Chrome trên iPhone vì cùng nhân WebKit): chế độ GPU của MediaPipe hay tạo được
    nhưng nhận dạng lỗi/không ra kết quả → dùng CPU ngay. Trình duyệt khác: thử GPU, lỗi liên tục thì tự chuyển sang CPU. */
@@ -250,13 +264,13 @@ var IS_WK=(function(){var u=navigator.userAgent||'';return /iPhone|iPad|iPod/.te
    Safari giữ cách cũ (đã chạy tốt trên Mac/iPhone). Luồng phụ lỗi thì tự quay về cách cũ. */
 var USE_WORKER=!IS_WK&&typeof Worker!='undefined'&&typeof OffscreenCanvas!='undefined';
 function workerPL(n){
- return new Promise(function(res,rej){
-  var wk;try{wk=new Worker('pose-worker.js?v=123')}catch(e){rej(e);return}
+ return modelBuf().catch(function(){return null}).then(function(MB){return new Promise(function(res,rej){
+  var wk;try{wk=new Worker('pose-worker.js?v=125')}catch(e){rej(e);return}
   var to=setTimeout(function(){wk.terminate();rej(new Error('worker timeout'))},45000);
   wk.onerror=function(){clearTimeout(to);wk.terminate();rej(new Error('worker error'))};
   wk.onmessage=function(e){var m=e.data;if(m.type==='ready'){clearTimeout(to);res(wrapWorker(wk,n))}else if(m.type==='error'){clearTimeout(to);wk.terminate();rej(new Error(m.msg))}};
-  wk.postMessage({type:'init',cdn:MPCDN,model:MPMODEL,n:n,gpu:true});
- });
+  wk.postMessage({type:'init',cdn:MPCDN,model:MPMODEL,buf:MB,n:n,gpu:true});
+ })});
 }
 function wrapWorker(wk,n){
  var w={worker:true,busy:0,res:{landmarks:[]},bad:0,lastT:0,id:0,cv:document.createElement('canvas'),lastV:null,main:null};
@@ -290,9 +304,9 @@ function makePL(n){
  return mainPL(n);
 }
 function mainPL(n){
- return loadLib().then(function(L){
+ return Promise.all([loadLib(),modelBuf().catch(function(){return null})]).then(function(A2){var L=A2[0],MB=A2[1];
   /* Safari: OffscreenCanvas + WebGL của Safari hay lỗi → đưa cho MediaPipe một <canvas> thường để xử lý ảnh */
-  var o=function(d){var x={baseOptions:{modelAssetPath:MPMODEL,delegate:d},runningMode:'VIDEO',numPoses:n,minPoseDetectionConfidence:0.5,minTrackingConfidence:0.5};if(IS_WK)x.canvas=document.createElement('canvas');return x};
+  var o=function(d){var x={baseOptions:MB?{modelAssetBuffer:new Uint8Array(MB.slice(0)),delegate:d}:{modelAssetPath:MPMODEL,delegate:d},runningMode:'VIDEO',numPoses:n,minPoseDetectionConfidence:0.5,minTrackingConfidence:0.5};if(IS_WK)x.canvas=document.createElement('canvas');return x};
   var cpu=function(){return L.m.PoseLandmarker.createFromOptions(L.fs,o('CPU'))};
   var first=IS_WK?cpu():L.m.PoseLandmarker.createFromOptions(L.fs,o('GPU')).catch(cpu);
   return first.then(function(raw){

@@ -576,7 +576,7 @@ function kfStart(){
   kfStop();
   window.KF={qs:pool,pvp:st.sel.length==2,names:st.sel.map(function(i){return r[i]?r[i].n:''}),
     use:function(q){return !window.DTKLIC||DTKLIC.use(q)},quit:function(){kfStop();menu()}};
-  var f=document.createElement('iframe');f.id='kfframe';f.allow='camera';f.src='kungfu.html?v=1';
+  var f=document.createElement('iframe');f.id='kfframe';f.allow='camera';f.src='kungfu.html?v='+Date.now(); /* luôn lấy bản mới nhất */
   f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9000';document.body.appendChild(f);
 }
 function start(){

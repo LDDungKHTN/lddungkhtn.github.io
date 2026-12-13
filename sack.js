@@ -77,7 +77,7 @@ function start(){
  var pane=function(k){return '<section class="sk-p sk-p'+k+'" id="pn_'+k+'">'+(cam?camFrame(k):'')+'<div class="sk-body" id="pb_'+k+'"></div></section>'};
  document.getElementById('app').innerHTML='<div class="sk-top"><b>🦘 Nhảy bao bố</b><span>'+esc(A.scopeName())+(cam?' · 📷 trả lời bằng động tác':'')+'</span>'+(cam?'<button class="btn ghost sm" data-act="skflip" aria-label="Đổi camera trước hoặc sau">🔄 '+(camFace()=='user'?'Camera trước':'Camera sau')+'</button>':'')+'<button class="btn ghost sm sk-snd" data-act="snd" aria-label="Bật hoặc tắt âm thanh">'+(window.SND&&!SND.isOn()?'🔇':'🔊')+'</button><button class="btn ghost sm" data-act="skquit">Thoát</button></div>'
   +'<div class="sk-rot">📱 Xoay ngang điện thoại để xem cả hai đội trên một màn hình, không phải cuộn.</div>'
-  +(cam?'<div class="sk-legend">Đứng thẳng nhìn màn hình để máy ghi nhớ tư thế, rồi giữ động tác 1 giây để chốt: <b>A</b> ↩️ quay người sang trái · <b>B</b> quay sang phải ↪️ · <b>C</b> 👏 đưa hai tay lên vỗ tay · <b>D</b> 🙇 cúi người · <b>Đúng</b> = quay trái · <b>Sai</b> = quay phải</div>':'')
+  +(cam?'<div class="sk-legend">Đứng thẳng nhìn màn hình để máy ghi nhớ tư thế, rồi giữ động tác 1 giây để chốt: <b>A</b> ↩️ quay người sang trái · <b>B</b> quay sang phải ↪️ · <b>C</b> 👏 đưa hai tay lên vỗ tay · <b>D</b> 🙅 bắt chéo tay chữ X · <b>Đúng</b> = quay trái · <b>Sai</b> = quay phải</div>':'')
   +'<div class="sk">'+pane('b')+'<div class="sk-stage"><div class="sk-lanes">'+lane('b')+lane('r')+'</div></div>'+pane('r')+'</div>';
  showQ(S.b);showQ(S.r);
  if(cam){
@@ -90,7 +90,7 @@ function start(){
 }
 function head(t){return '<div class="sk-h"><b>'+NAME[t.k]+'</b><span>Câu '+Math.min(t.i+1,N)+'/'+N+' – Đúng '+t.ok+'</span></div>'}
 /* Nhãn động tác: dạng đầy đủ và dạng gọn (khi màn hình chật) */
-var GMC=[['↩️ Quay trái','↩️'],['Quay phải ↪️','↪️'],['👏 Vỗ tay','👏'],['🙇 Cúi người','🙇']];
+var GMC=[['↩️ Quay trái','↩️'],['Quay phải ↪️','↪️'],['👏 Vỗ tay','👏'],['🙅 Bắt chéo tay','🙅']];
 function body(t,q){
  var g=function(s){return S&&S.cam?'<i class="ges"><em class="gf">'+s[0]+'</em><em class="gc">'+s[1]+'</em></i>':''};
  if(q.t=='mc')return q.o.map(function(o,i){return '<button class="opt" data-act="sk" data-t="'+t.k+'" data-v="'+i+'"><b>'+'ABCD'[i]+'</b><span>'+esc(o)+'</span>'+g(GMC[i])+'</button>'}).join('');
@@ -188,13 +188,13 @@ document.addEventListener('keydown',function(e){if(e.key=='Enter'&&S&&e.target.i
 var MPV='0.10.14',MPCDN='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@'+MPV,
  MPMODEL='https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',
  HOLD=1000,CAM={on:false,src:{},raf:0,last:0,devs:[]},MPLIB=null,PL={};
-var GNAME={L:'↩️ Quay trái',R:'Quay phải ↪️',C:'👏 Vỗ tay',D:'🙇 Cúi người'};
+var GNAME={L:'↩️ Quay trái',R:'Quay phải ↪️',C:'👏 Vỗ tay',D:'🙅 Bắt chéo tay'};
 function camFrame(k){return '<div class="sk-cam" id="cam_'+k+'"><div class="sk-cin"><video playsinline muted autoplay></video><canvas></canvas></div><span class="sk-ctag">'+(k=='b'?'Đội Xanh':'Đội Đỏ')+'</span><span class="sk-cges" id="ges_'+k+'"></span><div class="sk-cst" id="cst_'+k+'">📷 Đang mở camera…</div><select class="sk-csel" id="csel_'+k+'" aria-label="Chọn camera" hidden></select></div>'}
 function camMsg(k,m){var e=$('cst_'+k);if(e){e.textContent=m||'';e.hidden=!m}}
 function vis(p){return !!p&&(p.visibility==null||p.visibility>0.35)}
 /* Nhận dạng động tác từ các điểm mốc cơ thể (toạ độ ảnh 0–1, trục y hướng xuống).
    11/12: vai trái/phải, 13/14: khuỷu tay, 15/16: cổ tay (trái/phải của chính học sinh). */
-/* Động tác giống trò Giải cứu: A quay người sang trái 'L', B quay sang phải 'R', C đưa hai tay lên vỗ tay 'C', D cúi người 'D'.
+/* Động tác giống trò Giải cứu: A quay người sang trái 'L', B quay sang phải 'R', C đưa hai tay lên vỗ tay 'C', D bắt chéo tay chữ X 'D'.
    Mỗi người chơi có một bộ nhận dạng riêng; bộ này tự ghi nhớ tư thế chuẩn (đứng thẳng, nhìn màn hình) từ khoảng 12 khung hình đầu,
    rồi cập nhật dần khi người chơi tiến lại gần hoặc lùi ra xa. Toạ độ quy về đơn vị chiều cao khung hình (ar = rộng/cao). */
 function hyp(a,b){return Math.sqrt(a*a+b*b)}
@@ -227,7 +227,8 @@ function makeBody(){
    var narrow=sw<0.72*B.sw;
    if(narrow&&(Math.abs(dz)>0.3||Math.abs(off)>0.14))g=Math.abs(dz)>0.3?(dz>0?'L':'R'):(off>0?'L':'R');
    else if(Math.abs(off)>0.34&&sw<0.86*B.sw)g=off>0?'L':'R';
-   else if(!narrow&&((hy!=null&&hy<0.45*B.ny)||(my-B.y)>0.6*B.sw||(!nOk&&(my-B.y)>0.35*B.sw)))g='D';
+   /* D: hai tay bắt chéo trước ngực hình chữ X – cổ tay đổi bên, nằm ngang tầm ngực */
+   else if(!narrow&&lw.v>.4&&rw.v>.4&&(lw.x-rw.x)*(ls.x>rs.x?1:-1)<-0.15*sw&&hyp(lw.x-rw.x,lw.y-rw.y)<1.4*sw&&[lw,rw].every(function(w){return w.y>my-0.3*sw&&w.y<my+1.1*sw&&Math.abs(w.x-mx)<0.9*sw}))g='D';
   }
   if(!g&&nOk&&Math.abs(off)<0.1&&!up(lw)&&!up(rw)&&hy>0.7*B.ny){
    var k=sw>0.8*B.sw?0.03:0.01;B.sw+=(sw-B.sw)*k;B.y+=(my-B.y)*k;B.ny+=(hy-B.ny)*k;B.sg=L.sg;

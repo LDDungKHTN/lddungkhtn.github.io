@@ -2,12 +2,12 @@
    Cún con hoặc mèo con bị nhốt trong phòng kín, nước đổ vào từ trên trần.
    Đúng: mở thêm một van thoát nước dưới sàn. Sai: nước đổ vào nhanh hơn. Sai quá 3 câu hoặc nước ngập kín: thất bại.
    2 đội theo lượt: hai phòng (Đội Xanh – cún con, Đội Đỏ – mèo con), hai đội thay nhau trả lời; đội nào mở đủ 10 van trước thắng.
-   A: quay người sang trái · B: quay người sang phải · C: đưa hai tay lên cao và vỗ tay · D: cúi người về phía trước.
+   A: quay người sang trái · B: quay người sang phải · C: đưa hai tay lên cao và vỗ tay · D: bắt chéo hai tay trước ngực hình chữ X.
    Câu đúng/sai: A = Đúng, B = Sai. Dùng camera và bộ nhận dạng chung trong sack.js (DTKSACK.gcam). */
 (function(){
 var A=window.DTKAPI;if(!A)return;
 var VALVES=10,FLOOR=16,MAXW=3,HOLD=900,esc=A.esc,shuf=A.shuf,S=null,tmr=null;
-var GES={L:['↩️','Quay trái'],R:['↪️','Quay phải'],C:['👏','Vỗ tay trên đầu'],D:['🙇','Cúi người']};
+var GES={L:['↩️','Quay trái'],R:['↪️','Quay phải'],C:['👏','Vỗ tay trên đầu'],D:['🙅','Bắt chéo tay']};
 var KEY=['L','R','C','D'];
 function $(id){return document.getElementById(id)}
 function snd(f,a){if(window.SND&&SND[f])SND[f](a)}
@@ -237,7 +237,8 @@ function classify(lm,ar){
   var narrow=sw<0.72*B.sw;
   if(narrow&&(Math.abs(dz)>0.3||Math.abs(off)>0.14))g=Math.abs(dz)>0.3?(dz>0?'L':'R'):(off>0?'L':'R');
   else if(Math.abs(off)>0.34&&sw<0.86*B.sw)g=off>0?'L':'R';
-  else if(!narrow&&((hy!=null&&hy<0.45*B.ny)||(my-B.y)>0.6*B.sw||(!nOk&&(my-B.y)>0.35*B.sw)))g='D';
+  /* D: hai tay bắt chéo trước ngực hình chữ X – cổ tay đổi bên, nằm ngang tầm ngực */
+   else if(!narrow&&lw.v>.4&&rw.v>.4&&(lw.x-rw.x)*(ls.x>rs.x?1:-1)<-0.15*sw&&hyp(lw.x-rw.x,lw.y-rw.y)<1.4*sw&&[lw,rw].every(function(w){return w.y>my-0.3*sw&&w.y<my+1.1*sw&&Math.abs(w.x-mx)<0.9*sw}))g='D';
  }
  /* Đứng yên, nhìn thẳng thì cập nhật dần tư thế chuẩn (người chơi tiến lại gần hoặc lùi ra xa) */
  if(!g&&nOk&&Math.abs(off)<0.1&&!up(lw)&&!up(rw)&&hy>0.7*B.ny){

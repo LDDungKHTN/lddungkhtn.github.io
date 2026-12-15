@@ -319,6 +319,7 @@ function award(name,r){
 }
 function bdg(id){for(var i=0;i<BADGES.length;i++)if(BADGES[i][0]==id)return BADGES[i];return['?','🏅',id,'']}
 function rewardHTML(name,e,res){
+ if(!res)return ''; /* BOT không tính điểm nên không có ô phần thưởng */
  var h='<div class="rw"><b>'+AVH(e)+' '+esc(name)+'</b><span class="xp">+'+res.xp+' XP</span>';
  if(res.up)h+='<span class="up">⬆ Lên cấp '+(res.up+1)+': '+LEVELS[res.up][2]+' '+LEVELS[res.up][1]+'</span>';
  res.nb.forEach(function(id){var b=bdg(id);h+='<span class="nb">'+b[1]+' '+b[2]+'</span>'});
@@ -579,7 +580,24 @@ function kfStart(){
   var f=document.createElement('iframe');f.id='kfframe';f.allow='camera';f.src='kungfu.html?v='+Date.now(); /* luôn lấy bản mới nhất */
   f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9000';document.body.appendChild(f);
 }
+/* Giải cứu thú cưng, Vượt cầu: chọn bản 3D hoặc bản 16-bit chơi cùng lúc (máy yếu) */
+var ver3d=false;
+function verPick(){
+  var o=document.createElement('div');o.id='verpick';
+  o.style.cssText='position:fixed;inset:0;z-index:9500;background:rgba(10,8,40,.94);display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center';
+  o.innerHTML='<h2>Chọn phiên bản</h2><button class="btn big">🧊 Bản 3D</button><button class="btn big">👾 Bản 16-bit – chơi cùng lúc (máy yếu)</button><button class="btn ghost">Huỷ</button>';
+  var b=o.querySelectorAll('button');
+  b[0].onclick=function(){o.remove();ver3d=true;start();ver3d=false};
+  b[1].onclick=function(){o.remove();duelStart()};
+  b[2].onclick=function(){o.remove()};
+  document.body.appendChild(o);
+}
+function duelStart(){
+  var g=st.game;kfStart();var f=document.getElementById('kfframe');if(!f)return;
+  KF.pvp=st.sel.length>=2;f.src='duel16.html?g='+g+'&v='+Date.now();
+}
 function start(){
+  if((st.game=='rescue'||st.game=='squid')&&!ver3d)return verPick();
  var g=GAMES[st.game];
  if(window.DTKLIC)DTKLIC.reset();   /* bản quyền: mỗi lần vào trò chơi được thử lại vài câu */
  if(g.team)return window.DTKSACK?DTKSACK.start():null;

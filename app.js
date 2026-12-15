@@ -219,9 +219,9 @@ var GAMES={
  mil:{ico:'💰',name:'Ai là triệu phú',pick:['mc'],n:10,time:30,d:'10 câu từ dễ đến khó, tiền thưởng tăng dần, có quyền trợ giúp 50:50 và Đổi câu hỏi.'},
  flash:{ico:'⚡',name:'Nhanh như chớp',pick:['tf','mc'],n:10,time:10,d:'Đúng/sai và trắc nghiệm, mỗi câu 10 giây, trả lời càng nhanh điểm càng cao.'},
  num:{ico:'🔢',name:'Giải mã con số',pick:['num'],n:8,time:40,d:'Tính nhanh và nhập đáp án là một con số. Đối kháng: màn hình chia đôi, mỗi bạn một câu riêng.'},
- squid:{ico:'🌉',name:'Vượt cầu sinh tồn',pick:['mc','tf'],n:10,time:30,modes:['solo','turn'],d:'Chơi đơn hoặc 2 đội theo lượt. Nhảy qua các phiến đá chênh vênh trên vực sâu. Chọn sai là đá sụp! Chơi theo đội: đội nào trả lời sai trước sẽ thua.'},
+ squid:{ico:'🌉',name:'Vượt cầu sinh tồn',pick:['mc','tf'],n:10,time:30,modes:['solo','vs','turn'],d:'Chơi đơn (có BOT), đối kháng 2 bạn hoặc 2 đội theo lượt. Nhảy qua các phiến đá chênh vênh trên vực sâu. Chọn sai là đá sụp! Chơi theo đội: đội nào trả lời sai trước sẽ thua.'},
  sack:{ico:'🦘',name:'Nhảy bao bố',team:1,d:'Hai đội Xanh – Đỏ thi cùng lúc, mỗi đội 10 câu trắc nghiệm, đúng/sai. Trả lời bằng chạm hoặc bằng động tác tay qua camera.'},
- rescue:{ico:'🌊',name:'Giải cứu thú cưng',modes:['solo','turn'],d:'Vận động trước camera. Cún con, mèo con bị nhốt trong phòng kín đang ngập nước: trả lời đúng để mở van thoát nước, sai quá 3 câu là giải cứu thất bại. Chơi theo đội: mỗi đội một phòng, đội nào cứu được trước thắng.'},
+ rescue:{ico:'🌊',name:'Giải cứu thú cưng',modes:['solo','vs','turn'],d:'Chơi đơn (có BOT), đối kháng 2 bạn hoặc 2 đội. Vận động trước camera. Cún con, mèo con bị nhốt trong phòng kín đang ngập nước: trả lời đúng để mở van thoát nước, sai quá 3 câu là giải cứu thất bại. Chơi theo đội: mỗi đội một phòng, đội nào cứu được trước thắng.'},
  fruit:{ico:'🧺',name:'Hứng hoa quả',modes:['solo','vs','turn'],d:'Chơi đơn hoặc đối kháng 2 bạn, vận động trước camera. Mỗi bạn đóng vai một con vật, bước sang trái – phải để hứng quả mang đáp án đúng đang rơi. 10 câu, mỗi quả đúng được 1 điểm.'},
  gold:{ico:'⛏️',name:'Đào vàng tri thức',modes:['solo','vs'],d:'Chơi đơn hoặc đối kháng 2 bạn. Dây gắp đung đưa, chờ dây thẳng hàng với khối đáp án rồi bấm chuột / phím ↓ hoặc vặn người trước camera để gắp. Đúng hoá vàng (+1), đúng câu 4 sao hoá kim cương (+2), sai hoá đá (0). Ai đủ 10 điểm trước thắng; gắp phải 3 viên đá thì thợ mỏ kiệt sức và thua.'},
    kungfu:{ico:'🥋',name:'Kungfu tri thức',modes:['solo','vs'],d:'Chơi đơn đấu BOT hoặc đối kháng 2 bạn. Trả lời bằng 4 động tác võ trước camera, đúng thì tung chiêu vào đối thủ. Mỗi bên 10 HP.'},
@@ -585,9 +585,9 @@ var ver3d=false;
 function verPick(){
   var o=document.createElement('div');o.id='verpick';
   o.style.cssText='position:fixed;inset:0;z-index:9500;background:rgba(10,8,40,.94);display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center';
-  o.innerHTML='<h2>Chọn phiên bản</h2><button class="btn big">🧊 Bản 3D</button><button class="btn big">👾 Bản 16-bit – chơi cùng lúc (máy yếu)</button><button class="btn ghost">Huỷ</button>';
+  o.innerHTML='<h2>Chọn phiên bản</h2><button class="btn big">🧊 Bản 3D'+(st.mode=='vs'?' (hai bạn thay phiên, mỗi bạn một phòng)':'')+'</button><button class="btn big">👾 Bản 16-bit – chơi cùng lúc (máy yếu)</button><button class="btn ghost">Huỷ</button>';
   var b=o.querySelectorAll('button');
-  b[0].onclick=function(){o.remove();ver3d=true;start();ver3d=false};
+  b[0].onclick=function(){o.remove();var m=st.mode;if(m=='vs')st.mode='turn';ver3d=true;try{start()}finally{ver3d=false;st.mode=m}};
   b[1].onclick=function(){o.remove();duelStart()};
   b[2].onclick=function(){o.remove()};
   document.body.appendChild(o);

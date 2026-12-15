@@ -886,3 +886,21 @@ body.cam-live .sq-river i,body.cam-live .rs-water::before,body.cam-live .rs-wate
 .sp-lite .sp-rock .ring,.sp-lite .sp-ship .body,.sp-lite .sp-rock .rk,.sp-lite .sp-rock>span{filter:none!important;box-shadow:none!important}
 .sp-lite .sp-rock .rk,.sp-lite .sp-rock .ring .rt-o{animation:none!important}
 .sp-lite .sp-earth{transition:none!important}
+
+/* Nhảy bao bố: đường đua hẹp lại, nhường chỗ cho câu hỏi và đáp án */
+.sk{grid-template-columns:minmax(0,1fr) minmax(170px,.36fr) minmax(0,1fr)!important}
+.sk-lanes{gap:4px;padding:4px}.sk-lane{--cw:64px;--ch:80px}.sk-lane svg{max-width:100%}
+.sk-bot #cam_r{position:relative}.sk-bot #cam_r::after{content:'🤖 BOT';position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#1d2450;color:#fff;font-size:32px;font-weight:800;border-radius:inherit}
+.sk-top select#skbot{width:auto;flex:0 0 auto}
+select#frbot,select#gdbot{width:auto!important;flex:0 0 auto}
+
+/* ===== Giao diện 16-bit (không áp dụng cho các trò 3D) ===== */
+body:not([data-game=rescue]):not([data-game=space]):not([data-game=squid]){background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='120' shape-rendering='crispEdges'%3E%3Cg fill='white' opacity='.85'%3E%3Crect x='18' y='78' width='16' height='4'/%3E%3Crect x='14' y='82' width='32' height='4'/%3E%3Crect x='10' y='86' width='44' height='6'/%3E%3Crect x='26' y='74' width='8' height='4'/%3E%3Crect x='128' y='28' width='16' height='4'/%3E%3Crect x='124' y='32' width='32' height='4'/%3E%3Crect x='120' y='36' width='44' height='6'/%3E%3Crect x='136' y='24' width='8' height='4'/%3E%3C/g%3E%3Cg fill='%23fff6a8'%3E%3Crect x='90' y='50' width='2' height='10'/%3E%3Crect x='86' y='54' width='10' height='2'/%3E%3C/g%3E%3C/svg%3E") 0 0/400px 240px,linear-gradient(#2f7fe0,#8fd0ff) fixed!important;image-rendering:pixelated;font-family:'VT323',monospace;font-size:1.15rem}
+body:not([data-game=rescue]):not([data-game=space]):not([data-game=squid]) :is(button,input,select,h1,h2,h3,p,span,b,small){font-family:'VT323',monospace;letter-spacing:.3px}
+body:not([data-game=rescue]):not([data-game=space]):not([data-game=squid]) :is(.btn,.opt,.card,.sk-p,.sk-q,.sk-stage,.sk-lane,.gm-q,.gm-blk,.gm-pill,.fr-q,.fr-pill,.fr-basket,.gc-box,select){border-radius:0!important;box-shadow:0 0 0 3px #14102e,6px 6px 0 rgba(20,16,46,.45)!important}
+body:not([data-game=rescue]):not([data-game=space]):not([data-game=squid]) :is(.btn,.opt):active{transform:translate(3px,3px)}
+body:not([data-game=rescue]):not([data-game=space]):not([data-game=squid]) .sk-top :is(b,span){color:#fff!important;text-shadow:2px 2px 0 #14102e}
+/* Đua bao bố, đào vàng, hứng quả: bỏ hiệu ứng nặng để camera chạy mượt hơn */
+body:is([data-game=gold],[data-game=fruit],.sk-on){background-attachment:scroll!important}
+body:is([data-game=gold],[data-game=fruit],.sk-on) *{filter:none!important;backdrop-filter:none!important;text-shadow:none!important}
+body:is([data-game=gold],[data-game=fruit],.sk-on) :is(.btn,.opt,.card,.sk-p,.sk-q,.sk-stage,.sk-lane,.gm-q,.gm-blk,.gm-pill,.fr-q,.fr-pill,.fr-basket,.gc-box,select){box-shadow:0 0 0 3px #14102e!important}

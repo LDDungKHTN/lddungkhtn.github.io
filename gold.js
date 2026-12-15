@@ -103,15 +103,15 @@ function css(){var o=$('gmCss');if(o)o.remove();var s=document.createElement('st
 /* ================= BẮT ĐẦU ================= */
 function start(){
  stop();css();
- var r=A.roster(),st=A.st,vs=st.mode=='vs',need=vs?2:1;
- if(st.sel.length!=need)return alert(vs?'Chế độ đối kháng: hãy chọn 2 thí sinh.':'Hãy chọn 1 thí sinh.');
+ var r=A.roster(),st=A.st,bot=gbot(),vs=st.mode=='vs'||!!bot,need=vs&&!bot?2:1;
+ if(bot?!st.sel.length:st.sel.length!=need)return alert(vs?'Chế độ đối kháng: hãy chọn 2 thí sinh.':'Hãy chọn 1 thí sinh.');
  /* Lấy cả câu Nâng cao (4 sao) để có kim cương */
  var si=A.scopeInfo&&A.scopeInfo(),all=A.bank(),P=(si?all.filter(si.f):all).filter(function(q){return (q.t=='mc'&&q.o&&q.o.length>=2)||q.t=='tf'});
  if(P.length<12)return alert('Phạm vi này chưa đủ câu trắc nghiệm, đúng/sai. Hãy chọn phạm vi rộng hơn.');
  var qs=A.unclump(A.fresh(P).slice(0,MAXQ)).map(A.prep);
  var cam=!!st.gdcam&&!!(window.DTKSACK&&DTKSACK.gcam);
- var mk=function(k){return{k:k,p:r[st.sel[k]],score:0,gold:0,dia:0,stone:0,xp:0,stk:0,best:0,ph:Math.random()*6,ang:0,state:'swing',len:0,item:null,got:false,seen:0,dyn:DYN}};
- S={qs:qs,i:-1,vs:vs,sides:vs?[mk(0),mk(1)]:[mk(0)],cam:cam,phase:'cal',lock:true,T:qTime(),blocks:[]};
+ var mk=function(k){return{k:k,p:bot&&k?{n:'BOT',e:'🤖'}:r[st.sel[k]],score:0,gold:0,dia:0,stone:0,xp:0,stk:0,best:0,ph:Math.random()*6,ang:0,state:'swing',len:0,item:null,got:false,seen:0,dyn:DYN}};
+ S={bot:bot,qs:qs,i:-1,vs:vs,sides:vs?[mk(0),mk(1)]:[mk(0)],cam:cam,phase:'cal',lock:true,T:qTime(),blocks:[]};
  A.setScreen('play');document.body.setAttribute('data-game','gold');setVh();
  var pills=S.sides.map(function(sd){return '<span class="gm-pill p'+sd.k+'" id="gmS'+sd.k+'">'+(vs?esc(sd.p.n)+': ':'')+'<b>0</b>/'+WIN+' điểm · ⚫ 0/'+LOSE+' đá</span>'}).join('');
  var who=S.sides.map(function(sd){return AVH(sd.p.e)+' '+esc(sd.p.n)}).join(' ⚔️ ');
@@ -120,12 +120,12 @@ function start(){
   :'Bấm chuột, chạm màn hình hoặc nhấn phím ↓ để phóng dây gắp.';
  document.getElementById('app').innerHTML='<div class="gm'+(vs?' gm-vs':'')+'">'
   +'<div class="gm-hud"><button class="btn ghost sm" data-act="gdquit" aria-label="Thoát">✕</button><span class="gname">⛏️ Đào vàng tri thức'+(vs?' · Đối kháng':'')+'</span>'
-  +'<span class="gm-pill" id="gmNo">Câu 0</span>'+pills
+  +'<select id="gdbot" class="btn ghost sm" aria-label="Đối thủ">'+['👤 Không dùng BOT','🤖 BOT Đạt','🤖 BOT Khá','🤖 BOT Giỏi'].map(function(n,i){return '<option value="'+i+'"'+(i==bot?' selected':'')+'>'+n+'</option>'}).join('')+'</select><span class="gm-pill" id="gmNo">Câu 0</span>'+pills
   +'<button class="btn ghost sm" data-act="snd" aria-label="Bật hoặc tắt âm thanh">'+(window.SND&&!SND.isOn()?'🔇':'🔊')+'</button></div>'
   +'<div class="gm-q" id="gmQ"><small>'+who+'</small><p>Chuẩn bị đào vàng!</p><div class="gm-bar" id="gmBar"><i></i></div><div class="gm-gap" id="gmGap"></div></div>'
   +'<div class="gm-field" id="gmF"><canvas class="gm-cv" id="gmCv"></canvas><div id="gmBl"></div>'
   +S.sides.map(function(sd){return '<div class="gm-miner" id="gmM'+sd.k+'">'+minerSVG(sd.k,false)+'</div><div class="gm-hp" id="gmHp'+sd.k+'" title="Sức mạnh thợ mỏ" aria-label="Sức mạnh: đầy"><i></i></div><button class="gm-dyn" id="gmD'+sd.k+'" data-act="gddyn" data-v="'+sd.k+'" aria-label="Thuốc nổ: phá khối đang gắp" title="Thuốc nổ: phá khối đang kéo lên">'+dynSVG(0)+dynSVG(0)+'</button>'+(vs?'<div class="gm-tag" id="gmT'+sd.k+'" style="background:'+COL[sd.k][0]+'">'+esc(sd.p.n)+'</div>':'')}).join('')
-  +(cam?S.sides.map(function(sd){var side=vs?(sd.k?'r':'l'):'r';return '<div class="gm-cam '+side+'" id="gmC'+sd.k+'"><video playsinline muted autoplay></video><canvas></canvas><div class="gc-msg"></div>'+(vs?'<select id="gmSel'+sd.k+'" aria-label="Chọn camera" hidden></select>':'')+'<div class="gm-tw"><i id="gmTw'+sd.k+'"></i></div></div>'}).join(''):'')
+  +(cam?S.sides.filter(function(sd){return !(bot&&sd.k)}).map(function(sd){var side=vs?(sd.k?'r':'l'):'r';return '<div class="gm-cam '+side+'" id="gmC'+sd.k+'"><video playsinline muted autoplay></video><canvas></canvas><div class="gc-msg"></div>'+(vs?'<select id="gmSel'+sd.k+'" aria-label="Chọn camera" hidden></select>':'')+'<div class="gm-tw"><i id="gmTw'+sd.k+'"></i></div></div>'}).join(''):'')
   +'<div class="gm-fb" id="gmFb" role="status"></div>'
   +'<div class="gm-cal" id="gmCal"><div><h3 style="margin:0">⛏️ Sẵn sàng đào vàng!</h3>'
   +'<div class="gm-legend"><span>🟨 Đúng: <b>vàng</b> +1</span><span>💎 Đúng câu 4 sao: <b>kim cương</b> +2</span><span>⚫ Sai: <b>đá</b> 0</span><span>🧨 2 thuốc nổ: phá khối gắp nhầm để gắp lại (đưa 2 tay ra trước · phím ↑ · chuột phải)</span></div>'
@@ -180,7 +180,18 @@ document.addEventListener('keydown',function(e){
  else if(e.key=='ArrowUp'){e.preventDefault();boom(S.vs?1:0)}
  else if(S.vs&&(e.key=='w'||e.key=='W')){e.preventDefault();boom(0)}
 });
+/* BOT: 1 Đạt, 2 Khá, 3 Giỏi – [tỉ lệ đúng, giây nhanh nhất, giây chậm nhất] */
+function gbot(){try{return +localStorage.getItem('gd_bot')||0}catch(e){return 0}}
+document.addEventListener('change',function(e){if(e.target.id!=='gdbot')return;try{localStorage.setItem('gd_bot',e.target.value)}catch(x){}start()});
+function botStep(){
+ var sd=S.sides[1],b=[null,[.5,8,13],[.7,6,10],[.9,4,8]][S.bot];if(sd.got||sd.tired||sd.state!='swing')return;
+ if(sd.q!==S.q){sd.q=S.q;sd.at=Date.now()+(b[1]+Math.random()*(b[2]-b[1]))*1000;sd.good=Math.random()<b[0];return}
+ if(Date.now()<sd.at)return;
+ var free=S.blocks.filter(function(x){return x.owner==-1}),want=free.filter(function(x){return !!A.judge(S.q,x.v)===sd.good}),t=(want.length?want:free)[0];if(!t)return;
+ var dx=t.fx*S.W+t.w/2-sd.px,dy=t.fy*S.H-sd.py;sd.ang=Math.atan2(dx,dy);sd.len=Math.hypot(dx,dy);grab(sd,t);
+}
 function fire(k){
+ if(S&&S.bot&&k==1)k=0;
  if(!S||S.phase!='play'||S.lock)return;var sd=S.sides[k];if(!sd||sd.tired||sd.got||sd.state!='swing')return;
  sd.state='out';sd.len=20;snd('tap');
 }
@@ -229,7 +240,7 @@ function loop(){
   if(!S||!$('gmF'))return;raf=requestAnimationFrame(step);
   var dt=Math.min(0.05,(now-last)/1000);last=now;
   if(S.phase=='cal'&&S.cd){var left=3-Math.floor((Date.now()-S.cd)/1000),c=$('gmCount');if(c)c.textContent=left>0?left:'';if(left<=0)go()}
-  if(S.phase=='play'&&!S.lock&&S.blocks.length)S.sides.forEach(function(sd){move(sd,dt)});
+  if(S.phase=='play'&&!S.lock&&S.blocks.length){if(S.bot)botStep();S.sides.forEach(function(sd){move(sd,dt)})}
   else if(S.phase=='cal')S.sides.forEach(function(sd){sd.ph+=dt*SWING;sd.ang=(S.amp||1.1)*Math.sin(sd.ph)});
   draw();
   if(S.phase!='play'||S.lock)return;
@@ -355,7 +366,7 @@ function finishQ(timeout){
 function end(){
  if(!S)return;S.phase='end';
  if(window.DTKSACK&&DTKSACK.gcam)DTKSACK.gcam.stop();camStop();cancelAnimationFrame(raf);
- var res=S.sides.map(function(sd){return A.award(sd.p.n,{xp:sd.xp+(sd.score>=WIN?40:0),streak:sd.best,badges:sd.score>=WIN&&sd.stone<LOSE?['gold']:[]})});
+ var res=S.sides.filter(function(sd){return !(S.bot&&sd.k)}).map(function(sd){return A.award(sd.p.n,{xp:sd.xp+(sd.score>=WIN?40:0),streak:sd.best,badges:sd.score>=WIN&&sd.stone<LOSE?['gold']:[]})});
  A.setScreen('result');
  var card=function(sd,mood){return '<div style="flex:1;min-width:160px"><div style="width:130px;height:108px;margin:0 auto">'+minerSVG(sd.k,mood&&!sd.tired,sd.tired)+'</div><b>'+AVH(sd.p.e)+' '+esc(sd.p.n)+'</b>'
   +'<div style="font-size:clamp(28px,5vw,40px);font-weight:900;color:#FFD84D">'+sd.score+' điểm</div>'
@@ -407,7 +418,7 @@ function onTw(k,o,now){
  var hip=o.r!=null&&D.b>0,rr=hip?o.r/D.b:(D.wb?o.w/D.wb:1),deg=Math.acos(Math.max(0,Math.min(1,rr)))*180/Math.PI;
  var bar=$('gmTw'+k);if(bar){bar.style.width=Math.round(Math.min(1,deg/70)*100)+'%';bar.style.background=deg>=64?'#7CFF9E':'#FFD84D'}
  if(S.phase=='cal'){
-  var all=S.sides.every(function(s){return s.seen&&now-s.seen>1200});
+  var all=S.sides.every(function(s){return (S.bot&&s.k==1)||s.seen&&now-s.seen>1200});
   if(all&&!S.cd){S.cd=Date.now();msgCal('✅ Máy đã nhận ra '+(S.vs?'cả hai bạn':'em')+'! Bắt đầu sau…')}
   else if(!S.cd)msgCal(S.vs?'👀 Đang nhận diện: '+S.sides.map(function(s){return (s.k?'Bạn bên phải ':'Bạn bên trái ')+(s.seen?'✅':'…')}).join(' · '):'👀 Đang nhận diện… đứng thẳng một chút');
   return;
@@ -423,7 +434,7 @@ function msgCal(t){var m=$('gmCalMsg');if(m)m.textContent=t}
 var CAM={on:false,src:[],raf:0,last:0,devs:[],lastMx:null,lastT:[0,0]};
 function camStart(){
  var me=S;
- if(!S.vs){
+ if(!S.vs||S.bot){
   DTKSACK.gcam.start($('gmC0'),function(o,now){onTw(0,o,now)},twistOf).then(function(ok){
    if(S!==me)return;if(!ok){S.cam=false;msgCal('Không dùng được camera – bấm chuột, chạm hoặc nhấn phím ↓ để gắp.')}else msgCal('🧍 Bước vào giữa khung hình…');
   });return;

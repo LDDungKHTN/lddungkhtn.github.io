@@ -75,10 +75,11 @@ function start(){
  A.setScreen('sack');document.body.classList.add('sk-on');document.body.classList.toggle('sk-camon',cam);setVh();
  S={b:mk('b',T[0]),r:mk('r',T[1]),over:false,cam:cam};
  var pane=function(k){return '<section class="sk-p sk-p'+k+'" id="pn_'+k+'">'+(cam?camFrame(k):'')+'<div class="sk-body" id="pb_'+k+'"></div></section>'};
- document.getElementById('app').innerHTML='<div class="sk-top"><b>🦘 Nhảy bao bố</b><span>'+esc(A.scopeName())+(cam?' · 📷 trả lời bằng động tác':'')+'</span>'+(cam?'<button class="btn ghost sm" data-act="skflip" aria-label="Đổi camera trước hoặc sau">🔄 '+(camFace()=='user'?'Camera trước':'Camera sau')+'</button>':'')+'<button class="btn ghost sm sk-snd" data-act="snd" aria-label="Bật hoặc tắt âm thanh">'+(window.SND&&!SND.isOn()?'🔇':'🔊')+'</button><button class="btn ghost sm" data-act="skquit">Thoát</button></div>'
+ document.getElementById('app').innerHTML='<div class="sk-top"><b>🦘 Nhảy bao bố</b><span>'+esc(A.scopeName())+(cam?' · 📷 trả lời bằng động tác':'')+'</span>'+botSel()+(cam?'<button class="btn ghost sm" data-act="skflip" aria-label="Đổi camera trước hoặc sau">🔄 '+(camFace()=='user'?'Camera trước':'Camera sau')+'</button>':'')+'<button class="btn ghost sm sk-snd" data-act="snd" aria-label="Bật hoặc tắt âm thanh">'+(window.SND&&!SND.isOn()?'🔇':'🔊')+'</button><button class="btn ghost sm" data-act="skquit">Thoát</button></div>'
   +'<div class="sk-rot">📱 Xoay ngang điện thoại để xem cả hai đội trên một màn hình, không phải cuộn.</div>'
   +(cam?'<div class="sk-legend">Đứng thẳng nhìn màn hình để máy ghi nhớ tư thế, rồi giữ động tác 1 giây để chốt: <b>A</b> ↩️ quay người sang trái · <b>B</b> quay sang phải ↪️ · <b>C</b> 👏 đưa hai tay lên vỗ tay · <b>D</b> 🙅 bắt chéo tay chữ X · <b>Đúng</b> = quay trái · <b>Sai</b> = quay phải</div>':'')
   +'<div class="sk">'+pane('b')+'<div class="sk-stage"><div class="sk-lanes">'+lane('b')+lane('r')+'</div></div>'+pane('r')+'</div>';
+ document.querySelector('.sk').classList.toggle('sk-bot',!!BOT);
  showQ(S.b);showQ(S.r);
  if(cam){
   /* Chờ camera sẵn sàng rồi mới tính giờ; quá 25 giây thì vẫn bắt đầu (chạm để trả lời) */
@@ -103,7 +104,7 @@ function showQ(t){
  if(t.i>=N){t.done=true;el.innerHTML=head(t)+'<div class="sk-wait">'+(t.ok==N?'🎉 Đúng cả 10 câu!<br>Xuất sắc!':'Đã xong 10 câu!')+'<br><small>Đang chờ đội kia…</small></div>';return check()}
  var q=t.qs[t.i];t.lock=false;t.t0=Date.now();
  el.innerHTML=head(t)+'<div class="sk-bar"><i id="bar_'+t.k+'"></i></div><div class="sk-q"><small>'+esc(q.c)+' – '+LV[q.l-1]+(A.sayB?' '+A.sayB(q,t.k):'')+'</small><p>'+esc(q.q)+'</p>'+A.qImg(q,'gm')+'</div><div class="sk-a">'+body(t,q)+'</div><div class="sk-fb" id="fb_'+t.k+'" role="status"></div>';
- fit(el);
+ fit(el);botPlay(t);
 }
 /* ---------- Nhân vật phản ứng ---------- */
 function setMood(t,m){var hp=$('hp'+t.k);if(hp)hp.innerHTML=face(t.k,m)}
@@ -118,9 +119,24 @@ function hop(t){
 }
 function wrong(t){setMood(t,'sad');cls(t,'shake');clearTimeout(t.mt);t.mt=setTimeout(function(){if(S&&!S.over){setMood(t,'idle');cls(t,'')}},1500)}
 /* ---------- Trả lời ---------- */
-function pick(t,v){
+/* Đội Đỏ do người chơi hoặc BOT (1 Đạt, 2 Khá, 3 Giỏi): [tỉ lệ đúng, giây nhanh nhất, giây chậm nhất] */
+var BOT=0;try{BOT=+localStorage.getItem('sk_bot')||0}catch(e){}
+var BOTS=[null,[.5,8,13],[.7,6,10],[.9,4,8]];
+function botSel(){return '<select id="skbot" class="btn ghost sm" aria-label="Đối thủ">'+['👤 Đấu với người chơi','🤖 BOT Đạt','🤖 BOT Khá','🤖 BOT Giỏi'].map(function(n,i){return '<option value="'+i+'"'+(i==BOT?' selected':'')+'>'+n+'</option>'}).join('')+'</select>'}
+document.addEventListener('change',function(e){if(e.target.id!=='skbot')return;BOT=+e.target.value;try{localStorage.setItem('sk_bot',BOT)}catch(x){}start()});
+function botPlay(t){
+ var me=S,i=t.i,b=BOTS[BOT];if(!b||t.k!=='r')return;
+ setTimeout(function go(){
+  if(S!==me||S.over||t.i!==i||t.lock)return;
+  if(S.wait)return setTimeout(go,1000);
+  var q=t.qs[i],ok=Math.random()<b[0],v=q.t=='mc'?(ok?q.a:(q.a+1+Math.floor(Math.random()*(q.o.length-1)))%q.o.length):q.t=='tf'?((!!q.a)===ok?1:0):(ok?q.a:Number(q.a)+1);
+  pick(t,v,true);
+ },(b[1]+Math.random()*(b[2]-b[1]))*1000);
+}
+function pick(t,v,bot){
+ var isBot=BOT&&t.k==='r';if(isBot&&!bot&&v!==null)return;
  if(!S||S.over||t.lock||t.done)return;
- if(window.DTKLIC&&!DTKLIC.use(t.qs[t.i]))return;
+ if(!isBot&&window.DTKLIC&&!DTKLIC.use(t.qs[t.i]))return;
  t.lock=true;
  var q=t.qs[t.i],ok=A.judge(q,v);t.ms+=Math.min(TIME*1000,Date.now()-t.t0);
  var el=$('pb_'+t.k);
@@ -351,7 +367,7 @@ function camStart(){
  ['b','r'].forEach(function(k){camMsg(k,'📷 Đang mở camera '+(CAM.mirror?'trước':'sau')+'…')});
  getStream(null).then(function(stream){
   if(!CAM.on){stream.getTracks().forEach(function(t){t.stop()});return}
-  CAM.src.shared={stream:stream,teams:['b','r']};attach('b',stream,true);attach('r',stream,true);
+  CAM.src.shared={stream:stream,teams:BOT?['b']:['b','r']};attach('b',stream,!BOT);if(!BOT)attach('r',stream,true);
   camMsg('b','⏳ Đang tải bộ nhận dạng động tác…');camMsg('r','⏳ Đang tải bộ nhận dạng động tác…');
   navigator.mediaDevices.enumerateDevices().then(function(ds){CAM.devs=ds.filter(function(d){return d.kind=='videoinput'});if(CAM.devs.length>1)['b','r'].forEach(fillSel)}).catch(function(){});
   /* Camera đã chạy: đồng hồ chờ đến khi máy ghi nhớ xong tư thế chuẩn của cả hai đội (hoặc hết 25 giây chờ) */
@@ -362,6 +378,7 @@ function camStart(){
  });
 }
 function fillSel(k){
+ if(BOT)return;
  var s=$('csel_'+k);if(!s)return;
  s.innerHTML='<option value="">Camera chung (chia đôi)</option>'+CAM.devs.map(function(d,i){return '<option value="'+d.deviceId+'">'+A.esc(d.label||('Camera '+(i+1)))+'</option>'}).join('');
  s.hidden=false;s.onchange=function(){useOwn(k,s.value)};
@@ -391,7 +408,7 @@ function loop(){
   var poses=res&&res.landmarks||[];
   s.teams.forEach(function(k){
    var lm=null;
-   if(key=='shared'){var best=0;poses.forEach(function(p){var cx=(p[11].x+p[12].x)/2,mx=CAM.mirror?1-cx:cx,w=Math.abs(p[11].x-p[12].x);if((k=='b'?mx<0.5:mx>=0.5)&&w>best){best=w;lm=p}})}
+   if(key=='shared'&&!BOT){var best=0;poses.forEach(function(p){var cx=(p[11].x+p[12].x)/2,mx=CAM.mirror?1-cx:cx,w=Math.abs(p[11].x-p[12].x);if((k=='b'?mx<0.5:mx>=0.5)&&w>best){best=w;lm=p}})}
    else lm=poses[0]||null;
    seen[k]=1;draw(k,v,lm);onGesture(k,BODY[k].classify(lm,v.videoWidth/v.videoHeight),now);
   });
@@ -447,7 +464,7 @@ function splitOverlay(cv,k,user){
 /* Giữ cùng một động tác đủ HOLD ms thì chốt đáp án. Sau mỗi câu phải hạ tay xuống trước khi trả lời câu mới. */
 function onGesture(k,g,now){
  var t=S&&S[k],gs=$('ges_'+k),bd=BODY[k];if(gs)gs.textContent=g?GNAME[g]:(!bd.B?'🧍 Đứng thẳng, nhìn màn hình… '+Math.round(bd.prog()*100)+'%':'');
- if(S&&S.wait&&BODY.b.B&&BODY.r.B)camReady();
+ if(S&&S.wait&&BODY.b.B&&(BOT||BODY.r.B))camReady();
  if(!t||S.over||t.lock||t.done||S.wait){if(t)t.hv=null;return}
  var el=$('pb_'+k);if(!el)return;
  if(!t.armed){

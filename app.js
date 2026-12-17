@@ -28,7 +28,7 @@ var SUBJ=[
  {id:'nv',ico:'📖',name:'Ngữ văn (Tiếng Việt)',short:'Ngữ văn',keys:['tv1','tv2','tv3','tv4','tv5','nv6','nv7','nv8','nv9']},
  {id:'tn',ico:'🧭',name:'Hoạt động trải nghiệm, hướng nghiệp',short:'HĐTN',keys:['tn6','tn7','tn8','tn9']},
  {id:'gd',ico:'⚖️',name:'Giáo dục công dân',short:'GDCD',keys:['gd6','gd7','gd8','gd9']},
- {id:'th',ico:'💻',name:'Tin học',short:'Tin học',keys:['th6','th7','th8','th9']},
+ {id:'th',ico:'💻',name:'Tin học',short:'Tin học',keys:['th5','th6','th7','th8','th9']},
  {id:'cn',ico:'🛠️',name:'Công nghệ',short:'Công nghệ',keys:['cn6','cn7','cn8','cn9']},
  {id:'to',ico:'➗',name:'Toán',short:'Toán',keys:['to1','to2','to3','to4','to5','to6','to7','to8','to9']},
  {id:'kh',ico:'🌱',name:'Khoa học (Tự nhiên và xã hội)',short:'Khoa học',keys:['xh2','xh3','kh4','kh5']}];
@@ -99,6 +99,9 @@ GR.cn9={n:9,subj:'cn',files:['cauhoi-cn9.js'],tag:'Định hướng nghề nghi�
  bai:['Nghề nghiệp trong lĩnh vực kĩ thuật và công nghệ','Cơ cấu hệ thống giáo dục quốc dân','Thị trường lao động kĩ thuật, công nghệ tại Việt Nam','Quy trình lựa chọn nghề nghiệp','Dự án: Tự đánh giá mức độ phù hợp của bản thân với một số ngành nghề thuộc lĩnh vực kĩ thuật, công nghệ'],
  ch:[['Định hướng nghề nghiệp',1,5]]};
 /* Tin học (Kết nối tri thức) – lớp 8, 9 có hai nhánh a/b */
+GR.th5={n:5,subj:'th',files:['cauhoi-th5.js'],tag:'Máy tính và em · Mạng, Internet · Cây thư mục · Bản quyền thông tin · Soạn thảo văn bản · Phần mềm đồ hoạ · Lập trình Scratch',
+ bai:['Em có thể làm gì với máy tính?','Tìm kiếm thông tin trên website','Tìm kiếm thông tin trong giải quyết vấn đề','Cây thư mục','Bản quyền nội dung thông tin','Định dạng kí tự và bố trí hình ảnh trong văn bản','Thực hành soạn thảo văn bản','Bài 8A. Làm quen với phần mềm đồ hoạ','Bài 9A. Sử dụng phần mềm đồ hoạ tạo sản phẩm số','Bài 8B. Làm sản phẩm thủ công theo video hướng dẫn','Bài 9B. Thực hành tạo đồ dùng gia đình theo video hướng dẫn','Cấu trúc tuần tự','Cấu trúc lặp','Thực hành sử dụng lệnh lặp','Cấu trúc rẽ nhánh','Sử dụng biến trong chương trình','Sử dụng biểu thức trong chương trình','Từ kịch bản đến chương trình'],
+ ch:[['Học kì I',1,9],['Học kì II',10,18]]};
 GR.th6={n:6,subj:'th',files:['cauhoi-th6.js'],tag:'Thông tin · Mạng, Internet · Thư điện tử · Soạn thảo văn bản · Thuật toán, Scratch',
  bai:['Thông tin và dữ liệu','Xử lí thông tin','Thông tin trong máy tính','Mạng máy tính','Internet','Mạng thông tin toàn cầu','Tìm kiếm thông tin trên Internet','Thư điện tử','An toàn thông tin trên Internet','Sơ đồ tư duy','Định dạng văn bản','Trình bày thông tin ở dạng bảng','Tìm kiếm và thay thế','Thực hành tổng hợp: Hoàn thiện sổ lưu niệm','Thuật toán','Các cấu trúc điều khiển','Chương trình máy tính'],
  ch:[['Học kì I',1,9],['Học kì II',10,17]]};
@@ -335,17 +338,28 @@ function header(){
 function kfStop(){var f=document.getElementById('kfframe');if(f)f.remove();window.KF=null}
 function stopAll(){kfStop();clearInterval(tm);tm=null;if(window.DTKSACK)DTKSACK.stop();if(window.DTKRESCUE)DTKRESCUE.stop();if(window.DTKFRUIT)DTKFRUIT.stop();if(window.DTKSPACE)DTKSPACE.stop();if(window.DTKGOLD)DTKGOLD.stop();document.body.classList.remove('sk-on');var o=$('.ovl');if(o)o.remove()}
 
+/* ================= CHỌN CẤP HỌC ================= */
+var LEVELS_={tt:{ico:'🎒',name:'Tiểu học',range:'Lớp 1 – 5',cls:'g3'},cs:{ico:'🎓',name:'THCS',range:'Lớp 6 – 9',cls:'g7'}};
+function levelOf(g){var c=GR[g];return c&&c.n<=5?'tt':'cs'}
+function subjIn(lv){return SUBJ.filter(function(x){return x.keys.some(function(k){return GR[k]&&levelOf(k)==lv})})}
+function levelScreen(){
+ stopAll();setScreen('level');header();
+ app.innerHTML='<section class="hero center"><div class="eyebrow">Gameshow ôn tập cho học sinh tiểu học và THCS</div><h1 class="title">ĐẤU TRƯỜNG<span>TRI THỨC</span></h1><p>Bám sát sách <b>Kết nối tri thức</b>. Chọn cấp học của bạn để bắt đầu!</p></section>'
+ +'<div class="doors">'+['tt','cs'].map(function(lv){var L=LEVELS_[lv];return '<button class="door '+L.cls+(st.level===lv?' on':'')+'" data-act="level" data-v="'+lv+'"><span class="num">'+L.ico+'</span><span class="dl"><b>'+L.name+'</b><small>'+L.range+'</small><em>'+subjIn(lv).map(function(x){return x.short}).join(' · ')+'</em></span></button>'}).join('')+'</div>';
+}
 /* ================= MÀN CHỌN LỚP ================= */
 function gradeScreen(){
  stopAll();setScreen('grade');header();
- var sj=SUBJ.filter(function(x){return x.id==st.subj})[0]||SUBJ[0];
+ var lv=st.level||load('dtk_level','')||(st.g?levelOf(st.g):'cs');st.level=lv;save('dtk_level',lv);
+ var subs=subjIn(lv),sj=subs.filter(function(x){return x.id==st.subj})[0]||subs[0];st.subj=sj.id;
  var card=function(g){var c=GR[g],n=BANK[g]&&!LOADING[g]?BANK[g].length:0;
   return '<button class="door g'+c.n+(st.g===g?' on':'')+'" data-act="pickg" data-v="'+g+'"><span class="num">'+c.n+'</span><span class="dl"><b>Lớp '+c.n+'</b><small>'+c.tag+'</small><em>'+(c.soon&&!n?'🛠 Đang soạn câu hỏi':n?n+' câu hỏi · '+c.bai.length+(c.subj=='en'?' Unit':c.subj=='tn'?' chủ đề':' bài'):c.bai.length+(c.subj=='en'?' Unit':c.subj=='tn'?' chủ đề':' bài'))+'</em></span></button>'};
  app.innerHTML='<section class="hero center"><div class="eyebrow">Gameshow ôn tập cho học sinh tiểu học và THCS</div><h1 class="title">ĐẤU TRƯỜNG<span>TRI THỨC</span></h1><p>Bám sát sách <b>Kết nối tri thức</b>. Chọn môn học và lớp của bạn để bước lên sân khấu!</p></section>'
- +'<div class="subjs" role="tablist" aria-label="Chọn môn học">'+SUBJ.map(function(x){return '<button class="subj'+(x===sj?' on':'')+'" role="tab" aria-selected="'+(x===sj)+'" data-act="subj" data-v="'+x.id+'"><span>'+x.ico+'</span>'+x.name+'</button>'}).join('')+'</div>'
- +'<div class="doors">'+sj.keys.map(card).join('')+'</div>'
+ +'<div class="lvbar"><button class="btn ghost sm" data-act="levels">◀ Đổi cấp học</button><b>'+LEVELS_[lv].ico+' '+LEVELS_[lv].name+' · '+LEVELS_[lv].range+'</b></div>'
+ +'<div class="subjs" role="tablist" aria-label="Chọn môn học">'+subs.map(function(x){return '<button class="subj'+(x===sj?' on':'')+'" role="tab" aria-selected="'+(x===sj)+'" data-act="subj" data-v="'+x.id+'"><span>'+x.ico+'</span>'+x.name+'</button>'}).join('')+'</div>'
+ +'<div class="doors">'+sj.keys.filter(function(k){return levelOf(k)==lv}).map(card).join('')+'</div>'
  +'<section class="panel joinbox"><h3>🌐 Có mã phòng chơi?</h3><div class="row"><input id="jcode" maxlength="5" placeholder="Nhập mã phòng (5 kí tự)" aria-label="Mã phòng" autocomplete="off" autocapitalize="characters"><button class="btn" data-act="rmjoin">Vào phòng</button></div><p class="muted small">Thầy cô hoặc bạn tạo phòng sẽ đọc mã, chiếu mã QR hoặc gửi đường link cho bạn.</p></section>';
- sj.keys.forEach(function(g){if(!GR[g].files.length)return;if(!BANK[g]&&!LOADING[g])loadGrade(g,function(){if(document.body.getAttribute('data-scr')=='grade')gradeScreen()})});
+ sj.keys.filter(function(k){return levelOf(k)==lv}).forEach(function(g){if(!GR[g].files.length)return;if(!BANK[g]&&!LOADING[g])loadGrade(g,function(){if(document.body.getAttribute('data-scr')=='grade')gradeScreen()})});
 }
 function openGrade(g){
  g=gkey(g);var c=GR[g];if(!c)return;
@@ -1114,8 +1128,10 @@ document.addEventListener('click',function(e){
  case 'rspet':st.rspet=v;save('dtk_rspet',v);menu();break;
  case 'frpet2':st.frpet2=v;save('dtk_frpet2',v);menu();break;
  case 'rscam':st.rscam=v=='1';save('dtk_rscam',st.rscam);menu();break;
- case 'grade':if(document.body.classList.contains('playing')&&!confirm('Thoát ván chơi để đổi lớp?'))return;S=null;Q=null;gradeScreen();break;
+ case 'grade':if(document.body.classList.contains('playing')&&!confirm('Thoát ván chơi để đổi lớp?'))return;S=null;Q=null;levelScreen();break;
  case 'pickg':snd('tap');openGrade(v);break;
+ case 'level':st.level=v;save('dtk_level',v);snd('tap');gradeScreen();break;
+ case 'levels':snd('tap');levelScreen();break;
  case 'av':st.av=v;$$('.av').forEach(function(x){x.classList.toggle('on',x===b)});break;
  case 'reg':var inp=$('#nm'),n=inp.value.trim().replace(/\s+/g,' '),r=roster();if(!n)return inp.focus();
   if(r.some(function(p){return p.n.toLowerCase()==n.toLowerCase()}))return alert('Tên này đã có. Hãy thêm họ hoặc số để phân biệt.');
@@ -1177,5 +1193,5 @@ window.DTKAPI={spGfx3d:spGfx3d,st:st,GR:GR,AV:AV,LADDER:LADDER,roster:roster,set
 header();netGate();
 /* Mở bằng đường link mời vào phòng (?phong=MÃ) thì room.js sẽ mở màn vào phòng */
 if(/[?&]phong=/.test(location.search)){app.innerHTML='<p class="loading">Đang mở phòng chơi…</p>'}
-else if(st.g&&GR[st.g]&&!GR[st.g].soon)openGrade(st.g);else gradeScreen();
+else if(st.g&&GR[st.g]&&!GR[st.g].soon)openGrade(st.g);else if(load('dtk_level',''))gradeScreen();else levelScreen();
 })();

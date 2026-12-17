@@ -899,3 +899,27 @@ select#frbot,select#gdbot{width:auto!important;flex:0 0 auto}
 .sk-lane::after{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cg fill='%23145c28' opacity='.22'%3E%3Crect x='2' y='4' width='2' height='4'/%3E%3Crect x='4' y='6' width='2' height='2'/%3E%3Crect x='10' y='12' width='2' height='4'/%3E%3C/g%3E%3C/svg%3E") 0 0/24px 24px;pointer-events:none;image-rendering:pixelated}
 
 .lvbar{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:6px 0 10px}.lvbar b{font-size:1.05rem}
+
+/* ===== Chủ đề Giáng sinh (chỉ trang chủ và trang chọn cấp, môn, lớp) ===== */
+.themebar{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:6px 0 14px;font-weight:700}
+.themebar .chip{border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:6px 14px;font:inherit;cursor:pointer}
+.themebar .chip.on{border-color:#ffd23f;background:rgba(255,210,63,.18)}.themebar .chip:disabled{opacity:.5;cursor:not-allowed}
+body.th-xmas{background:radial-gradient(120% 70% at 50% -10%,#1f5a8c 0%,#0c2447 45%,#06122a 100%) fixed!important}
+body.th-xmas main,body.th-xmas #app{position:relative;z-index:1}
+body.th-xmas .door{border-color:#ff5a5a!important;box-shadow:0 0 18px rgba(255,90,90,.4)!important}
+body.th-xmas .door:nth-child(even){border-color:#3ddc84!important;box-shadow:0 0 18px rgba(61,220,132,.4)!important}
+body.th-xmas .door.on{box-shadow:0 0 0 3px #ffd23f,0 0 24px rgba(255,210,63,.6)!important}
+body.th-xmas .subj{border-color:rgba(255,210,63,.5)!important}body.th-xmas .subj.on{border-color:#ffd23f!important;background:rgba(255,210,63,.18)!important}
+body.th-xmas .title span{color:#ffd9d9;text-shadow:0 0 14px rgba(255,90,90,.6)}
+#xlights{position:fixed;left:0;right:0;top:0;height:30px;z-index:3;pointer-events:none;border-top:3px solid #2b2b36;
+ background:radial-gradient(circle at 14px 16px,#ff4d4d 6px,transparent 7px) 0 0/84px 30px,radial-gradient(circle at 42px 16px,#ffd23f 6px,transparent 7px) 0 0/84px 30px,radial-gradient(circle at 70px 16px,#3ddc84 6px,transparent 7px) 0 0/84px 30px;animation:xtw 1.8s ease-in-out infinite alternate}
+@keyframes xtw{from{opacity:.55}to{opacity:1}}
+#xmasart{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:flex-end;z-index:0;pointer-events:none;padding:0 8px}
+#xmasart svg{height:clamp(90px,16vw,190px);width:auto;max-width:44vw}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+#snow i{position:absolute;top:-8px;border-radius:50%;background:#fff;animation:snowfall linear infinite}
+@keyframes snowfall{to{transform:translate3d(26px,105vh,0)}}
+@media(prefers-reduced-motion:reduce){#snow,#xlights{animation:none}}
+
+.doors.lvdoors{display:flex;flex-wrap:wrap;justify-content:center;gap:18px}.doors.lvdoors .door{flex:0 1 300px}
+body.th-xmas{position:relative;padding-top:calc(34px + env(safe-area-inset-top,0px))!important;padding-bottom:clamp(110px,18vw,210px)!important}

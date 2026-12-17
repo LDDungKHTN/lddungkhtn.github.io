@@ -253,7 +253,7 @@ function fmt(n){return String(n).replace('.',',')}
 function numVal(s){s=String(s).trim().replace(/\s/g,'').replace(',','.');return s===''?NaN:+s}
 function ansText(q){return q.t=='mc'?'ABCD'[q.a]+'. '+q.o[q.a]:q.t=='tf'?(q.a?'ĐÚNG':'SAI'):fmt(q.a)}
 function stars(l){return '<span class="stars" aria-label="'+LVN[l-1]+'">'+'★★★★'.slice(0,Math.min(l,4))+'<i>'+'★★★★'.slice(0,4-Math.min(l,4))+'</i></span>'}
-function setScreen(n){if(window.SND&&SND.bedOff)SND.bedOff();if(window.DTKSAY&&n!='play'&&n!='sack')DTKSAY.stop();if(n!='play'&&window.DTKSACK&&DTKSACK.gcam)DTKSACK.gcam.stop();document.body.setAttribute('data-scr',n);document.body.removeAttribute('data-game');document.body.classList.remove('tight','tighter');document.body.classList.toggle('playing',n=='play'||n=='sack');window.scrollTo(0,0)}
+function setScreen(n){if(window.SND&&SND.bedOff)SND.bedOff();if(window.DTKSAY&&n!='play'&&n!='sack')DTKSAY.stop();if(n!='play'&&window.DTKSACK&&DTKSACK.gcam)DTKSACK.gcam.stop();document.body.setAttribute('data-scr',n);document.body.removeAttribute('data-game');document.body.classList.remove('tight','tighter');document.body.classList.toggle('playing',n=='play'||n=='sack');window.scrollTo(0,0);themeApply()}
 
 /* ================= CHỈ CHƠI KHI CÓ INTERNET ================= */
 var APPV=125;
@@ -338,6 +338,26 @@ function header(){
 function kfStop(){var f=document.getElementById('kfframe');if(f)f.remove();window.KF=null}
 function stopAll(){kfStop();clearInterval(tm);tm=null;if(window.DTKSACK)DTKSACK.stop();if(window.DTKRESCUE)DTKRESCUE.stop();if(window.DTKFRUIT)DTKFRUIT.stop();if(window.DTKSPACE)DTKSPACE.stop();if(window.DTKGOLD)DTKGOLD.stop();document.body.classList.remove('sk-on');var o=$('.ovl');if(o)o.remove()}
 
+/* ================= CHỦ ĐỀ GIAO DIỆN (Nguyên bản · Giáng sinh) ================= */
+var XMAS_L='<svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg"><g stroke="#171321" stroke-width="3" stroke-linejoin="round"><rect x="80" y="168" width="22" height="24" fill="#8a5a2b"/><path d="M91 34L40 100H142Z" fill="#2f9e5b"/><path d="M91 62L30 136H152Z" fill="#37b16a"/><path d="M91 92L18 176H164Z" fill="#2f9e5b"/><path d="M91 14l5 12 13 1-10 9 3 13-11-7-11 7 3-13-10-9 13-1z" fill="#ffd23f"/><circle cx="76" cy="96" r="6" fill="#e5484d"/><circle cx="108" cy="124" r="6" fill="#ffd23f"/><circle cx="62" cy="150" r="6" fill="#4cc9f0"/><circle cx="118" cy="158" r="6" fill="#e5484d"/><circle cx="88" cy="132" r="5" fill="#ffd23f"/><rect x="176" y="150" width="44" height="40" fill="#e5484d"/><rect x="194" y="150" width="8" height="40" fill="#ffd23f"/><rect x="176" y="165" width="44" height="8" fill="#ffd23f"/><rect x="224" y="162" width="36" height="28" fill="#3e7bfa"/><rect x="238" y="162" width="8" height="28" fill="#fff"/><rect x="190" y="124" width="32" height="26" fill="#ffd23f"/><rect x="202" y="124" width="8" height="26" fill="#e5484d"/><path d="M206 124q-14-16-20-4 8 6 20 4zM206 124q14-16 20-4-8 6-20 4z" fill="#e5484d"/></g></svg>',XMAS_R='<svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg"><ellipse cx="150" cy="193" rx="70" ry="6" fill="rgba(0,0,0,.25)"/><g stroke="#171321" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M40 168Q28 118 66 108Q100 116 94 168Z" fill="#b07a3a"/><ellipse cx="66" cy="108" rx="15" ry="6" fill="#8a5a22"/><rect x="56" y="88" width="18" height="18" fill="#3e7bfa"/><rect x="62" y="88" width="6" height="18" fill="#ffd23f"/><rect x="112" y="172" width="32" height="18" rx="6" fill="#2b2b36"/><rect x="156" y="172" width="32" height="18" rx="6" fill="#2b2b36"/><path d="M104 82Q150 64 196 82L208 164Q150 180 92 164Z" fill="#d62839"/><rect x="92" y="152" width="116" height="16" rx="8" fill="#fff"/><rect x="98" y="114" width="104" height="14" fill="#2b2b36"/><rect x="138" y="111" width="24" height="20" rx="3" fill="#ffd23f"/><path d="M104 90Q84 120 100 150" fill="none" stroke="#171321" stroke-width="27"/><path d="M104 90Q84 120 100 150" fill="none" stroke="#d62839" stroke-width="21"/><circle cx="100" cy="154" r="10" fill="#fff"/><path d="M196 90Q228 80 234 46" fill="none" stroke="#171321" stroke-width="27"/><path d="M196 90Q228 80 234 46" fill="none" stroke="#d62839" stroke-width="21"/><circle cx="234" cy="40" r="11" fill="#fff"/><circle cx="150" cy="52" r="27" fill="#ffd2a8"/><path d="M124 54Q126 100 150 104Q174 100 176 54Q164 72 150 72Q136 72 124 54Z" fill="#fff"/><circle cx="150" cy="57" r="5" fill="#f08a7a"/><circle cx="140" cy="46" r="3" fill="#171321"/><circle cx="160" cy="46" r="3" fill="#171321"/><path d="M123 42Q130 4 166 8Q186 14 180 42Z" fill="#d62839"/><rect x="119" y="36" width="66" height="13" rx="6" fill="#fff"/><circle cx="186" cy="22" r="9" fill="#fff"/></g></svg>';
+function themeApply(){
+ if(st.theme==null)st.theme=load('dtk_theme','')||'';
+ var scr=document.body.getAttribute('data-scr'),on=st.theme=='xmas'&&(scr=='level'||scr=='grade');
+ document.body.classList.toggle('th-xmas',on);
+ var art=document.getElementById('xmasart'),sn=document.getElementById('snow'),lg=document.getElementById('xlights');
+ if(!on){[art,sn,lg].forEach(function(e){if(e)e.remove()});return}
+ if(!art){art=document.createElement('div');art.id='xmasart';art.setAttribute('aria-hidden','true');art.innerHTML=XMAS_L+XMAS_R;document.body.appendChild(art)}
+ if(!lg){lg=document.createElement('div');lg.id='xlights';lg.setAttribute('aria-hidden','true');document.body.appendChild(lg)}
+ if(!sn&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){
+  sn=document.createElement('div');sn.id='snow';sn.setAttribute('aria-hidden','true');
+  var n=window.innerWidth<700?16:28,h='';
+  for(var i=0;i<n;i++){var s=2+Math.random()*4;h+='<i style="left:'+(Math.random()*100).toFixed(1)+'%;width:'+s.toFixed(1)+'px;height:'+s.toFixed(1)+'px;animation-duration:'+(8+Math.random()*10).toFixed(1)+'s;animation-delay:-'+(Math.random()*14).toFixed(1)+'s;opacity:'+(.5+Math.random()*.5).toFixed(2)+'"></i>'}
+  sn.innerHTML=h;document.body.appendChild(sn)}
+}
+function themeBar(){
+ var t=st.theme||load('dtk_theme','')||'';
+ return '<div class="themebar" role="group" aria-label="Giao diện"><span>🎨 Giao diện:</span><button class="chip'+(t==''?' on':'')+'" data-act="theme" data-v="">Nguyên bản</button><button class="chip'+(t=='xmas'?' on':'')+'" data-act="theme" data-v="xmas">🎄 Giáng sinh</button><button class="chip" disabled title="Sắp có">🧧 Tết (sắp có)</button></div>';
+}
 /* ================= CHỌN CẤP HỌC ================= */
 var LEVELS_={tt:{ico:'🎒',name:'Tiểu học',range:'Lớp 1 – 5',cls:'g3'},cs:{ico:'🎓',name:'THCS',range:'Lớp 6 – 9',cls:'g7'}};
 function levelOf(g){var c=GR[g];return c&&c.n<=5?'tt':'cs'}
@@ -345,7 +365,8 @@ function subjIn(lv){return SUBJ.filter(function(x){return x.keys.some(function(k
 function levelScreen(){
  stopAll();setScreen('level');header();
  app.innerHTML='<section class="hero center"><div class="eyebrow">Gameshow ôn tập cho học sinh tiểu học và THCS</div><h1 class="title">ĐẤU TRƯỜNG<span>TRI THỨC</span></h1><p>Bám sát sách <b>Kết nối tri thức</b>. Chọn cấp học của bạn để bắt đầu!</p></section>'
- +'<div class="doors">'+['tt','cs'].map(function(lv){var L=LEVELS_[lv];return '<button class="door '+L.cls+(st.level===lv?' on':'')+'" data-act="level" data-v="'+lv+'"><span class="num">'+L.ico+'</span><span class="dl"><b>'+L.name+'</b><small>'+L.range+'</small><em>'+subjIn(lv).map(function(x){return x.short}).join(' · ')+'</em></span></button>'}).join('')+'</div>';
+ +themeBar()
+ +'<div class="doors lvdoors">'+['tt','cs'].map(function(lv){var L=LEVELS_[lv];return '<button class="door '+L.cls+(st.level===lv?' on':'')+'" data-act="level" data-v="'+lv+'"><span class="num">'+L.ico+'</span><span class="dl"><b>'+L.name+'</b><small>'+L.range+'</small><em>'+subjIn(lv).map(function(x){return x.short}).join(' · ')+'</em></span></button>'}).join('')+'</div>';
 }
 /* ================= MÀN CHỌN LỚP ================= */
 function gradeScreen(){
@@ -1132,6 +1153,7 @@ document.addEventListener('click',function(e){
  case 'pickg':snd('tap');openGrade(v);break;
  case 'level':st.level=v;save('dtk_level',v);snd('tap');gradeScreen();break;
  case 'levels':snd('tap');levelScreen();break;
+ case 'theme':st.theme=v;save('dtk_theme',v);snd('tap');levelScreen();break;
  case 'av':st.av=v;$$('.av').forEach(function(x){x.classList.toggle('on',x===b)});break;
  case 'reg':var inp=$('#nm'),n=inp.value.trim().replace(/\s+/g,' '),r=roster();if(!n)return inp.focus();
   if(r.some(function(p){return p.n.toLowerCase()==n.toLowerCase()}))return alert('Tên này đã có. Hãy thêm họ hoặc số để phân biệt.');

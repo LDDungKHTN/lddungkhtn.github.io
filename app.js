@@ -253,7 +253,7 @@ function fmt(n){return String(n).replace('.',',')}
 function numVal(s){s=String(s).trim().replace(/\s/g,'').replace(',','.');return s===''?NaN:+s}
 function ansText(q){return q.t=='mc'?'ABCD'[q.a]+'. '+q.o[q.a]:q.t=='tf'?(q.a?'ĐÚNG':'SAI'):fmt(q.a)}
 function stars(l){return '<span class="stars" aria-label="'+LVN[l-1]+'">'+'★★★★'.slice(0,Math.min(l,4))+'<i>'+'★★★★'.slice(0,4-Math.min(l,4))+'</i></span>'}
-function setScreen(n){if(window.SND&&SND.bedOff)SND.bedOff();if(window.DTKSAY&&n!='play'&&n!='sack')DTKSAY.stop();if(n!='play'&&window.DTKSACK&&DTKSACK.gcam)DTKSACK.gcam.stop();document.body.setAttribute('data-scr',n);document.body.removeAttribute('data-game');document.body.classList.remove('tight','tighter');document.body.classList.toggle('playing',n=='play'||n=='sack');window.scrollTo(0,0);themeApply()}
+function setScreen(n){if(n!='play'&&window.DTKBANG)DTKBANG.stop();if(window.SND&&SND.bedOff)SND.bedOff();if(window.DTKSAY&&n!='play'&&n!='sack')DTKSAY.stop();if(n!='play'&&window.DTKSACK&&DTKSACK.gcam)DTKSACK.gcam.stop();document.body.setAttribute('data-scr',n);document.body.removeAttribute('data-game');document.body.classList.remove('tight','tighter');document.body.classList.toggle('playing',n=='play'||n=='sack');window.scrollTo(0,0);themeApply()}
 
 /* ================= CHỈ CHƠI KHI CÓ INTERNET ================= */
 var APPV=125;
@@ -435,6 +435,26 @@ function scopeSelect(){
   h+='</optgroup>'});
  return h+'</select>';
 }
+/* ===== Trả lời bằng bảng con (bang-con.js): Ai là triệu phú, Nhanh như chớp, Giải mã con số ===== */
+function bangOn(){if(st.bang==null)st.bang=!!load('dtk_bang',false);return !!st.bang}
+function bangPanel(){
+ var on=bangOn();
+ return '<section class="panel"><h3>Cách nhập đáp án</h3><div class="modes two">'
+ +'<button class="mode'+(on?'':' on')+'" data-act="bang" data-v="0"><b>⌨️ Chạm / gõ</b><small>Bấm vào đáp án hoặc gõ số như bình thường.</small></button>'
+ +'<button class="mode'+(on?' on':'')+'" data-act="bang" data-v="1"><b>✍️ Bảng con</b><small>Viết đáp án (A, B, C, D, ĐÚNG hoặc SAI, hoặc một con số) lên bảng con rồi giơ trước camera.</small></button></div>'
+ +(on?'<h3>Camera</h3><div class="chips"><button class="chip'+(st.skface=='user'?' on':'')+'" data-act="skface" data-v="user">🤳 Camera trước</button><button class="chip'+(st.skface=='environment'?' on':'')+'" data-act="skface" data-v="environment">📷 Camera sau</button></div>'
+ +'<p class="muted small">Viết <b>chữ in hoa, to, nét đậm</b> bằng bút dạ trên bảng trắng, nơi đủ sáng; đặt bảng vào khung vàng và giữ yên khoảng 1–2 giây. Số thập phân viết dấu phẩy (2,5), số hàng nghìn viết 1.000. Ở Giải mã con số đối kháng, mỗi bạn giơ bảng ở nửa màn hình của mình. Hình ảnh chỉ xử lí trên máy, lần đầu cần có mạng.</p>':'')+'</section>';
+}
+function bangShow(q){
+ if(!window.DTKBANG)return;
+ if(!bangOn()||!S||S.rv||!(S.id=='mil'||S.id=='flash'||S.id=='num'))return DTKBANG.hide();
+ var me=S,i=S.i;
+ DTKBANG.show(q.t,function(v){if(S!==me||S.i!==i||S.lock)return;answer(v)});
+}
+function bangShowNv(){
+ if(!window.DTKBANG||!bangOn())return;var me=S,i=S.i;
+ DTKBANG.show('num',function(v,k){if(S!==me||S.i!==i||S.lock||S.done[k])return;var inp=$('#nv'+k);if(inp)inp.value=v;nvAns(k)},{halves:true});
+}
 /* ================= SẢNH CHỌN TRÒ CHƠI ================= */
 function menu(){
  stopAll();setScreen('menu');header();
@@ -458,6 +478,7 @@ function menu(){
   +'<button class="mode'+(st.milcam?'':' on')+'" data-act="milcam" data-v="0"><b>👆 Chạm màn hình</b><small>Bấm vào ô đáp án như bình thường.</small></button>'
   +'<button class="mode'+(st.milcam?' on':'')+'" data-act="milcam" data-v="1"><b>📷 Động tác qua camera</b><small>Thí sinh đứng trước camera, giữ động tác 1 giây để chốt: A quay người sang trái · B quay người sang phải · C đưa hai tay lên cao vỗ tay · D bắt chéo hai tay trước ngực hình chữ X. Câu đúng/sai: A là Đúng, B là Sai. Vẫn chạm được khi cần.</small></button></div>'
   +(st.milcam?'<h3>Camera</h3><div class="chips"><button class="chip'+(st.skface=='user'?' on':'')+'" data-act="skface" data-v="user">🤳 Camera trước</button><button class="chip'+(st.skface=='environment'?' on':'')+'" data-act="skface" data-v="environment">📷 Camera sau</button></div><p class="muted small">Lần đầu cần có mạng để tải bộ nhận dạng và cho phép dùng camera. Hình ảnh chỉ xử lí trên máy, không gửi đi đâu.</p>':'')+'</section>':'')
+ +((st.game=='mil'||st.game=='flash'||st.game=='num')?bangPanel():'')
  +(st.game=='squid'?'<section class="panel"><h3>Cách trả lời</h3><div class="modes two">'
   +'<button class="mode'+(st.sqcam?'':' on')+'" data-act="sqcam" data-v="0"><b>👆 Chạm màn hình</b><small>Chạm vào phiến đá có đáp án đúng để nhảy lên.</small></button>'
   +'<button class="mode'+(st.sqcam?' on':'')+'" data-act="sqcam" data-v="1"><b>📷 Động tác qua camera</b><small>Giữ động tác 1 giây để nhảy lên phiến đá: phiến 1 quay người sang trái · phiến 2 quay người sang phải · phiến 3 đưa hai tay lên cao vỗ tay · phiến 4 bắt chéo tay chữ X. Câu đúng/sai: quay trái là Đúng, quay phải là Sai. Vẫn chạm được khi cần.</small></button></div>'
@@ -693,7 +714,7 @@ function nvAsk(){
  app.innerHTML='<div class="hud"><button class="btn ghost sm" data-act="quit" aria-label="Thoát ván chơi">✕</button><span class="gname">'+g.ico+' '+g.name+' · Đối kháng</span><span class="qn">Lượt '+(S.i+1)+'/'+S.qs.length+'</span>'
   +'<span class="nv-clock">'+ring()+'</span></div>'
   +'<div class="arena g-num nv-split">'+side(0)+'<div class="nv-vs" aria-hidden="true">VS</div>'+side(1)+'</div>';
- fitPlay();clearInterval(tm);setRing(g.time,g.time);tm=setInterval(nvTick,100);
+ fitPlay();clearInterval(tm);setRing(g.time,g.time);tm=setInterval(nvTick,100);bangShowNv();
 }
 function nvTick(){
  if(!S||!S.split||S.lock){clearInterval(tm);return}
@@ -746,7 +767,7 @@ function ask(){
  +'<div id="fb" class="fb" role="status" aria-live="polite"></div>'+qFig(q)+'</div>');
  var inp=$('#num');if(inp&&!('ontouchstart' in window))inp.focus();
  if(mil&&S.cam)milCamMount(keepCam,q);
- sayAuto(q);
+ sayAuto(q);bangShow(q);
  S.lastSec=0;fitPlay();clearInterval(tm);if(!S.rv){setRing(g.time,g.time);tm=setInterval(tick,100)}
  if(mil){var me=S;snd('milQ');setTimeout(function(){if(S===me&&!S.lock&&document.body.getAttribute('data-scr')=='play')snd('bedOn')},1000)}
 }
@@ -1174,7 +1195,8 @@ document.addEventListener('click',function(e){
  case 'menu':S=null;menu();break;
  case 'mode':st.mode=v;st.sel=st.sel.slice(0,MODES[v].k);menu();break;
  case 'game':st.game=v;snd('tap');menu();break;
- case 'milcam':st.milcam=v=='1';save('dtk_milcam',st.milcam);menu();break;
+ case 'milcam':st.milcam=v=='1';save('dtk_milcam',st.milcam);if(st.milcam){st.bang=false;save('dtk_bang',false)}menu();break;
+ case 'bang':st.bang=v=='1';save('dtk_bang',st.bang);if(st.bang&&st.milcam){st.milcam=false;save('dtk_milcam',false)}menu();break;
  case 'mcgo':milCamReady();break;
  case 'say':if(window.DTKSAY)DTKSAY.say(v);break;
  case 'sqcam':st.sqcam=v=='1';save('dtk_sqcam',st.sqcam);menu();break;

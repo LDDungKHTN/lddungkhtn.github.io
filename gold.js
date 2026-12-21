@@ -120,7 +120,7 @@ function start(){
   :'Bấm chuột, chạm màn hình hoặc nhấn phím ↓ để phóng dây gắp.';
  document.getElementById('app').innerHTML='<div class="gm'+(vs?' gm-vs':'')+'">'
   +'<div class="gm-hud"><button class="btn ghost sm" data-act="gdquit" aria-label="Thoát">✕</button><span class="gname">⛏️ Đào vàng tri thức'+(vs?' · Đối kháng':'')+'</span>'
-  +'<select id="gdbot" class="btn ghost sm" aria-label="Đối thủ">'+['👤 Không dùng BOT','🤖 BOT Đạt','🤖 BOT Khá','🤖 BOT Giỏi'].map(function(n,i){return '<option value="'+i+'"'+(i==bot?' selected':'')+'>'+n+'</option>'}).join('')+'</select><span class="gm-pill" id="gmNo">Câu 0</span>'+pills
+  +'<select id="gdbot" class="btn ghost sm" aria-label="Đối thủ">'+['👤 Không dùng BOT','🤖 BOT Đạt','🤖 BOT Khá','🤖 BOT Giỏi','🤖 BOT Xuất sắc'].map(function(n,i){return '<option value="'+i+'"'+(i==bot?' selected':'')+'>'+n+'</option>'}).join('')+'</select><span class="gm-pill" id="gmNo">Câu 0</span>'+pills
   +'<button class="btn ghost sm" data-act="snd" aria-label="Bật hoặc tắt âm thanh">'+(window.SND&&!SND.isOn()?'🔇':'🔊')+'</button></div>'
   +'<div class="gm-q" id="gmQ"><small>'+who+'</small><p>Chuẩn bị đào vàng!</p><div class="gm-bar" id="gmBar"><i></i></div><div class="gm-gap" id="gmGap"></div></div>'
   +'<div class="gm-field" id="gmF"><canvas class="gm-cv" id="gmCv"></canvas><div id="gmBl"></div>'
@@ -184,7 +184,7 @@ document.addEventListener('keydown',function(e){
 function gbot(){try{return +localStorage.getItem('gd_bot')||0}catch(e){return 0}}
 document.addEventListener('change',function(e){if(e.target.id!=='gdbot')return;try{localStorage.setItem('gd_bot',e.target.value)}catch(x){}start()});
 function botStep(){
- var sd=S.sides[1],b=[null,[.5,8,13],[.7,6,10],[.9,4,8]][S.bot];if(sd.got||sd.tired||sd.state!='swing')return;
+ var sd=S.sides[1],b=[null,[.5,8,13],[.7,6,10],[.9,4,8],[1,4.5,5.5]][S.bot];if(sd.got||sd.tired||sd.state!='swing')return;
  if(sd.q!==S.q){sd.q=S.q;sd.at=Date.now()+(b[1]+Math.random()*(b[2]-b[1]))*1000;sd.good=Math.random()<b[0];return}
  if(Date.now()<sd.at)return;
  var free=S.blocks.filter(function(x){return x.owner==-1}),want=free.filter(function(x){return !!A.judge(S.q,x.v)===sd.good}),t=(want.length?want:free)[0];if(!t)return;

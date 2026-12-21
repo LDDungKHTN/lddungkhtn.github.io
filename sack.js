@@ -121,8 +121,8 @@ function wrong(t){setMood(t,'sad');cls(t,'shake');clearTimeout(t.mt);t.mt=setTim
 /* ---------- Trả lời ---------- */
 /* Đội Đỏ do người chơi hoặc BOT (1 Đạt, 2 Khá, 3 Giỏi): [tỉ lệ đúng, giây nhanh nhất, giây chậm nhất] */
 var BOT=0;try{BOT=+localStorage.getItem('sk_bot')||0}catch(e){}
-var BOTS=[null,[.5,8,13],[.7,6,10],[.9,4,8]];
-function botSel(){return '<select id="skbot" class="btn ghost sm" aria-label="Đối thủ">'+['👤 Đấu với người chơi','🤖 BOT Đạt','🤖 BOT Khá','🤖 BOT Giỏi'].map(function(n,i){return '<option value="'+i+'"'+(i==BOT?' selected':'')+'>'+n+'</option>'}).join('')+'</select>'}
+var BOTS=[null,[.5,8,13],[.7,6,10],[.9,4,8],[1,4.5,5.5]];
+function botSel(){return '<select id="skbot" class="btn ghost sm" aria-label="Đối thủ">'+['👤 Đấu với người chơi','🤖 BOT Đạt','🤖 BOT Khá','🤖 BOT Giỏi','🤖 BOT Xuất sắc'].map(function(n,i){return '<option value="'+i+'"'+(i==BOT?' selected':'')+'>'+n+'</option>'}).join('')+'</select>'}
 document.addEventListener('change',function(e){if(e.target.id!=='skbot')return;BOT=+e.target.value;try{localStorage.setItem('sk_bot',BOT)}catch(x){}start()});
 function botPlay(t){
  var me=S,i=t.i,b=BOTS[BOT];if(!b||t.k!=='r')return;

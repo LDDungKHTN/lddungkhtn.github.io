@@ -215,7 +215,7 @@ function start(){
   :S.sides.map(function(sd){return AVH(sd.p.e)+' '+esc(sd.p.n)}).join(' ⚔️ ');
  document.getElementById('app').innerHTML='<div class="sp'+(vs?' sp-vs':'')+'">'
   +'<div class="sp-hud"><button class="btn ghost sm" data-act="spquit" aria-label="Thoát">✕</button><span class="gname">🚀 Bảo vệ Trái Đất'+(vs?' · Đối kháng':turn?' · 2 đội':'')+'</span>'
-  +''+(turn?'':'<select id="spbot" class="btn ghost sm" aria-label="Đối thủ">'+['👤 Không dùng BOT','🤖 BOT Đạt','🤖 BOT Khá','🤖 BOT Giỏi'].map(function(n,i){return '<option value="'+i+'"'+(i==bot?' selected':'')+'>'+n+'</option>'}).join('')+'</select>')+'<span class="sp-pill" id="spNo">Câu 0/'+(turn?NT:N)+'</span>'+pills
+  +''+(turn?'':'<select id="spbot" class="btn ghost sm" aria-label="Đối thủ">'+['👤 Không dùng BOT','🤖 BOT Đạt','🤖 BOT Khá','🤖 BOT Giỏi','🤖 BOT Xuất sắc'].map(function(n,i){return '<option value="'+i+'"'+(i==bot?' selected':'')+'>'+n+'</option>'}).join('')+'</select>')+'<span class="sp-pill" id="spNo">Câu 0/'+(turn?NT:N)+'</span>'+pills
   +'<button class="btn ghost sm" data-act="snd" aria-label="Bật hoặc tắt âm thanh">'+(window.SND&&!SND.isOn()?'🔇':'🔊')+'</button></div>'
   +'<div class="sp-scene" id="spScene"><div class="sp-stars" aria-hidden="true"><i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i></div>'
   +(vs?'':'<div class="sp-q" id="spQ"><small>'+who+'</small><p>Chuẩn bị cất cánh!</p><div class="sp-bar"><i></i></div></div>')
@@ -260,7 +260,7 @@ function msgCal(t){var m=$('spCalMsg');if(m)m.textContent=t}
 function sbot(){try{return +localStorage.getItem('sp_bot')||0}catch(e){return 0}}
 document.addEventListener('change',function(e){if(e.target.id!=='spbot')return;try{localStorage.setItem('sp_bot',e.target.value)}catch(x){}start()});
 function botFly(sd,p){
- if(sd.bq!==sd.q){sd.bq=sd.q;sd.at=.1+Math.random()*.45;var ok=Math.random()<[0,.5,.7,.9][S.bot],c=[];sd.vals.forEach(function(v,j){if(!!A.judge(sd.q,v)===ok)c.push(j)});sd.goal=c.length?c[Math.floor(Math.random()*c.length)]:0}
+ if(sd.bq!==sd.q){sd.bq=sd.q;sd.at=S.bot==4?(4500+Math.random()*1000)/DUR:.1+Math.random()*.45;var ok=Math.random()<[0,.5,.7,.9,1][S.bot],c=[];sd.vals.forEach(function(v,j){if(!!A.judge(sd.q,v)===ok)c.push(j)});sd.goal=c.length?c[Math.floor(Math.random()*c.length)]:0}
  if(p>=sd.at)sd.tx=toLane(sd.goal,sd.n);
 }
 function camStart(){

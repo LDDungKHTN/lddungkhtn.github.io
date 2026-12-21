@@ -4,13 +4,13 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#14213d;color:#fff;font:600 16px system-ui,sans-serif;height:100vh;overflow:hidden}
-#game{display:grid;grid-template-rows:34% 36% 1fr;gap:8px;height:100vh;padding:8px}
+#game{display:grid;grid-template-rows:50% 21% 1fr;gap:8px;height:100vh;padding:8px}
 .box{border:3px solid #fca311;border-radius:10px;background:#1d2d50;position:relative;overflow:hidden;min-height:0}
-#qbox{padding:8px 12px;overflow:auto}#q{text-align:center;font-size:clamp(16px,2.6vw,28px);margin-bottom:8px}
-#ans{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#ans button{font:inherit;font-size:clamp(14px,1.8vw,21px);text-align:left;padding:9px;border-radius:8px;border:0;background:#fff;color:#14213d;cursor:pointer}
+#qbox{padding:8px 12px;overflow:auto}#q{text-align:center;font-size:clamp(24px,3.9vw,44px);line-height:1.25;margin-bottom:12px}
+#ans{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#ans button{font:inherit;font-size:clamp(20px,2.8vw,34px);line-height:1.25;text-align:left;padding:16px 18px;border-radius:8px;border:0;background:#fff;color:#14213d;cursor:pointer}
 #ans button.ok{background:#80ed99}#ans button.no{background:#ff8fa3}
-#arena{width:100%;height:100%;display:block}
+#arena{width:100%;height:100%;display:block;object-fit:contain}
 #bottom{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:8px;min-height:0}
 .cam canvas{width:100%;height:100%;object-fit:contain}
 .tag{position:absolute;left:6px;bottom:4px;right:6px;text-shadow:0 0 4px #000}
@@ -37,7 +37,7 @@ p{max-width:620px;font-weight:400}
 <div id="menu">
  <h1>🥋 KUNGFU TRI THỨC</h1>
  <select id="mode"><option value="bot">Đấu với BOT</option><option value="pvp">Đối kháng 2 người</option></select>
- <select id="bot"><option value="0">BOT Đạt</option><option value="1">BOT Khá</option><option value="2">BOT Giỏi</option></select>
+ <select id="bot"><option value="0">BOT Đạt</option><option value="1">BOT Khá</option><option value="2">BOT Giỏi</option><option value="3">BOT Xuất sắc</option></select>
  <select id="grade"><option>6</option><option selected>7</option><option>8</option><option>9</option></select>
  <select id="h0"></select><select id="h1"></select>
  <div id="info"></div>
@@ -56,7 +56,7 @@ const HEROES=[
  {n:'Sơn Vũ',c:'#e76f51',ic:'🪨',f:['Môn sinh','Thạch Quyền','Địa Chấn','Sơn Thần']},
  {n:'Hải Triều',c:'#00b4d8',ic:'🌊',f:['Môn sinh','Sóng Chưởng','Thủy Long','Đại Dương']},
  {n:'Lôi An',c:'#b5179e',ic:'⚡',f:['Môn sinh','Tia Chớp','Cuồng Phong','Thiên Lôi']}];
-const BOTS=[[.5,8,13],[.7,6,10],[.9,4,8]];
+const BOTS=[[.5,8,13],[.7,6,10],[.9,4,8],[1,4.5,5.5]]; /* BOT xuất sắc: luôn đúng, mỗi câu khoảng 5 giây */
 let save=[];try{save=JSON.parse(localStorage.getItem('kungfu'))||[]}catch(e){}
 const rec=i=>save[i]||(save[i]={p:0,l:1});
 HEROES.forEach((h,i)=>{$('h0').add(new Option('Người 1: '+h.n,i));$('h1').add(new Option('Đối thủ: '+h.n,i))});$('h1').value=1;

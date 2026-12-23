@@ -121,8 +121,8 @@ function wrong(t){setMood(t,'sad');cls(t,'shake');clearTimeout(t.mt);t.mt=setTim
 /* ---------- Trả lời ---------- */
 /* Đội Đỏ do người chơi hoặc BOT (1 Đạt, 2 Khá, 3 Giỏi): [tỉ lệ đúng, giây nhanh nhất, giây chậm nhất] */
 var BOT=0;try{BOT=+localStorage.getItem('sk_bot')||0}catch(e){}
-var BOTS=[null,[.5,8,13],[.7,6,10],[.9,4,8],[1,4.5,5.5]];
-function botSel(){return '<select id="skbot" class="btn ghost sm" aria-label="Đối thủ">'+['👤 Đấu với người chơi','🤖 BOT Đạt','🤖 BOT Khá','🤖 BOT Giỏi','🤖 BOT Xuất sắc'].map(function(n,i){return '<option value="'+i+'"'+(i==BOT?' selected':'')+'>'+n+'</option>'}).join('')+'</select>'}
+var BOTS=[null,[.5,8,13],[.7,6,10],[.9,4,8]];
+function botSel(){return '<select id="skbot" class="btn ghost sm" aria-label="Đối thủ">'+['👤 Đấu với người chơi','🤖 BOT Đạt','🤖 BOT Khá','🤖 BOT Giỏi'].map(function(n,i){return '<option value="'+i+'"'+(i==BOT?' selected':'')+'>'+n+'</option>'}).join('')+'</select>'}
 document.addEventListener('change',function(e){if(e.target.id!=='skbot')return;BOT=+e.target.value;try{localStorage.setItem('sk_bot',BOT)}catch(x){}start()});
 function botPlay(t){
  var me=S,i=t.i,b=BOTS[BOT];if(!b||t.k!=='r')return;
@@ -417,12 +417,12 @@ function loop(){
  var dt=performance.now()-t0;CAM.cost=CAM.cost?CAM.cost*0.8+dt*0.2:dt;
 }
 function draw(k,v,lm){var c=$('cam_'+k);if(c)drawTo(c.querySelector('canvas'),v,lm,k=='b'?'#4C9AFF':'#FF6F6F')}
-function drawTo(c,v,lm,col){
+function drawTo(c,v,lm,col,keep){
  if(!c)return;
  /* Canvas vẽ khung xương chỉ cần nửa độ phân giải video (đỡ tốn công vẽ) */
  var cw=Math.round(v.videoWidth/2),ch=Math.round(v.videoHeight/2);
  if(c.width!=cw||c.height!=ch){c.width=cw;c.height=ch}
- var x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);if(!lm)return;
+ var x=c.getContext('2d');if(!keep)x.clearRect(0,0,c.width,c.height);if(!lm)return;
  var P=function(i){return[lm[i].x*c.width,lm[i].y*c.height]};
  x.lineWidth=Math.max(4,c.width/120);x.strokeStyle=col;x.lineCap='round';
  [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24]].forEach(function(s){if(!vis(lm[s[0]])||!vis(lm[s[1]]))return;var a=P(s[0]),b=P(s[1]);x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke()});
@@ -508,6 +508,14 @@ function gcamStart(box,onG,cf,opt){
     var nP=res&&res.landmarks?res.landmarks.length:0;if(nP){me.miss=0;if(me.warn){me.warn=0;msg('')}}else if(++me.miss>40&&!me.warn){me.warn=1;msg('🙋 Chưa thấy bạn: lùi ra xa để camera thấy đầu và hai vai.')}
     /* Chỉ nhận người đứng ở giữa khung hình (vai nằm trong vùng giữa); người đứng lệch hai bên bị bỏ qua */
     var best=null,bd=1,LMS=res&&res.landmarks||[];
+     /* opt.two (Giải cứu đối kháng 3D): hai người đứng cạnh nhau, người ở nửa trái màn hình là bên 1, nửa phải là bên 2 */
+     if(opt&&opt.two){
+      var mir=camFace()=='user',bd2=[null,null];
+      LMS.forEach(function(q){var cx=(q[11].x+q[12].x)/2,sd=mir?(cx>.5?0:1):(cx<.5?0:1),w=Math.abs(q[11].x-q[12].x);if(!bd2[sd]||w>Math.abs(bd2[sd][11].x-bd2[sd][12].x))bd2[sd]=q});
+      var cv2=box.querySelector('canvas');drawTo(cv2,v,bd2[0],'#4cc9f0');drawTo(cv2,v,bd2[1],'#ff7a7a',true);
+      try{onG([cf?cf(bd2[0],v.videoWidth/v.videoHeight,now,0):null,cf?cf(bd2[1],v.videoWidth/v.videoHeight,now,1):null],now)}catch(e){}
+      var dt2=performance.now()-t0;me.cost=me.cost?me.cost*0.8+dt2*0.2:dt2;return;
+     }
     /* opt.any (trò Hứng hoa quả): người chơi đi lại khắp khung hình → chọn người đứng gần camera nhất (vai rộng nhất) */
     if(opt&&opt.any){var bw=0;LMS.forEach(function(q){var w=Math.abs(q[11].x-q[12].x);if(w>bw){bw=w;best=q}})}
     else LMS.forEach(function(q){var cx=(q[11].x+q[12].x)/2,d=Math.abs(cx-0.5);if(d<0.2&&d<bd){bd=d;best=q}});

@@ -10,6 +10,11 @@ var VALVES=10,FLOOR=16,MAXW=3,HOLD=900,esc=A.esc,shuf=A.shuf,S=null,tmr=null;
 var GES={L:['↩️','Quay trái'],R:['↪️','Quay phải'],C:['👏','Vỗ tay trên đầu'],D:['🙅','Bắt chéo tay']};
 var KEY=['L','R','C','D'];
 function $(id){return document.getElementById(id)}
+/* Đối kháng chơi cùng lúc (2 bạn trước 1 camera, mỗi bạn một câu hỏi riêng) và BOT: 1 Đạt, 2 Khá, 3 Giỏi, 4 Xuất sắc */
+var BS=[null,null],LS=[null,null],RBOTS=[null,[.5,8,13],[.7,6,10],[.9,4,8],[1,4.5,5.5]];
+function rbot(){try{return +localStorage.getItem('rs_bot')||0}catch(e){return 0}}
+function botSelHTML(bot){return '<select id="rsbot" class="btn ghost sm" aria-label="Đối thủ">'+['👤 Không dùng BOT','🤖 BOT Đạt','🤖 BOT Khá','🤖 BOT Giỏi','🤖 BOT Xuất sắc'].map(function(n,i){return '<option value="'+i+'"'+(i==bot?' selected':'')+'>'+n+'</option>'}).join('')+'</select>'}
+document.addEventListener('change',function(e){if(e.target.id!=='rsbot')return;try{localStorage.setItem('rs_bot',e.target.value)}catch(x){}start()});
 function snd(f,a){if(window.SND&&SND[f])SND[f](a)}
 function hyp(a,b){return Math.sqrt(a*a+b*b)}
 
@@ -254,6 +259,7 @@ function gVal(q,g){if(!g)return null;if(q.t=='tf')return g=='L'?'1':g=='R'?'0':n
    hai đội thay nhau trả lời cho phòng của mình; đội nào mở đủ van trước thắng, phòng nào ngập / sai quá 3 câu thì đội đó thua. */
 function start(){
  stop();css();
+ {var _st=A.st;if(_st.mode!='turn'&&(_st.mode=='vs'||rbot()>0))return startSim()}
  var r=A.roster(),st=A.st,turn=st.mode=='turn';
  if(turn?st.sel.length<2:st.sel.length!=1)return alert(turn?'Chế độ 2 đội theo lượt: hãy chọn từ 2 thí sinh trở lên.':'Trò này chơi một người: hãy chọn 1 thí sinh.');
  var P=A.pool().filter(function(q){return q.t=='mc'||q.t=='tf'});
@@ -271,7 +277,7 @@ function start(){
  var scenes=S.rooms.map(function(R){return sceneHTML(R,turn?'':camBox)});
  document.getElementById('app').innerHTML='<div class="rs'+(turn?' rs-turn':'')+'">'
   +'<div class="rs-hud"><button class="btn ghost sm" data-act="rsquit" aria-label="Thoát">✕</button><span class="gname">🌊 Giải cứu thú cưng'+(turn?' · 2 đội':'')+'</span>'
-  +pills
+  +(turn?'':botSelHTML(0))+pills
   +'<button class="btn ghost sm" data-act="snd" aria-label="Bật hoặc tắt âm thanh">'+(window.SND&&!SND.isOn()?'🔇':'🔊')+'</button></div>'
   +'<div class="rs-main">'+(turn?scenes[0]+'<div class="rs-side" id="rsSide">'+camBox+'<div id="rsQ"></div></div>'+scenes[1]:scenes[0]+'<div class="rs-side" id="rsSide"><div id="rsQ"></div></div>')+'</div></div>';
  S.rooms.forEach(function(R){lives(R);render(R);
@@ -288,7 +294,7 @@ function sceneHTML(R,camBox){
  for(i=0;i<VALVES;i++)dr+='<span class="rs-drain" id="rsd'+k+'_'+i+'" style="left:'+(drainX(i)*100)+'%"></span>';
  var help=R.pet=='cat'?'MEO MEO! CỨU EM!':'GÂU GÂU! CỨU EM!';
  return '<div class="rs-scene t'+k+'" id="rsScene'+k+'" style="--lv:'+R.lv+';--floor:'+FLOOR+'%">'
-  +(S.turn?'<span class="rs-team">'+(k?'🔴 PHÒNG ĐỘI ĐỎ':'🔵 PHÒNG ĐỘI XANH')+'</span>':'')
+  +((S.turn||S.sim)?'<span class="rs-team">'+(k?'🔴 PHÒNG ĐỘI ĐỎ':'🔵 PHÒNG ĐỘI XANH')+'</span>':'')
   +'<div class="rs-wall"></div><div class="rs-win"></div>'+'<div class="rs-danger"><span>MỨC NGUY HIỂM</span></div>'
   +'<div class="rs-pipe"></div><div class="rs-stream" id="rsStream'+k+'"></div><div class="rs-splash"></div>'
   +'<div class="rs-man" id="rsMan'+k+'">'+'<i class="pet3"></i>'+'</div><div class="rs-help" id="rsHelp'+k+'">'+help+'</div>'
@@ -320,7 +326,7 @@ function calStart(){
   else{var m2=$('rsCalMsg');if(m2)m2.textContent='Đứng thẳng, nhìn vào màn hình, thấy rõ đầu, vai và hai tay…'}
  });
 }
-function go(){if(!S||S.phase!='cal')return;var o=$('rsOvl');if(o)o.remove();var sc=$('rsScene0');if(sc)sc.classList.remove('cal');var sd=$('rsSide');if(sd)sd.classList.remove('cal');S.phase='play';S.last=Date.now();snd('tap');if(S.turn)S.rooms.forEach(function(R){var e=$('rsScene'+R.k);if(e)e.classList.toggle('cur',R.k==0)});ask()}
+function go(){if(S&&S.sim)return goSim();if(!S||S.phase!='cal')return;var o=$('rsOvl');if(o)o.remove();var sc=$('rsScene0');if(sc)sc.classList.remove('cal');var sd=$('rsSide');if(sd)sd.classList.remove('cal');S.phase='play';S.last=Date.now();snd('tap');if(S.turn)S.rooms.forEach(function(R){var e=$('rsScene'+R.k);if(e)e.classList.toggle('cur',R.k==0)});ask()}
 
 /* ---------- 2 đội: đổi lượt ----------
    Lượt chẵn của Đội Xanh, lượt lẻ của Đội Đỏ; trong đội các bạn lần lượt thay nhau.
@@ -474,6 +480,7 @@ function end(k,ok){
  DTKSACK&&DTKSACK.gcam&&DTKSACK.gcam.stop();clearInterval(tmr);
  var R=S.rooms[k];
  A.setScreen('result');
+ if(S.sim)return endSim(k,ok);
  if(S.turn){
   var wt=ok?k:1-k,why=ok?(k?'Đội Đỏ':'Đội Xanh')+' mở đủ '+VALVES+' van, cứu được '+PETNAME[R.pet]+' trước!':(k?'Phòng Đội Đỏ':'Phòng Đội Xanh')+(R.wrong>MAXW?' đã trả lời sai quá '+MAXW+' câu.':' đã ngập kín.');
   var all=S.T[0].concat(S.T[1]),res=all.map(function(p){var s=S.ps[p.n]||{xp:0,best:0},t=S.T[0].indexOf(p)>=0?0:1;return A.award(p.n,{xp:s.xp+(t==wt?50:0),streak:s.best,badges:t==wt?['rescue']:[]})});
@@ -489,10 +496,131 @@ function end(k,ok){
   +'</section><div class="rewards">'+A.rewardHTML(p.n,p.e,res1)+'</div><div class="cta"><button class="btn big" data-act="start">↻ Chơi lại</button><button class="btn ghost" data-act="menu">Đổi trò chơi</button></div>';
  A.celebrate([res1]);S=null;
 }
+
+/* ===================== ĐỐI KHÁNG CHƠI CÙNG LÚC (2 bạn hoặc 1 bạn + BOT) ===================== */
+function classify2(lm,ar,now,k){B=BS[k];var g=classify(lm,ar);BS[k]=B;LS[k]=LAST;return g}
+function simCss(){if($('rsSimCss'))return;var e=document.createElement('style');e.id='rsSimCss';e.textContent=
+ '.rs-sims{display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:1;min-height:0;overflow:hidden}.rs-pane{min-width:0;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:5px}'
+ +'.rs-sim .rs-q{padding:6px 8px}.rs-sim .rs-q p{font-size:clamp(13px,1.55vw,22px);line-height:1.25}.rs-sim .rs-q small{font-size:11px}.rs-sim .rs-opts{grid-template-columns:1fr;gap:5px}'
+ +'.rs-sim .rs-opt{min-height:0;padding:5px 8px;font-size:clamp(12px,1.3vw,18px);gap:6px}.rs-sim .rs-opt>b{width:24px;height:24px;font-size:14px}.rs-sim .rs-opt>em{font-size:9px;max-width:46px}.rs-sim .rs-opt>em i{font-size:16px}.rs-sim .rs-fb{font-size:12px}'
+ +'.rs-sim .rs-cam::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:rgba(255,255,255,.75);z-index:3;pointer-events:none}.rs-sim select{max-width:150px}';
+ document.head.appendChild(e)}
+function startSim(){
+ simCss();
+ var r=A.roster(),st=A.st,bot=rbot();
+ if(!bot&&st.sel.length!=2)return alert('Đối kháng: hãy chọn đúng 2 thí sinh.');
+ if(bot&&st.sel.length<1)return alert('Hãy chọn thí sinh để đấu với BOT.');
+ var P=A.pool().filter(function(q){return q.t=='mc'||q.t=='tf'});
+ if(P.length<VALVES+MAXW)return alert('Phạm vi này chưa đủ câu trắc nghiệm, đúng/sai. Hãy chọn phạm vi rộng hơn.');
+ var qs=A.unclump(A.fresh(P).slice(0,Math.min(P.length,60)).sort(function(a,b){return a.l-b.l})).map(A.prep);
+ var cam=!!st.rscam&&!!(window.DTKSACK&&DTKSACK.gcam);
+ var room=function(k,pet){return{k:k,pet:pet,lv:8,open:0,wrong:0,burst:0,ok:0,phase:'play',mood:'',mt:0}};
+ S={qs:qs,i:0,n:0,sim:true,bot:bot,turn:false,rooms:[room(0,'dog'),room(1,'cat')],cur:0,xp:0,best:0,stk:0,phase:cam?'cal':'play',cam:cam,lock:true,armed:false,calm:0,hv:null,last:Date.now(),beat:0,ps:{}};
+ S.PL=[r[st.sel[0]],bot?{n:'BOT',e:'🤖'}:r[st.sel[1]]];S.p=S.PL[0];
+ S.rooms.forEach(function(R){R.i=R.k?Math.floor(qs.length/2):0;R.lock=true;R.armed=false;R.calm=0;R.hv=null;R.p=S.PL[R.k];R.bot=!!(bot&&R.k==1)});
+ BS=[null,null];LS=[null,null];B=null;
+ A.setScreen('play');document.body.setAttribute('data-game','rescue');setVh();
+ var camBox=cam?'<div class="gc-box rs-cam" id="rsCam"><video class="gc-bg" playsinline muted autoplay></video><video class="gc-sharp" playsinline muted autoplay aria-hidden="true"></video><canvas></canvas><span class="gc-ges" id="rsGes"></span><div class="gc-msg"></div></div>':'';
+ var pills=S.rooms.map(function(R){var k=R.k;return '<span class="rs-pill t'+k+'" id="rsValves'+k+'">'+(k?'🔴 ':'🔵 ')+'🔧 Van mở: 0/'+VALVES+'</span><span class="rs-pill t'+k+'" id="rsLives'+k+'"></span>'}).join('');
+ var scenes=S.rooms.map(function(R){return sceneHTML(R,'')});
+ document.getElementById('app').innerHTML='<div class="rs rs-turn rs-sim"><div class="rs-hud"><button class="btn ghost sm" data-act="rsquit" aria-label="Thoát">✕</button><span class="gname">🌊 Giải cứu thú cưng · Đối kháng</span>'+botSelHTML(bot)+pills
+  +'<button class="btn ghost sm" data-act="snd" aria-label="Bật hoặc tắt âm thanh">'+(window.SND&&!SND.isOn()?'🔇':'🔊')+'</button></div>'
+  +'<div class="rs-main">'+scenes[0]+'<div class="rs-side" id="rsSide">'+camBox+'<div class="rs-sims"><div id="rsQ0" class="rs-pane"></div><div id="rsQ1" class="rs-pane"></div></div></div>'+scenes[1]+'</div></div>';
+ S.rooms.forEach(function(R){lives(R);render(R);
+  var weak=(navigator.hardwareConcurrency||4)<=4||(navigator.deviceMemory&&navigator.deviceMemory<=4);
+  if(window.DTKWATER&&!(cam&&weak))DTKWATER.mount($('rsScene'+R.k),function(){var o=[];for(var i=0;i<R.open;i++)if(o.indexOf(drainX(i))<0)o.push(drainX(i));return{lv:R.lv,flow:R.flow||0,opens:o}})});
+ if(cam)calSim();else goSim();
+ clearInterval(tmr);tmr=setInterval(tick,100);
+}
+function calSim(){
+ var o=document.createElement('div');o.className='rs-q rs-calbox';o.id='rsOvl';
+ o.innerHTML='<div><h3>📷 Chuẩn bị giải cứu</h3><p>🔵 <b>'+esc(S.PL[0].n)+'</b> đứng nửa <b>trái</b> hình'+(S.bot?', 🤖 BOT thi đấu cùng.':'; 🔴 <b>'+esc(S.PL[1].n)+'</b> đứng nửa <b>phải</b> hình.')+'</p><p><small>Đứng cách camera khoảng 2 m, cạnh nhau, thấy rõ đầu, vai và hai tay. Đứng thẳng, nhìn màn hình.</small></p><p id="rsCalMsg">Đang mở camera…</p><div class="rs-cal"><i id="rsCalBar"></i></div><button class="btn" data-act="rsgo">▶ Bắt đầu giải cứu</button></div>';
+ $('rsSide').appendChild(o);$('rsSide').classList.add('cal');
+ S.calS=[{n:0,acc:null},{n:0,acc:null}];var me=S;
+ DTKSACK.gcam.start($('rsCam'),onGSim,classify2,{two:true}).then(function(ok){
+  if(S!==me)return;
+  if(!ok){S.cam=false;var m=$('rsCalMsg');if(m)m.textContent='Không dùng được camera – chuyển sang chạm màn hình để chọn đáp án.';setTimeout(function(){if(S===me&&S.phase=='cal')goSim()},2200)}
+  else{var m2=$('rsCalMsg');if(m2)m2.textContent='Đứng thẳng, nhìn vào màn hình, thấy rõ đầu, vai và hai tay…'}
+ });
+}
+function goSim(){
+ if(!S||!S.sim||(S.phase!='cal'&&S.phase!='play'))return;
+ var o=$('rsOvl');if(o)o.remove();var sd=$('rsSide');if(sd)sd.classList.remove('cal');
+ S.phase='play';S.last=Date.now();snd('tap');
+ S.rooms.forEach(function(R){R.lock=true;askSim(R)});
+}
+function onGSim(gs,now){
+ if(!S||!S.sim)return;
+ var ge=$('rsGes');if(ge)ge.textContent=(gs[0]?GES[gs[0]][0]:'')+' '+(gs[1]?GES[gs[1]][0]:'');
+ if(S.phase=='cal'){
+  [0,1].forEach(function(k){
+   if(k==1&&S.bot)return;if(BS[k])return;var c=S.calS[k];
+   if(LS[k]&&LS[k].hy!=null){c.n++;if(!c.acc)c.acc={sw:0,y:0,ny:0};c.acc.sw+=LS[k].sw;c.acc.y+=LS[k].my;c.acc.ny+=LS[k].hy;if(c.n>=12)BS[k]={sw:c.acc.sw/c.n,y:c.acc.y/c.n,ny:Math.max(.02,c.acc.ny/c.n),sg:LS[k].sg}}
+  });
+  var bar=$('rsCalBar'),pr=Math.min(S.calS[0].n,S.bot?12:S.calS[1].n)/12;if(bar)bar.style.width=Math.min(100,pr*100)+'%';
+  if(BS[0]&&(S.bot||BS[1])&&!S.goT){S.goT=now;var m=$('rsCalMsg');if(m)m.textContent='✅ Máy đã nhận ra các bạn!';snd('happy');var me=S;setTimeout(function(){if(S===me&&S.phase=='cal')goSim()},1200)}
+  return;
+ }
+ if(S.phase!='play')return;
+ S.rooms.forEach(function(R){
+  if(R.bot||R.lock||R.phase!='play'||!R.q)return;
+  var g=gs[R.k];
+  if(!R.armed){if(!g){if(!R.calm)R.calm=now;if(now-R.calm>400)R.armed=true}else R.calm=0;return}
+  var v=gVal(R.q,g),pane=$('rsQ'+R.k);if(!pane)return;
+  [].forEach.call(pane.querySelectorAll('.rs-opt'),function(b){var on=v!=null&&b.getAttribute('data-v')==v;b.classList.toggle('hold',on);if(!on)b.style.removeProperty('--hp')});
+  if(v==null){R.hv=null;return}
+  if(R.hv!==v){R.hv=v;R.hs=now}
+  var pr=Math.min(1,(now-R.hs)/HOLD),b=pane.querySelector('.rs-opt[data-v="'+v+'"]');if(b)b.style.setProperty('--hp',Math.round(pr*100)+'%');
+  if(pr>=1){R.hv=null;pickSim(R,v)}
+ });
+}
+function askSim(R){
+ if(!S||S.phase!='play'||R.phase!='play')return;
+ var q=R.q=S.qs[R.i%S.qs.length],cam=S.cam&&!R.bot,k=R.k;
+ var em=function(g){return cam?'<em><i>'+GES[g][0]+'</i>'+GES[g][1]+'</em>':''};
+ var at=function(v){return (cam||R.bot)?'':'data-act="rsans" data-k="'+k+'" '};
+ var opts=q.t=='mc'?q.o.map(function(o,i){return '<button class="rs-opt'+(cam?' cam':'')+'" '+at()+'data-v="'+i+'"><b>'+'ABCD'[i]+'</b><span>'+esc(o)+'</span>'+em(KEY[i])+'</button>'}).join('')
+  :'<button class="rs-opt'+(cam?' cam':'')+'" '+at()+'data-v="1"><b>A</b><span>Đúng</span>'+em('L')+'</button><button class="rs-opt'+(cam?' cam':'')+'" '+at()+'data-v="0"><b>B</b><span>Sai</span>'+em('R')+'</button>';
+ $('rsQ'+k).innerHTML='<div class="rs-turnbox t'+k+'" style="padding:3px 6px;font-size:13px">'+(k?'🔴 ':'🔵 ')+AVH(R.p.e)+' '+esc(R.p.n)+'</div><div class="rs-q"><small>Câu '+(R.ok+R.wrong+1)+' · '+esc(q.c)+(q.t=='tf'?' · Đúng hay sai?':'')+'</small><p>'+esc(q.q)+'</p>'+A.qImg(q,'gm')+'</div><div class="rs-opts">'+opts+'</div><div class="rs-fb" id="rsFb'+k+'" role="status">'+(R.bot?'🤖 BOT đang suy nghĩ…':cam?'Giữ động tác khoảng 1 giây để chốt đáp án.':'Chạm vào đáp án em chọn.')+'</div>';
+ if(k==0&&A.sayAuto)A.sayAuto(q);
+ R.lock=false;R.armed=false;R.calm=0;R.hv=null;
+ if(R.bot){var b=RBOTS[S.bot],me=S,i0=R.i;setTimeout(function(){if(S!==me||R.lock||R.i!==i0||S.phase!='play')return;var ok=Math.random()<b[0],v;if(q.t=='mc')v=ok?q.a:(q.a+1+Math.floor(Math.random()*(q.o.length-1)))%q.o.length;else v=(ok===!!q.a)?1:0;pickSim(R,String(v))},(b[1]+Math.random()*(b[2]-b[1]))*1000)}
+}
+function pickSim(R,v){
+ if(!S||!R||R.lock||S.phase!='play'||R.phase!='play')return;
+ if(!R.bot&&window.DTKLIC&&!DTKLIC.use(R.q))return;
+ R.lock=true;var q=R.q,ok=A.judge(q,v),pane=$('rsQ'+R.k),k=R.k,me=S;
+ if(pane)[].forEach.call(pane.querySelectorAll('.rs-opt'),function(b){var i=+b.getAttribute('data-v'),right=q.t=='mc'?i==q.a:(i==1)==q.a;b.classList.remove('hold');if(right)b.classList.add('ok');else if(String(b.getAttribute('data-v'))==String(v))b.classList.add('bad');else b.classList.add('dim');b.disabled=true});
+ var fb=$('rsFb'+k),ps=S.ps[R.p.n]=S.ps[R.p.n]||{xp:0,ok:0,stk:0,best:0};
+ var next=function(ms){setTimeout(function(){if(S===me&&S.phase=='play'&&R.phase=='play'){R.i++;askSim(R)}},ms)};
+ if(ok){
+  R.ok++;ps.stk++;if(ps.stk>ps.best)ps.best=ps.stk;ps.xp+=10+2*q.l;ps.ok++;
+  var vi=R.open++,ve=$('rsv'+k+'_'+vi),de=$('rsd'+k+'_'+vi);if(ve)ve.classList.add('open');if(de)de.classList.add('on');
+  snd('creak',1.3);setTimeout(function(){if(S===me)snd('gurgle')},1350);
+  R.burst-=10;mood(R,'happy',1300);anim(R,'hop');snd('happy');
+  var e=$('rsValves'+k);if(e)e.textContent=(k?'🔴 ':'🔵 ')+'🔧 Van mở: '+R.open+'/'+VALVES;
+  if(fb){fb.className='rs-fb good';fb.innerHTML='✅ Chính xác! Van số '+R.open+' đã mở.'}
+  if(R.open>=VALVES){R.phase='win';S.phase='over';setTimeout(function(){if(S===me)win(R)},900);return}
+  next(1500);
+ }else{
+  R.wrong++;ps.stk=0;R.burst+=7;mood(R,'sad',1800);anim(R,'shake');snd('crash');lives(R);
+  if(fb){fb.className='rs-fb bad';fb.innerHTML='❌ Sai rồi! Đáp án đúng: <b>'+esc(A.ansText(q).replace(/^ĐÚNG$/,'A. Đúng').replace(/^SAI$/,'B. Sai'))+'</b>'}
+  if(R.wrong>MAXW){R.phase='flood';S.phase='over';return}
+  next(q.e?2600:2000);
+ }
+}
+function endSim(k,ok){
+ var w=ok?k:1-k,PL=S.PL,why=ok?(PL[k].n+' mở đủ '+VALVES+' van, cứu được '+PETNAME[S.rooms[k].pet]+' trước!'):('Phòng của '+PL[k].n+(S.rooms[k].wrong>MAXW?' đã trả lời sai quá '+MAXW+' câu.':' đã ngập kín.'));
+ var res=PL.map(function(p,t){if(S.bot&&t==1)return null;var s=S.ps[p.n]||{xp:0,best:0};return A.award(p.n,{xp:s.xp+(t==w?50:0),streak:s.best,badges:t==w?['rescue']:[]})});
+ var tb=function(t){var RR=S.rooms[t];return '<div style="flex:1;min-width:150px"><div style="margin:0 auto 4px">'+petPic(RR.pet,t==w?'happy':'panic',140)+'</div><b style="color:'+(t?'#FF9F9F':'#7FB8FF')+'">'+(t?'🔴 ':'🔵 ')+AVH(PL[t].e)+' '+esc(PL[t].n)+(t==w?' 🏆':'')+'</b><div class="small">Mở '+RR.open+'/'+VALVES+' van · đúng '+RR.ok+' · sai '+RR.wrong+'</div></div>'};
+ var rw=res.map(function(x,i){return x?A.rewardHTML(PL[i].n,PL[i].e,x):''}).join('');
+ document.getElementById('app').innerHTML=A.confetti(30)+'<section class="hero center result win"><h1 class="title sm">🏆 '+AVH(PL[w].e)+' '+esc(PL[w].n)+' THẮNG!</h1><p>'+why+'</p><div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">'+tb(0)+tb(1)+'</div></section><div class="rewards">'+rw+'</div><div class="cta"><button class="btn big" data-act="start">↻ Chơi lại</button><button class="btn ghost" data-act="menu">Đổi trò chơi</button></div>';
+ A.celebrate(res.filter(Boolean));S=null;
+}
 function stop(){clearInterval(tmr);if(S&&window.DTKSACK&&DTKSACK.gcam)DTKSACK.gcam.stop();S=null;B=null}
-function click(a,v){
+function click(a,v,b){
  if(a=='rsgo'){go();return true}
- if(a=='rsans'){pick(v);return true}
+ if(a=='rsans'){if(S&&S.sim){pickSim(S.rooms[+(b&&b.getAttribute('data-k'))||0],v)}else pick(v);return true}
  if(a=='rsquit'){if(confirm('Dừng giải cứu và thoát?')){stop();A.menu()}return true}
  return false;
 }

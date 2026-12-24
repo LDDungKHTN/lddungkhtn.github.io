@@ -952,3 +952,5 @@ body.th-xmas .xmasrow svg{height:clamp(110px,19vw,200px);width:auto;max-width:44
 .sqsim-cam{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);width:clamp(170px,22vw,280px);z-index:6}
 .sqsim-cam::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:rgba(255,255,255,.75);pointer-events:none}
 select#sqbot{max-width:150px}
+
+.pickw{display:inline-flex;align-items:center;gap:2px;margin:2px}.pickw>.x{background:transparent;border:0;color:#ff9fa8;font-size:20px;line-height:1;cursor:pointer;padding:0 6px}

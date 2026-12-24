@@ -396,7 +396,7 @@ function openGrade(g){
  g=gkey(g);var c=GR[g];if(!c)return;
  var go=function(){
   if(c.soon&&!(BANK[g]||[]).length){alert('Câu hỏi '+subjOf(g).name+' lớp '+c.n+' đang được soạn, thầy cô sẽ cập nhật sớm. Bạn hãy chọn lớp khác nhé!');return gradeScreen()}
-  st.g=g;save('dtk_grade',g);st.subj=c.subj;save('dtk_subj',c.subj);st.sel=[];st.scope='0';st.rvp=-1;home();
+  st.g=g;save('dtk_grade',g);st.subj=c.subj;save('dtk_subj',c.subj);st.sel=[];st.scope='0';st.rvp=-1;menu();
  };
  loadGrade(g,go);
 }
@@ -456,6 +456,19 @@ function bangShowNv(){
  DTKBANG.show('num',function(v,k){if(S!==me||S.i!==i||S.lock||S.done[k])return;var inp=$('#nv'+k);if(inp)inp.value=v;nvAns(k)},{halves:true});
 }
 /* ================= SẢNH CHỌN TRÒ CHƠI ================= */
+/* ===== Ghi danh ngay trong Sảnh chờ ===== */
+function regPanel(){
+ return '<section class="panel"><h3>🎤 Ghi danh thí sinh</h3><div class="row"><input id="nm" maxlength="16" placeholder="Tên của bạn" aria-label="Tên của bạn" autocomplete="off"><button class="btn" data-act="reg">Ghi danh</button></div>'
+ +'<div class="avs" role="group" aria-label="Chọn biểu tượng">'+AV.map(function(e){return '<button class="av'+(e==st.av?' on':'')+'" data-act="av" data-v="'+e+'" aria-label="Chọn '+(window.AVNAME?AVNAME(e):e)+'">'+AVH(e)+'</button>'}).join('')+'</div>'
+ +'<p class="muted small">Ghi danh xong, bạn vừa thêm sẽ tự được chọn làm người chơi.</p></section>';
+}
+function tilesRow(){
+ return '<div class="tiles">'
+ +'<button class="tile hot" data-act="room"><span>🌐</span><b>Phòng chơi trực tuyến</b><small>Tạo phòng, mời cả lớp vào bằng mã hoặc QR trên điện thoại, thi cùng lúc.</small></button>'
+ +'<button class="tile" data-act="review"><span>📚</span><b>Ôn tập & luyện tập</b><small>Theo bài, theo chương, có câu nâng cao và lời giải thích.</small></button>'
+ +'<button class="tile" data-act="prof"><span>🏅</span><b>Cấp độ & huy hiệu</b><small>Tích điểm kinh nghiệm, lên cấp, sưu tầm huy hiệu.</small></button>'
+ +'<button class="tile" data-act="lb"><span>🏆</span><b>Bảng vàng</b><small>Điểm cao nhất trên máy này.</small></button></div>';
+}
 function menu(){
  stopAll();setScreen('menu');header();
  var g=GAMES[st.game],r=roster();
@@ -464,9 +477,10 @@ function menu(){
  st.sel=st.sel.filter(function(i){return i<r.length}).slice(0,k);
  if(!st.sel.length&&r.length&&k==1)st.sel=[0];
  var need=g.team?0:(M.min||k),ok=g.team||(M.min?st.sel.length>=M.min:st.sel.length==k);
- app.innerHTML='<div class="bar-top"><button class="btn ghost sm" data-act="home">◀ Thí sinh</button><h2>Sảnh chờ</h2></div>'
+ app.innerHTML='<div class="bar-top"><button class="btn ghost sm" data-act="gradescr">◀ Đổi lớp</button><h2>Sảnh chờ</h2></div>'
  +(window.DTKLIC?DTKLIC.bar():'')
  +ttsBar()
+ +regPanel()
  +'<section class="panel"><h3>① Phạm vi câu hỏi</h3>'+scopeSelect()+'<p class="muted small">Chọn một bài hoặc một chương: mỗi câu 30 giây, có cả câu nâng cao.</p></section>'
  +'<section class="panel"><h3>② Trò chơi</h3><div class="games">'+Object.keys(GAMES).map(function(id){var x=GAMES[id];return '<button class="game'+(id==st.game?' on':'')+'" data-act="game" data-v="'+id+'"><span class="gi">'+x.ico+'</span><b>'+x.name+'</b><small>'+x.d+'</small></button>'}).join('')+'</div></section>'
  +(g.team?'<section class="panel"><h3>③ Cách trả lời</h3><div class="modes two">'
@@ -515,10 +529,10 @@ function menu(){
   +(st.rscam?'<h3>Camera</h3><div class="chips"><button class="chip'+(st.skface=='user'?' on':'')+'" data-act="skface" data-v="user">🤳 Camera trước</button><button class="chip'+(st.skface=='environment'?' on':'')+'" data-act="skface" data-v="environment">📷 Camera sau</button></div><p class="muted small">Đứng cách camera khoảng 2 m, thấy rõ từ đầu đến hông. Lần đầu cần có mạng để tải bộ nhận dạng và cho phép dùng camera. Hình ảnh chỉ xử lí trên máy, không gửi đi đâu.</p>':'')+'</section>':'')
  +(g.team?'':'<section class="panel"><h3>③ Chế độ</h3><div class="modes">'+Object.keys(MODES).map(function(id){var m=MODES[id],dis=g.modes?g.modes.indexOf(id)<0:(id=='turn'||g.solo&&id!='solo');return '<button class="mode'+(id==st.mode?' on':'')+'" data-act="mode" data-v="'+id+'"'+(dis?' disabled':'')+'><b>'+m.ico+' '+m.name+'</b><small>'+m.d+'</small></button>'}).join('')+'</div>'
  +(M.min?'<h3>④ Chọn từ '+M.min+' đến '+k+' thí sinh</h3><p class="muted small">Bạn chọn thứ 1, 3, 5… vào <b style="color:#7FB8FF">Đội Xanh</b>, bạn thứ 2, 4, 6… vào <b style="color:#FF9F9F">Đội Đỏ</b>. Các bạn lần lượt thay nhau ra trước camera.</p>':'<h3>④ Chọn '+need+' thí sinh</h3>')
- +'<div class="chips">'+r.map(function(p,i){var n=st.sel.indexOf(i);return '<button class="chip pick'+(n>=0?' on':'')+'" data-act="pick" data-v="'+i+'">'+(n>=0&&k>1?'<i class="ord"'+(M.min?' style="background:'+(n%2?'#E74C3C':'#3B82F6')+'"':'')+'>'+(n+1)+'</i>':'')+AVH(p.e)+' '+esc(p.n)+'</button>'}).join('')+'</div>'
+ +'<div class="chips">'+r.map(function(p,i){var n=st.sel.indexOf(i);return '<span class="pickw"><button class="chip pick'+(n>=0?' on':'')+'" data-act="pick" data-v="'+i+'">'+(n>=0&&k>1?'<i class="ord"'+(M.min?' style="background:'+(n%2?'#E74C3C':'#3B82F6')+'"':'')+'>'+(n+1)+'</i>':'')+AVH(p.e)+' '+esc(p.n)+'</button><button class="x" data-act="del" data-v="'+i+'" aria-label="Xoá '+esc(p.n)+'">×</button></span>'}).join('')+'</div>'
  +(M.min&&st.sel.length?(function(){var T=teamsOf(st.sel.map(function(i){return r[i]}));return '<p class="small"><b style="color:#7FB8FF">🔵 Đội Xanh:</b> '+(T[0].map(function(p){return esc(p.n)}).join(', ')||'—')+'<br><b style="color:#FF9F9F">🔴 Đội Đỏ:</b> '+(T[1].map(function(p){return esc(p.n)}).join(', ')||'—')+'</p>'})():'')
- +(r.length<need?'<p class="warn">Chế độ này cần '+need+' thí sinh. Hãy ghi danh thêm '+(need-r.length)+' bạn.</p><button class="btn ghost sm" data-act="home">Ghi danh thêm</button>':'')+'</section>')
- +'<div class="cta sticky"><button class="btn big" data-act="start"'+(ok?'':' disabled')+'>'+g.ico+' Bắt đầu '+g.name+'</button></div>';
+ +(r.length<need?'<p class="warn">Chế độ này cần '+need+' thí sinh. Hãy ghi danh thêm '+(need-r.length)+' bạn ở khung "Ghi danh thí sinh" phía trên.</p>':'')+'</section>')
+ +tilesRow()+'<div class="cta sticky"><button class="btn big" data-act="start"'+(ok?'':' disabled')+'>'+g.ico+' Bắt đầu '+g.name+'</button></div>';
  /* Tải sẵn bộ nhận dạng động tác ngay ở màn hình chuẩn bị, để vào trận là dùng được luôn */
  if(((g.team&&st.skcam)||(st.game=='mil'&&st.milcam)||(st.game=='rescue'&&st.rscam)||(st.game=='fruit'&&st.frcam)||(st.game=='space'&&st.spcam)||(st.game=='gold'&&st.gdcam)||(st.game=='squid'&&st.sqcam))&&window.DTKSACK&&DTKSACK.preload)DTKSACK.preload();
 }
@@ -1379,10 +1393,13 @@ document.addEventListener('click',function(e){
  case 'av':st.av=v;$$('.av').forEach(function(x){x.classList.toggle('on',x===b)});break;
  case 'reg':var inp=$('#nm'),n=inp.value.trim().replace(/\s+/g,' '),r=roster();if(!n)return inp.focus();
   if(r.some(function(p){return p.n.toLowerCase()==n.toLowerCase()}))return alert('Tên này đã có. Hãy thêm họ hoặc số để phân biệt.');
-  if(r.length>=16)return alert('Tối đa 16 thí sinh trên một máy.');r.push({n:n,e:st.av});setRoster(r);snd('tap');home();setTimeout(function(){var x=$('#nm');if(x&&!('ontouchstart' in window))x.focus()},0);break;
- case 'del':var r2=roster(),p=r2[+v];if(p&&confirm('Xoá thí sinh '+p.n+'? Điểm kinh nghiệm của bạn ấy vẫn được giữ.')){r2.splice(+v,1);setRoster(r2);st.sel=[];st.rvp=-1;home()}break;
+  if(r.length>=16)return alert('Tối đa 16 thí sinh trên một máy.');r.push({n:n,e:st.av});setRoster(r);snd('tap');
+  {var ni=r.length-1,kk=(MODES[st.mode]||MODES.solo).k;if(kk==1)st.sel=[ni];else if(st.sel.length<kk)st.sel.push(ni);else st.sel[st.sel.length-1]=ni}
+  menu();setTimeout(function(){var x=$('#nm');if(x&&!('ontouchstart' in window))x.focus()},0);break;
+ case 'del':var r2=roster(),p=r2[+v];if(p&&confirm('Xoá thí sinh '+p.n+'? Điểm kinh nghiệm của bạn ấy vẫn được giữ.')){r2.splice(+v,1);setRoster(r2);st.sel=[];st.rvp=-1;menu()}break;
  case 'ttstv':if(window.DTKTTS){var tvOn=!DTKTTS.on();DTKTTS.set(tvOn);if(window.SND&&SND.ctx)SND.ctx();if(!tvOn&&window.DTKSAY)DTKSAY.stop();menu()}break;
- case 'home':S=null;home();break;
+ case 'home':S=null;menu();break;
+ case 'gradescr':S=null;gradeScreen();break;
  case 'menu':S=null;menu();break;
  case 'mode':st.mode=v;st.sel=st.sel.slice(0,MODES[v].k);menu();break;
  case 'game':st.game=v;snd('tap');menu();break;

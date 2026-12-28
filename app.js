@@ -634,7 +634,7 @@ function menu(){
  +ttsBar()
  +regPanel()
  +'<section class="panel"><h3>① Phạm vi câu hỏi</h3>'+scopeSelect()+'<p class="muted small">Chọn một bài hoặc một chương: mỗi câu 30 giây, có cả câu nâng cao.</p></section>'
- +' <section class="panel"><h3>② Trò chơi</h3><div class="games">'+Object.keys(GAMES).map(function(id){var x=GAMES[id],miss=(id=='sack'&&!window.DTKSACK)||(id=='space'&&!window.DTKSPACE)||(id=='kungfu')||(id=='rescue'&&!window.DTKRESCUE);var tag=id=='rescue'&&miss?'<small style="color:#ffd95a">⚠ Thiếu bản 3D — chơi được Bản 16-bit</small>':miss?'<small style="color:#ff9fa8">⚠ Chưa có tệp trong bản nhập</small>':'';return '<button class="game'+(id==st.game?' on':'')+'" data-act="game" data-v="'+id+'"'+(miss&&id!='rescue'?' style="opacity:.7"':'')+'><span class="gi">'+x.ico+'</span><b>'+x.name+'</b><small>'+x.d+'</small>'+tag+'</button>'}).join('')+'</div></section>'
+ +'<section class="panel"><h3>② Trò chơi</h3><div class="games">'+Object.keys(GAMES).map(function(id){var x=GAMES[id];return '<button class="game'+(id==st.game?' on':'')+'" data-act="game" data-v="'+id+'"><span class="gi">'+x.ico+'</span><b>'+x.name+'</b><small>'+x.d+'</small></button>'}).join('')+'</div></section>'
  +(g.team?'<section class="panel"><h3>③ Cách trả lời</h3><div class="modes two">'
   +'<button class="mode'+(st.skcam?'':' on')+'" data-act="skcam" data-v="0"><b>👆 Chạm màn hình</b><small>Mỗi đội bấm vào đáp án ở khung của đội mình.</small></button>'
   +'<button class="mode'+(st.skcam?' on':'')+'" data-act="skcam" data-v="1"><b>📷 Động tác qua camera</b><small>Đứng trước camera: Đội Xanh bên trái, Đội Đỏ bên phải. A quay người sang trái · B quay người sang phải · C đưa hai tay lên cao vỗ tay · D bắt chéo tay chữ X. Đúng: quay trái · Sai: quay phải.</small></button></div>'
@@ -815,14 +815,11 @@ function kfStart(src){
 /* Giải cứu thú cưng, Vượt cầu: chọn bản 3D hoặc bản 16-bit chơi cùng lúc (máy yếu) */
 var ver3d=false;
 function verPick(){
-  var no3d=st.game=='rescue'&&!window.DTKRESCUE;
   var o=document.createElement('div');o.id='verpick';
   o.style.cssText='position:fixed;inset:0;z-index:9500;background:rgba(10,8,40,.94);display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;padding:20px;text-align:center';
-  o.innerHTML='<h2>Chọn phiên bản</h2>'
-   +(no3d?'<button class="btn ghost" disabled>🧊 Bản 3D (chưa có rescue.js trong bản nhập)</button>':'<button class="btn big">🧊 Bản 3D</button>')
-   +'<button class="btn big">👾 Bản 16-bit – chơi cùng lúc (máy yếu)</button><button class="btn ghost">Huỷ</button>';
+  o.innerHTML='<h2>Chọn phiên bản</h2><button class="btn big">🧊 Bản 3D</button><button class="btn big">👾 Bản 16-bit – chơi cùng lúc (máy yếu)</button><button class="btn ghost">Huỷ</button>';
   var b=o.querySelectorAll('button');
-  if(!no3d)b[0].onclick=function(){o.remove();var m=st.mode;ver3d=true;try{start()}finally{ver3d=false;st.mode=m}};
+  b[0].onclick=function(){o.remove();var m=st.mode;ver3d=true;try{start()}finally{ver3d=false;st.mode=m}};
   b[1].onclick=function(){o.remove();duelStart()};
   b[2].onclick=function(){o.remove()};
   document.body.appendChild(o);
@@ -835,12 +832,12 @@ function start(){
   if((st.game=='rescue'||st.game=='squid')&&!ver3d)return verPick();
  var g=GAMES[st.game];
  if(window.DTKLIC)DTKLIC.reset();   /* bản quyền: mỗi lần vào trò chơi được thử lại vài câu */
- if(g.team)return window.DTKSACK?DTKSACK.start():dtkAlert('Trò Nhảy bao bố chưa có tệp sack.js trong bản nhập hiện tại. Hãy chọn Vượt cầu sinh tồn, Giải mã con số, Hứng hoa quả hoặc Đào vàng tri thức để chơi đối kháng.');
- if(st.game=='kungfu')return dtkAlert('Trò Kungfu tri thức chưa có tệp kungfu.html trong bản nhập hiện tại.');
+ if(g.team)return window.DTKSACK?DTKSACK.start():dtkAlert('Không tìm thấy tệp sack.js của trò Nhảy bao bố.');
+ if(st.game=='kungfu')return kfStart();
  if(st.game=='squid')return sqStart();
- if(st.game=='rescue')return window.DTKRESCUE?DTKRESCUE.start():dtkAlert('Bản 3D của Giải cứu thú cưng chưa có tệp rescue.js trong bản nhập hiện tại. Bạn hãy chọn Bản 16-bit để chơi nhé!');
+ if(st.game=='rescue')return window.DTKRESCUE?DTKRESCUE.start():dtkAlert('Không tìm thấy tệp rescue.js (Bản 3D). Hãy chọn Bản 16-bit để chơi.');
  if(st.game=='fruit')return window.DTKFRUIT?DTKFRUIT.start():null;
- if(st.game=='space')return window.DTKSPACE?DTKSPACE.start():dtkAlert('Trò Bảo vệ Trái Đất chưa có tệp space.js trong bản nhập hiện tại.');
+ if(st.game=='space')return window.DTKSPACE?DTKSPACE.start():dtkAlert('Không tìm thấy tệp space.js của trò Bảo vệ Trái Đất.');
  if(st.game=='gold')return window.DTKGOLD?DTKGOLD.start():null;
  if(st.game=='num'&&st.mode=='vs')return nvStart();
  var r=roster(),si=scopeInfo(),P=gamePool(),pick=g.pick,n=g.n,time=g.time;

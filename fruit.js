@@ -151,9 +151,9 @@ function css(){var o=$('frCss');if(o)o.remove();var s=document.createElement('st
 function start(){
  stop();css();
  var r=A.roster(),st=A.st,turn=st.mode=='turn',bot=turn?0:fbot(),vs=st.mode=='vs'||!!bot,need=vs&&!bot?2:1;
- if(turn?st.sel.length<2:bot?!st.sel.length:st.sel.length!=need)return (window.DTKALERT||alert)(turn?'Chế độ 2 đội theo lượt: hãy chọn từ 2 thí sinh trở lên.':vs?'Chế độ đối kháng: hãy chọn 2 thí sinh.':'Hãy chọn 1 thí sinh.');
+ if(turn?st.sel.length<2:bot?!st.sel.length:st.sel.length!=need)return alert(turn?'Chế độ 2 đội theo lượt: hãy chọn từ 2 thí sinh trở lên.':vs?'Chế độ đối kháng: hãy chọn 2 thí sinh.':'Hãy chọn 1 thí sinh.');
  var P=A.pool().filter(function(q){return q.t=='mc'||q.t=='tf'});
- if(P.length<N)return (window.DTKALERT||alert)('Phạm vi này chưa đủ '+N+' câu trắc nghiệm, đúng/sai. Hãy chọn phạm vi rộng hơn.');
+ if(P.length<N)return alert('Phạm vi này chưa đủ '+N+' câu trắc nghiệm, đúng/sai. Hãy chọn phạm vi rộng hơn.');
  var byL=function(a,b){return a.l-b.l},qs,qs2=null;
  /* 2 đội theo lượt: chơi đến khi một đội đủ 10 quả – lấy sẵn nhiều câu (tối đa 60), hết thì quay lại từ đầu */
  if(turn)qs=A.fresh(P).slice(0,60).map(A.prep);
@@ -162,7 +162,7 @@ function start(){
   /* Đối kháng: mỗi phe một bộ câu hỏi KHÁC NHAU nhưng từng cặp câu cùng cấp độ (và cùng dạng nếu được), để không nhìn bài nhau.
      Bỏ câu "nghe – chọn từ" vì hai phe nghe hai từ khác nhau cùng lúc sẽ lẫn. */
   var F=A.fresh(P.filter(function(q){return !q.lis}));
-  if(F.length<2*N)return (window.DTKALERT||alert)('Phạm vi này chưa đủ '+(2*N)+' câu cho hai phe. Hãy chọn phạm vi rộng hơn.');
+  if(F.length<2*N)return alert('Phạm vi này chưa đủ '+(2*N)+' câu cho hai phe. Hãy chọn phạm vi rộng hơn.');
   var a=F.slice(0,N).sort(byL),used={},rest=F.slice(N);
   a.forEach(function(q){used[F.indexOf(q)]=1});
   var b=a.map(function(q){

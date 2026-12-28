@@ -104,10 +104,10 @@ function css(){var o=$('gmCss');if(o)o.remove();var s=document.createElement('st
 function start(){
  stop();css();
  var r=A.roster(),st=A.st,bot=gbot(),vs=st.mode=='vs'||!!bot,need=vs&&!bot?2:1;
- if(bot?!st.sel.length:st.sel.length!=need)return (window.DTKALERT||alert)(vs?'Chế độ đối kháng: hãy chọn 2 thí sinh.':'Hãy chọn 1 thí sinh.');
+ if(bot?!st.sel.length:st.sel.length!=need)return alert(vs?'Chế độ đối kháng: hãy chọn 2 thí sinh.':'Hãy chọn 1 thí sinh.');
  /* Lấy cả câu Nâng cao (4 sao) để có kim cương */
  var si=A.scopeInfo&&A.scopeInfo(),all=A.bank(),P=(si?all.filter(si.f):all).filter(function(q){return (q.t=='mc'&&q.o&&q.o.length>=2)||q.t=='tf'});
- if(P.length<12)return (window.DTKALERT||alert)('Phạm vi này chưa đủ câu trắc nghiệm, đúng/sai. Hãy chọn phạm vi rộng hơn.');
+ if(P.length<12)return alert('Phạm vi này chưa đủ câu trắc nghiệm, đúng/sai. Hãy chọn phạm vi rộng hơn.');
  var qs=A.unclump(A.fresh(P).slice(0,MAXQ)).map(A.prep);
  var cam=!!st.gdcam&&!!(window.DTKSACK&&DTKSACK.gcam);
  var mk=function(k){return{k:k,p:bot&&k?{n:'BOT',e:'🤖'}:r[st.sel[k]],score:0,gold:0,dia:0,stone:0,xp:0,stk:0,best:0,ph:Math.random()*6,ang:0,state:'swing',len:0,item:null,got:false,seen:0,dyn:DYN}};

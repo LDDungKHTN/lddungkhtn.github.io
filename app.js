@@ -245,6 +245,18 @@ var app=document.getElementById('app');
 function $(s){return document.querySelector(s)}
 function $$(s){return [].slice.call(document.querySelectorAll(s))}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+/* Hộp thông báo trong trang – hoạt động ổn định cả trong iframe chặn window.alert() */
+function dtkAlert(msg){
+ var old=document.getElementById('dtkalert');if(old)old.remove();
+ var o=document.createElement('div');o.id='dtkalert';o.setAttribute('role','alertdialog');o.setAttribute('aria-modal','true');
+ o.style.cssText='position:fixed;inset:0;z-index:9900;background:rgba(8,4,30,.78);display:grid;place-items:center;padding:18px;backdrop-filter:blur(4px)';
+ o.innerHTML='<div style="max-width:440px;width:100%;background:#1B1460;border:2px solid #FFC93C;border-radius:20px;padding:22px 20px;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.55)"><p style="margin:0 0 16px;font-size:16px;line-height:1.5;color:#F6F3FF">'+esc(msg)+'</p><button type="button" class="btn big" style="min-width:120px">Đã hiểu</button></div>';
+ var close=function(){o.remove()};
+ o.querySelector('button').onclick=close;
+ o.onclick=function(e){if(e.target===o)close()};
+ document.body.appendChild(o);
+}
+window.DTKALERT=dtkAlert;
 function load(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
@@ -532,7 +544,7 @@ function gradeScreen(){
 function openGrade(g){
  g=gkey(g);var c=GR[g];if(!c)return;
  var go=function(){
-  if(c.soon&&!(BANK[g]||[]).length){alert('Câu hỏi '+subjOf(g).name+' lớp '+c.n+' đang được soạn, thầy cô sẽ cập nhật sớm. Bạn hãy chọn lớp khác nhé!');return gradeScreen()}
+  if(c.soon&&!(BANK[g]||[]).length){dtkAlert('Câu hỏi '+subjOf(g).name+' lớp '+c.n+' đang được soạn, thầy cô sẽ cập nhật sớm. Bạn hãy chọn lớp khác nhé!');return gradeScreen()}
   st.g=g;save('dtk_grade',g);st.subj=c.subj;save('dtk_subj',c.subj);st.sel=[];st.scope='0';st.rvp=-1;menu();
  };
  loadGrade(g,go);
@@ -622,7 +634,7 @@ function menu(){
  +ttsBar()
  +regPanel()
  +'<section class="panel"><h3>① Phạm vi câu hỏi</h3>'+scopeSelect()+'<p class="muted small">Chọn một bài hoặc một chương: mỗi câu 30 giây, có cả câu nâng cao.</p></section>'
- +'<section class="panel"><h3>② Trò chơi</h3><div class="games">'+Object.keys(GAMES).map(function(id){var x=GAMES[id];return '<button class="game'+(id==st.game?' on':'')+'" data-act="game" data-v="'+id+'"><span class="gi">'+x.ico+'</span><b>'+x.name+'</b><small>'+x.d+'</small></button>'}).join('')+'</div></section>'
+ +' <section class="panel"><h3>② Trò chơi</h3><div class="games">'+Object.keys(GAMES).map(function(id){var x=GAMES[id],miss=(id=='sack'&&!window.DTKSACK)||(id=='space'&&!window.DTKSPACE)||(id=='kungfu')||(id=='rescue'&&!window.DTKRESCUE);var tag=id=='rescue'&&miss?'<small style="color:#ffd95a">⚠ Thiếu bản 3D — chơi được Bản 16-bit</small>':miss?'<small style="color:#ff9fa8">⚠ Chưa có tệp trong bản nhập</small>':'';return '<button class="game'+(id==st.game?' on':'')+'" data-act="game" data-v="'+id+'"'+(miss&&id!='rescue'?' style="opacity:.7"':'')+'><span class="gi">'+x.ico+'</span><b>'+x.name+'</b><small>'+x.d+'</small>'+tag+'</button>'}).join('')+'</div></section>'
  +(g.team?'<section class="panel"><h3>③ Cách trả lời</h3><div class="modes two">'
   +'<button class="mode'+(st.skcam?'':' on')+'" data-act="skcam" data-v="0"><b>👆 Chạm màn hình</b><small>Mỗi đội bấm vào đáp án ở khung của đội mình.</small></button>'
   +'<button class="mode'+(st.skcam?' on':'')+'" data-act="skcam" data-v="1"><b>📷 Động tác qua camera</b><small>Đứng trước camera: Đội Xanh bên trái, Đội Đỏ bên phải. A quay người sang trái · B quay người sang phải · C đưa hai tay lên cao vỗ tay · D bắt chéo tay chữ X. Đúng: quay trái · Sai: quay phải.</small></button></div>'
@@ -791,48 +803,51 @@ function qClass(q){var L=q.q.length+(q.o?q.o.join('').length/2:0);return L>190?'
 
 /* ================= TRÒ CHƠI KIỂU TRUYỀN HÌNH (mil, flash, num) ================= */
 /* Kungfu tri thức: chạy trong khung phủ kín ứng dụng, dùng câu hỏi của phạm vi đã chọn */
-function kfStart(){
+function kfStart(src){
   var pool=gamePool().filter(function(q){return q.t=='mc'||q.t=='tf'}),r=roster();
-  if(!pool.length)return alert('Phạm vi này chưa có câu trắc nghiệm.');
+  if(!pool.length)return dtkAlert('Phạm vi này chưa có câu trắc nghiệm.');
   kfStop();
   window.KF={qs:pool,pvp:st.sel.length==2,names:st.sel.map(function(i){return r[i]?r[i].n:''}),
     use:function(q){return !window.DTKLIC||DTKLIC.use(q)},quit:function(){kfStop();menu()}};
-  var f=document.createElement('iframe');f.id='kfframe';f.allow='camera';f.src='kungfu.html?v='+Date.now(); /* luôn lấy bản mới nhất */
+  var f=document.createElement('iframe');f.id='kfframe';f.allow='camera';f.src=src||('kungfu.html?v='+Date.now()); /* luôn lấy bản mới nhất */
   f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9000';document.body.appendChild(f);
 }
 /* Giải cứu thú cưng, Vượt cầu: chọn bản 3D hoặc bản 16-bit chơi cùng lúc (máy yếu) */
 var ver3d=false;
 function verPick(){
+  var no3d=st.game=='rescue'&&!window.DTKRESCUE;
   var o=document.createElement('div');o.id='verpick';
-  o.style.cssText='position:fixed;inset:0;z-index:9500;background:rgba(10,8,40,.94);display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center';
-  o.innerHTML='<h2>Chọn phiên bản</h2><button class="btn big">🧊 Bản 3D'+''+'</button><button class="btn big">👾 Bản 16-bit – chơi cùng lúc (máy yếu)</button><button class="btn ghost">Huỷ</button>';
+  o.style.cssText='position:fixed;inset:0;z-index:9500;background:rgba(10,8,40,.94);display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;padding:20px;text-align:center';
+  o.innerHTML='<h2>Chọn phiên bản</h2>'
+   +(no3d?'<button class="btn ghost" disabled>🧊 Bản 3D (chưa có rescue.js trong bản nhập)</button>':'<button class="btn big">🧊 Bản 3D</button>')
+   +'<button class="btn big">👾 Bản 16-bit – chơi cùng lúc (máy yếu)</button><button class="btn ghost">Huỷ</button>';
   var b=o.querySelectorAll('button');
-  b[0].onclick=function(){o.remove();var m=st.mode;ver3d=true;try{start()}finally{ver3d=false;st.mode=m}};
+  if(!no3d)b[0].onclick=function(){o.remove();var m=st.mode;ver3d=true;try{start()}finally{ver3d=false;st.mode=m}};
   b[1].onclick=function(){o.remove();duelStart()};
   b[2].onclick=function(){o.remove()};
   document.body.appendChild(o);
 }
 function duelStart(){
-  var g=st.game;kfStart();var f=document.getElementById('kfframe');if(!f)return;
-  KF.pvp=st.sel.length>=2;f.src='duel16.html?g='+g+'&v='+Date.now();
+  var g=st.game;kfStart('duel16.html?g='+g+'&v='+Date.now());
+  if(window.KF)KF.pvp=st.sel.length>=2||st.mode=='vs';
 }
 function start(){
   if((st.game=='rescue'||st.game=='squid')&&!ver3d)return verPick();
  var g=GAMES[st.game];
  if(window.DTKLIC)DTKLIC.reset();   /* bản quyền: mỗi lần vào trò chơi được thử lại vài câu */
- if(g.team)return window.DTKSACK?DTKSACK.start():null;
- if(st.game=='kungfu')return kfStart();
+ if(g.team)return window.DTKSACK?DTKSACK.start():dtkAlert('Trò Nhảy bao bố chưa có tệp sack.js trong bản nhập hiện tại. Hãy chọn Vượt cầu sinh tồn, Giải mã con số, Hứng hoa quả hoặc Đào vàng tri thức để chơi đối kháng.');
+ if(st.game=='kungfu')return dtkAlert('Trò Kungfu tri thức chưa có tệp kungfu.html trong bản nhập hiện tại.');
  if(st.game=='squid')return sqStart();
- if(st.game=='rescue')return window.DTKRESCUE?DTKRESCUE.start():null;
+ if(st.game=='rescue')return window.DTKRESCUE?DTKRESCUE.start():dtkAlert('Bản 3D của Giải cứu thú cưng chưa có tệp rescue.js trong bản nhập hiện tại. Bạn hãy chọn Bản 16-bit để chơi nhé!');
  if(st.game=='fruit')return window.DTKFRUIT?DTKFRUIT.start():null;
- if(st.game=='space')return window.DTKSPACE?DTKSPACE.start():null;
+ if(st.game=='space')return window.DTKSPACE?DTKSPACE.start():dtkAlert('Trò Bảo vệ Trái Đất chưa có tệp space.js trong bản nhập hiện tại.');
  if(st.game=='gold')return window.DTKGOLD?DTKGOLD.start():null;
  if(st.game=='num'&&st.mode=='vs')return nvStart();
  var r=roster(),si=scopeInfo(),P=gamePool(),pick=g.pick,n=g.n,time=g.time;
  var typed=P.filter(function(q){return pick.indexOf(q.t)>=0});
  if(si){if(typed.length<5){pick=['mc','tf','num'];typed=P}n=Math.min(10,typed.length);time=30}
  else if(typed.length<n)n=typed.length;
- if(!n)return alert('Phạm vi này chưa có câu hỏi phù hợp. Hãy chọn phạm vi khác.');
+ if(!n)return dtkAlert('Phạm vi này chưa có câu hỏi phù hợp. Hãy chọn phạm vi khác.');
  var qs=pickQs(typed,n),used={};qs.forEach(function(q){used[q.q]=1});
  S={id:st.game,g:{ico:g.ico,name:g.name,time:time},qs:qs,spare:shuf(typed.filter(function(q){return !used[q.q]})),i:0,
   P:st.sel.map(function(i){return r[i]}),sc:st.sel.map(function(){return 0}),ok:st.sel.map(function(){return 0}),stk:st.sel.map(function(){return 0}),best:st.sel.map(function(){return 0}),
@@ -849,7 +864,7 @@ function nvStart(){
  var typed=P.filter(function(q){return q.t=='num'});
  if(si&&typed.length<6)typed=P;
  var rounds=Math.min(si?6:g.n,Math.floor(typed.length/2));
- if(rounds<1)return alert('Phạm vi này chưa có đủ câu hỏi phù hợp. Hãy chọn phạm vi khác.');
+ if(rounds<1)return dtkAlert('Phạm vi này chưa có đủ câu hỏi phù hợp. Hãy chọn phạm vi khác.');
  var qs=fresh(typed).slice(0,rounds*2).sort(function(a,b){return a.l-b.l||a.b-b.b}).map(prep),pairs=[];
  for(var i=0;i<rounds;i++){var a=qs[2*i],b=qs[2*i+1];pairs.push(Math.random()<.5?[a,b]:[b,a])}
  S={id:'num',split:true,g:{ico:g.ico,name:g.name,time:nvTime(g)},qs:pairs,i:0,
@@ -1104,12 +1119,12 @@ function lbScreen(){
 /* ================= VƯỢT CẦU SINH TỒN ================= */
 var Q=null,qt=null;
 /* Cầu kính dựng đứng: đi từ dưới (Xuất phát) lên trên (Đích). Mỗi tầng là một hàng gạch kính mang đáp án. */
-function sqStart(){
- if(st.mode!='turn'&&(st.mode=='vs'||sqBotLv()>0))return sqSimStart();
+function sqStart(keepBot){
+ if(st.mode!='turn'&&(st.mode=='vs'||sqBotLv()>0))return sqSimStart(keepBot);
  var r=roster(),turn=st.mode=='turn';
- if(turn?st.sel.length<2:st.sel.length!=1)return alert(turn?'Chế độ 2 đội theo lượt: hãy chọn từ 2 thí sinh trở lên.':'Trò này chơi một người: hãy chọn 1 thí sinh.');
+ if(turn?st.sel.length<2:st.sel.length!=1)return dtkAlert(turn?'Chế độ 2 đội theo lượt: hãy chọn từ 2 thí sinh trở lên.':'Trò này chơi một người: hãy chọn 1 thí sinh.');
  var P=gamePool().filter(function(q){return q.t=='mc'||q.t=='tf'});
- if(P.length<4)return alert('Phạm vi này chưa đủ câu trắc nghiệm cho trò chơi. Hãy chọn phạm vi rộng hơn.');
+ if(P.length<4)return dtkAlert('Phạm vi này chưa đủ câu trắc nghiệm cho trò chơi. Hãy chọn phạm vi rộng hơn.');
  /* 2 đội theo lượt: cầu dài 20 tầng, hai đội thay nhau nhảy, đội nào trả lời sai trước sẽ thua */
  var n=turn?Math.min(P.length,20):Math.min(P.length,8+Math.floor(Math.random()*3));
  var cam=!!st.sqcam&&!!(window.DTKSACK&&DTKSACK.gcam);
@@ -1299,7 +1314,7 @@ window.addEventListener('resize',function(){if(Q&&$('#sqv')){document.documentEl
 var SQSIM=null,SQBOTS=[null,[.5,8,13],[.7,6,10],[.9,4,8],[1,4.5,5.5]];
 function sqBotLv(){try{return +localStorage.getItem('sq_bot')||0}catch(e){return 0}}
 function sqBotSel(b){return '<select id="sqbot" class="btn ghost sm" aria-label="Đối thủ">'+['👤 Không dùng BOT','🤖 BOT Đạt','🤖 BOT Khá','🤖 BOT Giỏi','🤖 BOT Xuất sắc'].map(function(n,i){return '<option value="'+i+'"'+(i==b?' selected':'')+'>'+n+'</option>'}).join('')+'</select>'}
-document.addEventListener('change',function(e){if(e.target.id!=='sqbot')return;try{localStorage.setItem('sq_bot',e.target.value)}catch(x){}sqStart()});
+document.addEventListener('change',function(e){if(e.target.id!=='sqbot')return;try{localStorage.setItem('sq_bot',e.target.value)}catch(x){}sqStart(true)});
 function sqSide(root,K,bot){
  var Q=null,R1=function(s){return root.querySelector(s)},RA=function(s){return [].slice.call(root.querySelectorAll(s))};
 function sqRow(k){
@@ -1433,12 +1448,13 @@ function sqFall(){
  }
  return{init:init,ask:ask,pick:pick,gesture:gesture,Q:function(){return Q},size:function(){if(Q&&R1('#sqv')){sqSize();sqFitText();sqShift(Q.i+(Q.lock?0:1),false);var a=R1('#sqav');if(a&&!a.classList.contains('sink'))sqAvTo(sqStand(),false)}}};
 }
-function sqSimStart(){
- var r=roster(),bot=sqBotLv();
- if(!bot&&st.sel.length!=2)return alert('Đối kháng: hãy chọn đúng 2 thí sinh.');
- if(bot&&st.sel.length<1)return alert('Hãy chọn thí sinh để đấu với BOT.');
+function sqSimStart(keepBot){
+ var r=roster(),bot=(!keepBot&&st.mode=='vs'&&st.sel.length==2)?0:sqBotLv();
+ if(!keepBot&&st.mode=='vs'&&st.sel.length==2){try{localStorage.setItem('sq_bot','0')}catch(e){}}
+ if(!bot&&st.sel.length!=2)return dtkAlert('Đối kháng: hãy chọn đúng 2 thí sinh.');
+ if(bot&&st.sel.length<1)return dtkAlert('Hãy chọn thí sinh để đấu với BOT.');
  var P=gamePool().filter(function(q){return q.t=='mc'||q.t=='tf'});
- if(P.length<12)return alert('Phạm vi này chưa đủ câu trắc nghiệm cho trò chơi. Hãy chọn phạm vi rộng hơn.');
+ if(P.length<12)return dtkAlert('Phạm vi này chưa đủ câu trắc nghiệm cho trò chơi. Hãy chọn phạm vi rộng hơn.');
  sqSimStop();
  var half=P.length>>1,n=Math.min(half,10),Pa=shuf(P.slice()),A1=Pa.slice(0,half),A2=Pa.slice(half);
  var cam=!!st.sqcam&&!!(window.DTKSACK&&DTKSACK.gcam&&DTKSACK.gcam.body);
@@ -1532,8 +1548,8 @@ document.addEventListener('click',function(e){
  case 'theme':st.theme=v;save('dtk_theme',v);snd('tap');{var sc=document.body.getAttribute('data-scr');if(sc=='menu')menu();else if(sc=='grade')gradeScreen();else if(sc=='home')home();else levelScreen()}break;
  case 'av':st.av=v;$$('.av').forEach(function(x){x.classList.toggle('on',x===b)});break;
  case 'reg':var inp=$('#nm'),n=inp.value.trim().replace(/\s+/g,' '),r=roster();if(!n)return inp.focus();
-  if(r.some(function(p){return p.n.toLowerCase()==n.toLowerCase()}))return alert('Tên này đã có. Hãy thêm họ hoặc số để phân biệt.');
-  if(r.length>=16)return alert('Tối đa 16 thí sinh trên một máy.');r.push({n:n,e:st.av});setRoster(r);snd('tap');
+  if(r.some(function(p){return p.n.toLowerCase()==n.toLowerCase()}))return dtkAlert('Tên này đã có. Hãy thêm họ hoặc số để phân biệt.');
+  if(r.length>=16)return dtkAlert('Tối đa 16 thí sinh trên một máy.');r.push({n:n,e:st.av});setRoster(r);snd('tap');
   {var ni=r.length-1,kk=(MODES[st.mode]||MODES.solo).k;if(kk==1)st.sel=[ni];else if(st.sel.length<kk)st.sel.push(ni);else st.sel[st.sel.length-1]=ni}
   menu();setTimeout(function(){var x=$('#nm');if(x&&!('ontouchstart' in window))x.focus()},0);break;
  case 'del':var r2=roster(),p=r2[+v];if(p&&confirm('Xoá thí sinh '+p.n+'? Điểm kinh nghiệm của bạn ấy vẫn được giữ.')){r2.splice(+v,1);setRoster(r2);st.sel=[];st.rvp=-1;menu()}break;
@@ -1541,7 +1557,7 @@ document.addEventListener('click',function(e){
  case 'home':S=null;menu();break;
  case 'gradescr':S=null;gradeScreen();break;
  case 'menu':S=null;menu();break;
- case 'mode':st.mode=v;st.sel=st.sel.slice(0,MODES[v].k);menu();break;
+ case 'mode':st.mode=v;if(v=='vs'){try{localStorage.setItem('sq_bot','0');localStorage.setItem('fr_bot','0');localStorage.setItem('gd_bot','0')}catch(e){}}st.sel=st.sel.slice(0,MODES[v].k);menu();break;
  case 'game':st.game=v;snd('tap');menu();break;
  case 'milcam':st.milcam=v=='1';save('dtk_milcam',st.milcam);if(st.milcam){st.bang=false;save('dtk_bang',false)}menu();break;
  case 'bang':st.bang=v=='1';save('dtk_bang',st.bang);if(st.bang&&st.milcam){st.milcam=false;save('dtk_milcam',false)}menu();break;

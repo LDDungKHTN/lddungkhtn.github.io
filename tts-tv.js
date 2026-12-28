@@ -2,5 +2,6 @@
 window.DTKTTS = window.DTKTTS || {
   on: function () { return false; },
   set: function () {},
-  status: function () { return { on: false }; }
+  status: function () { return { on: false }; },
+  onChange: function () {}
 };

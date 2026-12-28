@@ -944,11 +944,14 @@ body.th-xmas .xmasrow svg{height:clamp(110px,19vw,200px);width:auto;max-width:44
 .bangbox.halves{right:auto;left:50%;transform:translateX(-50%);width:clamp(260px,38vw,430px)}
 
 /* ===== Vượt cầu đối kháng chơi cùng lúc ===== */
-.sqsim{display:grid;grid-template-columns:1fr 1fr;gap:8px;height:calc(var(--vh,100vh) - 64px);position:relative}
-.sqside{min-width:0;min-height:0;overflow:hidden;border-radius:12px}
-.sqside .sq-wrap{grid-template-columns:1fr;gap:6px;height:100%;grid-template-rows:minmax(0,1.2fr) minmax(0,.8fr);align-items:stretch}
-.sqside .sq-view{height:100%;min-height:0}.sqside .sq-side{min-height:0;overflow:auto}
-.sqside .qcard{padding:8px 10px}.sqside .qtext{font-size:clamp(14px,1.55vw,21px);line-height:1.25}.sqside .sq-hint{display:inline;font-size:12px}
+body[data-game=squid] .sqsim{display:grid;grid-template-columns:1fr 1fr;gap:8px;height:calc(var(--vh,100vh) - 64px);position:relative}
+body[data-game=squid] .sqsim .sqside{min-width:0;min-height:0;overflow:hidden;border-radius:12px;background:rgba(0,0,0,.18)}
+body[data-game=squid] .sqsim .sqside .sq-wrap{display:grid;grid-template-columns:1fr;grid-template-rows:minmax(0,1.2fr) minmax(0,.85fr);gap:6px;height:100%;min-height:0;align-items:stretch}
+body[data-game=squid] .sqsim .sqside .sq-view{height:100%;min-height:0}
+body[data-game=squid] .sqsim .sqside .sq-side{min-height:0;overflow:auto;padding:0 6px;display:flex;flex-direction:column;justify-content:flex-start}
+body[data-game=squid] .sqsim .sqside .qcard{padding:8px 10px}
+body[data-game=squid] .sqsim .sqside .qtext{font-size:clamp(14px,1.55vw,21px);line-height:1.25}
+body[data-game=squid] .sqsim .sqside .sq-hint{display:inline;font-size:12px}
 .sqsim-cam{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);width:clamp(170px,22vw,280px);z-index:6}
 .sqsim-cam::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:rgba(255,255,255,.75);pointer-events:none}
 select#sqbot{max-width:150px}

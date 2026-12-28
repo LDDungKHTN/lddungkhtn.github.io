@@ -206,9 +206,12 @@ async function camera(n){
 }
 function startWorker(n,gpu){
    if(worker)worker.terminate();poses=n;ready=busy=false;
-   worker=new Worker('pose-worker.js');
-   worker.onmessage=e=>{const m=e.data;if(m.type=='ready')ready=true;else if(m.type=='res'){busy=false;read(m.lm||[])}else if(m.type=='error'){poses=0;$('update').textContent='Không tải được bộ nhận diện: '+m.msg+(IOS?'. Trên MacBook hãy mở bằng Google Chrome.':'')}};
-   worker.postMessage({type:'init',cdn:CDN,model:MODEL,n,gpu});
+   try{
+    worker=new Worker('pose-worker.js');
+    worker.onmessage=e=>{const m=e.data;if(m.type=='ready')ready=true;else if(m.type=='res'){busy=false;read(m.lm||[])}else if(m.type=='error'){poses=0;$('update').textContent='Không tải được bộ nhận diện: '+m.msg+(IOS?'. Trên MacBook hãy mở bằng Google Chrome.':'')}};
+    worker.onerror=()=>{if(worker){worker.terminate();worker=null}mainPose(n).catch(()=>{poses=0;$('update').textContent='Chơi bằng chạm hoặc phím: bên 1 (1–4), bên 2 (7, 8, 9, 0).'})};
+    worker.postMessage({type:'init',cdn:CDN,model:MODEL,n,gpu});
+   }catch(e){worker=null;mainPose(n).catch(()=>{poses=0;$('update').textContent='Chơi bằng chạm hoặc phím: bên 1 (1–4), bên 2 (7, 8, 9, 0).'})}
 }
 function camDraw(now){
  const w=V.videoWidth,h=V.videoHeight;if(!w)return;

@@ -571,7 +571,7 @@ function home(){
 /* ================= PHẠM VI CÂU HỎI ================= */
 function scopeInfo(){
  var s=String(st.scope),c=gcfg();
- if(s=='ck1'&&window.DTK_CK1){var ck=DTK_CK1.get(st.g);if(ck)return{name:ck.label,ck1:ck,f:function(q){return q.b>=ck.min&&q.b<=ck.max}}}
+ if(s=='ck1'&&window.DTK_CK1){var ck=DTK_CK1.get(st.g);if(ck)return{name:ck.label,ck1:ck,f:function(q){return DTK_CK1.match?DTK_CK1.match(st.g,q):(q.b>=ck.min&&q.b<=ck.max)}}}
  if(s.charAt(0)=='c'){var r=c.ch[+s.slice(1)];if(r)return{name:r[0],f:function(q){return q.b>=r[1]&&q.b<=r[2]}}}
  else if(+s&&c.bai[+s-1]){var b=+s;return{name:bname(c,b)+'. '+c.bai[b-1],f:function(q){return q.b==b}}}
  return null;
@@ -582,7 +582,7 @@ function scopeSelect(){
  var cnt={},B=bank(),c=gcfg();B.forEach(function(q){cnt[q.b]=(cnt[q.b]||0)+1});
  var h='<select id="scope" aria-label="Phạm vi câu hỏi"><option value="0">🌐 Tất cả các bài ('+B.length+' câu)</option>';
  var ck=window.DTK_CK1&&DTK_CK1.get(st.g);
- if(ck){var cn=0;for(var cb=ck.min;cb<=ck.max;cb++)cn+=cnt[cb]||0;if(cn)h+='<option value="ck1"'+(st.scope=='ck1'?' selected':'')+'>'+esc(ck.option)+' ('+cn+' câu)</option>'}
+ if(ck){var cn=0;if(DTK_CK1.count)cn=DTK_CK1.count(st.g,cnt);else for(var cb=ck.min;cb<=ck.max;cb++)cn+=cnt[cb]||0;if(cn)h+='<option value="ck1"'+(st.scope=='ck1'?' selected':'')+'>'+esc(ck.option)+' ('+cn+' câu)</option>'}
  c.ch.forEach(function(r,i){var n=0;for(var b=r[1];b<=r[2];b++)n+=cnt[b]||0;h+='<optgroup label="'+esc(r[0])+'"><option value="c'+i+'"'+(st.scope=='c'+i?' selected':'')+'>📘 Cả chương: '+esc(r[0].replace(/^Chương [IVXL]+\. /,''))+' ('+n+' câu)</option>';
   for(b=r[1];b<=r[2];b++){var k=cnt[b]||0;h+='<option value="'+b+'"'+(String(st.scope)==String(b)?' selected':'')+(k?'':' disabled')+'>'+esc(bname(c,b))+'. '+esc(c.bai[b-1])+' ('+(k?k+' câu':'đang soạn')+')</option>'}
   h+='</optgroup>'});

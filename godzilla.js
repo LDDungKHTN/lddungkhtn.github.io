@@ -29,11 +29,17 @@
     c0: load('dtk_gz_c0', 'tank'),
     c1: load('dtk_gz_c1', 'godzilla'),
     boss: load('dtk_gz_boss', 'random'),
-    cam: load('dtk_gz_cam', '0') === '1'
+    cam: load('dtk_gz_cam', '0') === '1',
+    muted: load('dtk_gz_mute', '0') === '1'
   };
 
   var G = null;
   var actx = null;
+  var masterSfx = null;
+  var masterBgm = null;
+  var noiseBuf = null;
+  var bgmTimer = 0;
+  var bgmStep = 0;
 
   function load(k, d) {
     try { var v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; }
@@ -54,56 +60,249 @@
     return r;
   }
 
-  /* ---------- Âm thanh hành động Web Audio ---------- */
+  /* ---------- Âm thanh hành động Web Audio (SFX + Nhạc nền 16-bit) ---------- */
   function audioOn() {
-    try { if (window.SND && typeof SND.isOn === 'function') return SND.isOn(); } catch (e) {}
-    return true;
+    try { if (window.SND && typeof window.SND.isOn === 'function') return !!window.SND.isOn(); } catch (e) {}
+    return !PREF.muted;
   }
-  function getCtx() {
-    if (!audioOn()) return null;
+  function updateSndBtn() {
+    var b = document.getElementById('gzSndBtn');
+    if (!b) return;
+    var on = audioOn();
+    b.textContent = on ? '🔊' : '🔇';
+    b.title = on ? 'Tắt âm thanh' : 'Bật âm thanh';
+    b.setAttribute('aria-pressed', on ? 'false' : 'true');
+  }
+  function ensureNodes(ctx) {
+    if (!masterSfx) {
+      masterSfx = ctx.createGain();
+      masterSfx.gain.value = 0.85;
+      masterSfx.connect(ctx.destination);
+    }
+    if (!masterBgm) {
+      masterBgm = ctx.createGain();
+      masterBgm.gain.value = 0.16;
+      masterBgm.connect(ctx.destination);
+    }
+    if (!noiseBuf) {
+      var len = Math.floor(ctx.sampleRate * 1.6);
+      noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+      var ch = noiseBuf.getChannelData(0);
+      for (var i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+    }
+  }
+  function getCtx(force) {
+    if (!force && !audioOn()) return null;
     try {
-      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
-      if (actx.state === 'suspended') actx.resume();
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!actx) actx = new AC();
+      if (actx.state === 'suspended' && actx.resume) actx.resume();
+      ensureNodes(actx);
       return actx;
     } catch (e) { return null; }
   }
-  function sfx(kind) {
+  function unlockAudio() {
+    var ctx = getCtx(true);
+    if (!ctx) return;
+    try {
+      if (ctx.state === 'suspended' && ctx.resume) ctx.resume();
+      var b = ctx.createBuffer(1, 1, ctx.sampleRate);
+      var s = ctx.createBufferSource();
+      s.buffer = b;
+      s.connect(ctx.destination);
+      s.start(0);
+    } catch (e) {}
+  }
+  function playTone(ctx, dest, type, f0, f1, t, dur, vol, slide) {
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type || 'triangle';
+    o.frequency.setValueAtTime(Math.max(20, f0), t);
+    if (f1 != null && f1 !== f0) {
+      if (slide === 'lin') o.frequency.linearRampToValueAtTime(Math.max(20, f1), t + dur);
+      else o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+    }
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + Math.min(0.015, dur * 0.25));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(dest);
+    o.start(t); o.stop(t + dur + 0.02);
+    return o;
+  }
+  function playNoise(ctx, dest, fType, freq0, freq1, q, t, dur, vol) {
+    if (!noiseBuf) return null;
+    var n = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    n.buffer = noiseBuf;
+    f.type = fType || 'lowpass';
+    f.frequency.setValueAtTime(Math.max(30, freq0), t);
+    if (freq1 != null && freq1 !== freq0) {
+      f.frequency.exponentialRampToValueAtTime(Math.max(30, freq1), t + dur);
+    }
+    if (q) f.Q.value = q;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + Math.min(0.012, dur * 0.2));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    n.connect(f); f.connect(g); g.connect(dest);
+    n.start(t, Math.random() * 0.3, dur + 0.03);
+    n.stop(t + dur + 0.04);
+    return n;
+  }
+  function sfx(kind, arg) {
     var ctx = getCtx(); if (!ctx) return;
+    var dest = masterSfx || ctx.destination;
     var now = ctx.currentTime;
     try {
-      if (kind === 'laser') {
-        var o = ctx.createOscillator(), g = ctx.createGain();
-        o.type = 'sawtooth'; o.frequency.setValueAtTime(680, now); o.frequency.exponentialRampToValueAtTime(140, now + 0.42);
-        g.gain.setValueAtTime(0.14, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
-        o.connect(g); g.connect(ctx.destination); o.start(now); o.stop(now + 0.46);
-      } else if (kind === 'shell' || kind === 'missile' || kind === 'boom') {
-        var dur = kind === 'boom' ? 0.55 : 0.28;
-        var buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
-        var data = buf.getChannelData(0);
-        for (var i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / data.length, 1.8);
-        var n = ctx.createBufferSource(), f = ctx.createBiquadFilter(), gn = ctx.createGain();
-        n.buffer = buf; f.type = 'lowpass'; f.frequency.setValueAtTime(kind === 'missile' ? 1200 : 480, now);
-        gn.gain.setValueAtTime(kind === 'boom' ? 0.28 : 0.2, now); gn.gain.exponentialRampToValueAtTime(0.001, now + dur);
-        n.connect(f); f.connect(gn); gn.connect(ctx.destination); n.start(now);
-      } else if (kind === 'rock' || kind === 'step') {
-        var ob = ctx.createOscillator(), gb = ctx.createGain();
-        ob.type = 'triangle'; ob.frequency.setValueAtTime(kind === 'step' ? 95 : 150, now); ob.frequency.exponentialRampToValueAtTime(34, now + 0.34);
-        gb.gain.setValueAtTime(0.28, now); gb.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
-        ob.connect(gb); gb.connect(ctx.destination); ob.start(now); ob.stop(now + 0.38);
+      if (kind === 'select') {
+        playTone(ctx, dest, 'square', 520, 740, now, 0.075, 0.08);
+        playTone(ctx, dest, 'triangle', 780, 980, now + 0.04, 0.07, 0.07);
+      } else if (kind === 'start') {
+        [146.8, 220, 293.7].forEach(function (fr, i) {
+          playTone(ctx, dest, 'sawtooth', fr, fr * 1.01, now + i * 0.03, 0.42, 0.07);
+        });
+        playTone(ctx, dest, 'triangle', 440, 587.3, now + 0.14, 0.34, 0.12);
+        playNoise(ctx, dest, 'lowpass', 600, 120, 1.2, now, 0.42, 0.12);
+      } else if (kind === 'correct') {
+        playTone(ctx, dest, 'triangle', 587.3, 587.3, now, 0.09, 0.11);
+        playTone(ctx, dest, 'triangle', 880, 880, now + 0.065, 0.15, 0.12);
+        playTone(ctx, dest, 'sine', 1174.7, 1174.7, now + 0.12, 0.18, 0.09);
+      } else if (kind === 'wrong') {
+        playTone(ctx, dest, 'sawtooth', 195, 165, now, 0.16, 0.09);
+        playTone(ctx, dest, 'square', 142, 112, now + 0.09, 0.22, 0.08);
+      } else if (kind === 'laser') {
+        // Atomic dorsal charge + pulsing blue beam + sub rumble
+        playTone(ctx, dest, 'sine', 180, 980, now, 0.14, 0.11);
+        playTone(ctx, dest, 'sawtooth', 760, 155, now + 0.09, 0.44, 0.12);
+        playTone(ctx, dest, 'square', 380, 92, now + 0.1, 0.42, 0.08);
+        playNoise(ctx, dest, 'bandpass', 2400, 620, 2.2, now + 0.08, 0.4, 0.11);
+        playTone(ctx, dest, 'triangle', 88, 36, now + 0.08, 0.42, 0.16);
+      } else if (kind === 'shell') {
+        // Heavy tank cannon blast + metallic tail
+        playTone(ctx, dest, 'triangle', 170, 38, now, 0.28, 0.28);
+        playNoise(ctx, dest, 'lowpass', 950, 180, 0.8, now, 0.3, 0.26);
+        playTone(ctx, dest, 'square', 920, 260, now + 0.03, 0.08, 0.05);
+      } else if (kind === 'missile') {
+        // Twin whistling rocket launch
+        [0, 0.095].forEach(function (dl) {
+          playNoise(ctx, dest, 'bandpass', 720, 2200, 2.0, now + dl, 0.26, 0.16);
+          playTone(ctx, dest, 'sine', 420, 1180, now + dl, 0.16, 0.06);
+          playTone(ctx, dest, 'sine', 1100, 380, now + dl + 0.12, 0.18, 0.045);
+        });
+      } else if (kind === 'rock') {
+        // Seismic slam + crumbling debris
+        playTone(ctx, dest, 'triangle', 135, 30, now, 0.42, 0.32);
+        playNoise(ctx, dest, 'lowpass', 520, 90, 0.9, now, 0.46, 0.28);
+        playNoise(ctx, dest, 'bandpass', 1400, 420, 1.4, now + 0.06, 0.35, 0.14);
+      } else if (kind === 'boom' || kind === 'megaBoom') {
+        var mega = kind === 'megaBoom';
+        var dur = mega ? 0.95 : 0.52;
+        playTone(ctx, dest, 'sine', mega ? 110 : 130, mega ? 22 : 28, now, dur * 0.85, mega ? 0.36 : 0.26);
+        playNoise(ctx, dest, 'lowpass', mega ? 760 : 620, 75, 0.7, now, dur, mega ? 0.34 : 0.24);
+        playNoise(ctx, dest, 'bandpass', mega ? 1900 : 1500, 260, 1.2, now + 0.02, dur * 0.75, mega ? 0.18 : 0.12);
+        if (mega) {
+          playTone(ctx, dest, 'sawtooth', 78, 24, now + 0.05, 0.75, 0.13);
+        }
+      } else if (kind === 'roar') {
+        // Godzilla atomic screech-roar (FM sawtooth + resonant noise)
+        var r = ctx.createOscillator(), lfo = ctx.createOscillator(), lg = ctx.createGain(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+        r.type = 'sawtooth';
+        r.frequency.setValueAtTime(190, now);
+        r.frequency.exponentialRampToValueAtTime(420, now + 0.18);
+        r.frequency.exponentialRampToValueAtTime(115, now + 0.78);
+        r.frequency.exponentialRampToValueAtTime(68, now + 1.05);
+        lfo.type = 'square'; lfo.frequency.setValueAtTime(28, now); lfo.frequency.linearRampToValueAtTime(16, now + 0.95);
+        lg.gain.setValueAtTime(38, now); lg.gain.exponentialRampToValueAtTime(10, now + 1.0);
+        f.type = 'bandpass'; f.Q.value = 2.6;
+        f.frequency.setValueAtTime(520, now); f.frequency.exponentialRampToValueAtTime(1180, now + 0.22); f.frequency.exponentialRampToValueAtTime(280, now + 1.05);
+        g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(0.22, now + 0.1); g.gain.exponentialRampToValueAtTime(0.0001, now + 1.08);
+        lfo.connect(lg); lg.connect(r.frequency);
+        r.connect(f); f.connect(g); g.connect(dest);
+        lfo.start(now); r.start(now); lfo.stop(now + 1.1); r.stop(now + 1.1);
+        playNoise(ctx, dest, 'bandpass', 950, 260, 1.8, now + 0.04, 0.98, 0.14);
+        playTone(ctx, dest, 'triangle', 74, 42, now, 0.95, 0.18);
+      } else if (kind === 'kongRoar') {
+        // King Kong double chest-thump + deep grunt
+        [0, 0.16].forEach(function (dl) {
+          playTone(ctx, dest, 'triangle', 98, 36, now + dl, 0.14, 0.3);
+          playNoise(ctx, dest, 'lowpass', 240, 80, 1.0, now + dl, 0.13, 0.18);
+        });
+        playTone(ctx, dest, 'sawtooth', 125, 195, now + 0.26, 0.18, 0.14);
+        playTone(ctx, dest, 'sawtooth', 195, 72, now + 0.42, 0.48, 0.16);
+        playNoise(ctx, dest, 'bandpass', 480, 210, 2.2, now + 0.26, 0.62, 0.16);
+      } else if (kind === 'step') {
+        var lvl = Math.min(3, Math.max(1, +arg || 1));
+        var baseF = 105 - lvl * 13;
+        playTone(ctx, dest, 'triangle', baseF, 26, now, 0.38, 0.26 + lvl * 0.05);
+        playNoise(ctx, dest, 'lowpass', 360 + lvl * 40, 65, 0.9, now, 0.34, 0.16 + lvl * 0.04);
+      } else if (kind === 'alarm') {
+        // Danger siren when 1 step away from losing
+        [0, 0.22].forEach(function (dl) {
+          playTone(ctx, dest, 'square', 660, 880, now + dl, 0.1, 0.08, 'lin');
+          playTone(ctx, dest, 'square', 880, 520, now + dl + 0.1, 0.11, 0.07, 'lin');
+        });
       } else if (kind === 'miss') {
-        var om = ctx.createOscillator(), gm = ctx.createGain();
-        om.type = 'sine'; om.frequency.setValueAtTime(360, now); om.frequency.exponentialRampToValueAtTime(120, now + 0.22);
-        gm.gain.setValueAtTime(0.11, now); gm.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
-        om.connect(gm); gm.connect(ctx.destination); om.start(now); om.stop(now + 0.25);
+        playNoise(ctx, dest, 'bandpass', 1400, 420, 2.4, now, 0.2, 0.12);
+        playTone(ctx, dest, 'sine', 420, 130, now, 0.24, 0.11);
+        playTone(ctx, dest, 'sawtooth', 180, 118, now + 0.06, 0.2, 0.065);
+      } else if (kind === 'hold') {
+        var pct = Math.max(0, Math.min(100, +arg || 0));
+        playTone(ctx, dest, 'sine', 440 + pct * 4.2, 460 + pct * 4.6, now, 0.055, 0.045);
       } else if (kind === 'win') {
-        [523, 659, 784, 1046].forEach(function (fr, idx) {
-          var ow = ctx.createOscillator(), gw = ctx.createGain();
-          ow.type = 'triangle'; ow.frequency.value = fr;
-          gw.gain.setValueAtTime(0.12, now + idx * 0.11); gw.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.26);
-          ow.connect(gw); gw.connect(ctx.destination); ow.start(now + idx * 0.11); ow.stop(now + idx * 0.11 + 0.28);
+        [523.3, 659.3, 784, 1046.5].forEach(function (fr, idx) {
+          var t = now + idx * 0.1;
+          playTone(ctx, dest, 'triangle', fr, fr, t, idx === 3 ? 0.56 : 0.2, 0.14);
+          playTone(ctx, dest, 'square', fr * 0.5, fr * 0.5, t, idx === 3 ? 0.52 : 0.16, 0.045);
+        });
+        playTone(ctx, dest, 'triangle', 1318.5, 1318.5, now + 0.42, 0.46, 0.1);
+        playTone(ctx, dest, 'triangle', 1568, 1568, now + 0.5, 0.52, 0.09);
+      } else if (kind === 'lose') {
+        [311.1, 277.2, 233.1, 146.8].forEach(function (fr, idx) {
+          var t = now + idx * 0.16;
+          playTone(ctx, dest, 'sawtooth', fr, fr * 0.96, t, idx === 3 ? 0.65 : 0.22, 0.08);
+          playTone(ctx, dest, 'triangle', fr * 0.5, fr * 0.48, t, idx === 3 ? 0.7 : 0.22, 0.12);
         });
       }
     } catch (e) {}
+  }
+
+  /* ---------- Nhạc nền chiến đấu 16-bit (procedural, tự tắt/mở theo nút loa) ---------- */
+  var BGM_BASS = [73.42, 73.42, 77.78, 73.42, 87.31, 82.41, 73.42, 65.41, 73.42, 73.42, 98.0, 92.5, 87.31, 82.41, 77.78, 65.41];
+  var BGM_LEAD = [293.7, 0, 0, 311.1, 0, 293.7, 0, 0, 349.2, 0, 329.6, 0, 311.1, 0, 261.6, 0];
+  function bgmTick() {
+    if (!G || G.over) { bgmStop(); return; }
+    if (!audioOn()) {
+      if (masterBgm && actx) masterBgm.gain.setTargetAtTime(0, actx.currentTime, 0.04);
+      return;
+    }
+    var ctx = getCtx(); if (!ctx || !masterBgm) return;
+    var danger = !G.vs && G.sides && G.sides[0] && G.sides[0].steps >= 2;
+    masterBgm.gain.setTargetAtTime(danger ? 0.22 : 0.16, ctx.currentTime, 0.08);
+    var now = ctx.currentTime;
+    var i = bgmStep % 16;
+    var bassFr = BGM_BASS[i] * (danger ? 1.06 : 1);
+    playTone(ctx, masterBgm, 'sawtooth', bassFr, bassFr * 0.99, now, 0.16, 0.28);
+    playTone(ctx, masterBgm, 'triangle', bassFr * 0.5, bassFr * 0.5, now, 0.17, 0.26);
+    if (i % 4 === 0 || (danger && i % 4 === 2)) {
+      playTone(ctx, masterBgm, 'sine', 120, 42, now, 0.12, 0.34);
+    }
+    if (i % 4 === 2) {
+      playNoise(ctx, masterBgm, 'highpass', 1800, 1200, 0.9, now, 0.08, 0.18);
+    } else if (danger || i % 2 === 1) {
+      playNoise(ctx, masterBgm, 'highpass', 5200, 4800, 1.0, now, 0.035, danger ? 0.1 : 0.06);
+    }
+    var lead = BGM_LEAD[i];
+    if (lead) {
+      playTone(ctx, masterBgm, 'square', lead * (danger ? 1.06 : 1), lead * (danger ? 1.06 : 1), now, 0.11, danger ? 0.11 : 0.07);
+    }
+    bgmStep++;
+  }
+  function bgmStart() {
+    bgmStop();
+    bgmStep = 0;
+    if (!G || G.over) return;
+    bgmTimer = setInterval(bgmTick, 218);
+  }
+  function bgmStop() {
+    if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = 0; }
   }
 
   /* ---------- Lựa chọn trong Sảnh chờ ---------- */
@@ -233,6 +432,15 @@
 
     G.sides.forEach(function (sd) { nextQ(sd); });
     document.addEventListener('keydown', onKey);
+    unlockAudio();
+    updateSndBtn();
+    sfx('start');
+    later(function () {
+      var roarChar = isVs ? (c1.id === 'kong' || c0.id === 'kong' ? 'kong' : 'godzilla') : c1.id;
+      if (roarChar === 'kong') sfx('kongRoar');
+      else sfx('roar');
+    }, 260);
+    bgmStart();
     if (G.cam) startCamera();
   }
 
@@ -251,6 +459,7 @@
     app.innerHTML = '<div class="gz-root" id="gzRoot">'
       + '<div class="gz-hud">'
       + '<button type="button" class="btn ghost sm" data-act="quit" aria-label="Thoát">✕</button>'
+      + '<button type="button" class="btn ghost sm" data-act="gzsnd" id="gzSndBtn" aria-label="Bật/tắt âm thanh">🔊</button>'
       + '<span class="gname">🦖 Đại chiến Godzilla</span>'
       + '<span class="gz-stat p1" id="gzHitStat">Trúng: 0/' + SOLO_TARGET + '</span>'
       + '<span class="gz-stat warn" id="gzStepStat">Nguy hiểm: 0/' + SOLO_MAX_STEPS + '</span>'
@@ -289,6 +498,7 @@
     app.innerHTML = '<div class="gz-root" id="gzRoot">'
       + '<div class="gz-hud">'
       + '<button type="button" class="btn ghost sm" data-act="quit" aria-label="Thoát">✕</button>'
+      + '<button type="button" class="btn ghost sm" data-act="gzsnd" id="gzSndBtn" aria-label="Bật/tắt âm thanh">🔊</button>'
       + '<span class="gname">🦖 Đại chiến Godzilla · Đối kháng</span>'
       + '<span class="gz-stat p1" id="gzS0">🔵 ' + esc(p0.n) + ': 0/' + VS_TARGET + '</span>'
       + '<span class="gz-stat p2" id="gzS1">🔴 ' + esc(p1.n) + ': 0/' + VS_TARGET + '</span>'
@@ -363,6 +573,7 @@
   /* ---------- Xử lý trả lời ---------- */
   function answer(k, idx) {
     if (!G || G.over) return;
+    unlockAudio();
     var sd = G.sides[k];
     if (!sd || sd.lock || !sd.cur || idx < 0 || idx >= sd.cur.o.length) return;
     sd.lock = true;
@@ -410,7 +621,13 @@
       later(function () { nextQ(sd); }, 1050);
     } else {
       sd.steps++;
-      sfx('step');
+      sfx('wrong');
+      sfx('step', sd.steps);
+      if (sd.steps === 2) {
+        later(function () { sfx('alarm'); }, 240);
+      } else if (sd.steps === 1) {
+        later(function () { sfx(boss.id === 'kong' ? 'kongRoar' : 'roar'); }, 140);
+      }
       var bossEl = document.getElementById('gzF1');
       if (bossEl) {
         bossEl.classList.remove('step-1', 'step-2', 'step-3');
@@ -517,7 +734,12 @@
       ty += (Math.random() - 0.5) * 36;
     }
 
-    sfx(isHit ? ch.attack : 'miss');
+    if (isHit) {
+      sfx('correct');
+      sfx(ch.attack);
+    } else {
+      sfx('miss');
+    }
 
     // Phản lực giật lùi
     var recCls = mode === 'vs' ? (attackerIdx === 0 ? 'recoil-d' : 'recoil-u') : 'recoil-l';
@@ -599,7 +821,8 @@
     var bp = centerOf(bEl, fx), pp = centerOf(pEl, fx);
     shake(true);
     if (boss.id === 'godzilla') {
-      sfx('laser');
+      sfx('roar');
+      later(function () { sfx('laser'); }, 120);
       var dx = pp.x - bp.x, dy = pp.y - bp.y;
       var beam = document.createElement('div');
       beam.className = 'gz-beam boss-beam';
@@ -607,13 +830,14 @@
       beam.style.width = Math.hypot(dx, dy) + 'px';
       beam.style.transform = 'rotate(' + (Math.atan2(dy, dx) * 180 / Math.PI) + 'deg)';
       fx.appendChild(beam);
-      setTimeout(function () { boom(pp.x, pp.y, 'mega cyan'); sfx('boom'); pEl.classList.add('dead'); }, 220);
+      setTimeout(function () { boom(pp.x, pp.y, 'mega cyan'); sfx('megaBoom'); pEl.classList.add('dead'); }, 220);
       setTimeout(function () { beam.remove(); }, 900);
     } else {
       // King Kong đạp/đấm xuống đất nổ tung
-      sfx('rock');
+      sfx('kongRoar');
+      later(function () { sfx('rock'); }, 180);
       setTimeout(function () {
-        sfx('boom');
+        sfx('megaBoom');
         boom(pp.x, pp.y + 10, 'mega');
         boom(pp.x - 45, pp.y + 20, '');
         boom(pp.x + 45, pp.y + 20, '');
@@ -626,8 +850,10 @@
   function finish(playerWon, winnerIdx) {
     if (!G || G.over) return;
     G.over = true;
+    bgmStop();
     stopCamOnly();
-    sfx(playerWon ? 'win' : 'boom');
+    sfx('megaBoom');
+    setTimeout(function () { sfx(playerWon ? 'win' : 'lose'); }, 180);
 
     var loserEl = document.getElementById('gzF' + (playerWon ? (G.vs ? 1 - winnerIdx : 1) : 0));
     if (loserEl) loserEl.classList.add('dead');
@@ -677,6 +903,7 @@
   function onKey(e) {
     if (!G || G.over) return;
     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    unlockAudio();
     var k = String(e.key || '').toUpperCase();
     if (!G.vs) {
       var idx = ['1', '2', '3', '4'].indexOf(k);
@@ -764,9 +991,14 @@
     }
     if (sd.hold.g !== g) {
       clearHold(sd);
-      sd.hold = { g: g, t0: now };
+      sd.hold = { g: g, t0: now, tickAt: now };
+      sfx('hold', 0);
     }
     var pct = Math.min(100, Math.round((now - sd.hold.t0) / HOLD_MS * 100));
+    if (now - (sd.hold.tickAt || 0) >= 260 && pct < 100) {
+      sd.hold.tickAt = now;
+      sfx('hold', pct);
+    }
     var btn = document.getElementById('gzOpt' + k + '_' + idx);
     if (btn) { btn.classList.add('hold'); btn.style.setProperty('--hp', pct + '%'); }
     if (now - sd.hold.t0 >= HOLD_MS) {
@@ -795,6 +1027,7 @@
   }
 
   function stop() {
+    bgmStop();
     document.removeEventListener('keydown', onKey);
     document.querySelectorAll('.gz-end').forEach(function (el) { el.remove(); });
     if (G) {
@@ -808,13 +1041,30 @@
   /* ---------- Xử lý sự kiện click ---------- */
   function click(a, v, b) {
     var A = api();
-    if (a === 'gzc0') { PREF.c0 = v; save('dtk_gz_c0', v); if (A.menu) A.menu(); return true; }
-    if (a === 'gzc1') { PREF.c1 = v; save('dtk_gz_c1', v); if (A.menu) A.menu(); return true; }
-    if (a === 'gzboss') { PREF.boss = v; save('dtk_gz_boss', v); if (A.menu) A.menu(); return true; }
-    if (a === 'gzcam') { PREF.cam = v === '1'; save('dtk_gz_cam', PREF.cam ? '1' : '0'); if (A.menu) A.menu(); return true; }
-    if (a === 'gzans') { answer(+(b.getAttribute('data-s') || 0), +v); return true; }
-    if (a === 'gzreplay') { start(); return true; }
+    if (a === 'gzc0') { unlockAudio(); sfx('select'); PREF.c0 = v; save('dtk_gz_c0', v); if (A.menu) A.menu(); return true; }
+    if (a === 'gzc1') { unlockAudio(); sfx('select'); PREF.c1 = v; save('dtk_gz_c1', v); if (A.menu) A.menu(); return true; }
+    if (a === 'gzboss') { unlockAudio(); sfx('select'); PREF.boss = v; save('dtk_gz_boss', v); if (A.menu) A.menu(); return true; }
+    if (a === 'gzcam') { unlockAudio(); sfx('select'); PREF.cam = v === '1'; save('dtk_gz_cam', PREF.cam ? '1' : '0'); if (A.menu) A.menu(); return true; }
+    if (a === 'gzsnd') {
+      if (window.SND && typeof window.SND.toggle === 'function') {
+        window.SND.toggle();
+      } else {
+        PREF.muted = !PREF.muted;
+        save('dtk_gz_mute', PREF.muted ? '1' : '0');
+      }
+      updateSndBtn();
+      if (audioOn()) {
+        unlockAudio();
+        sfx('select');
+      } else if (masterBgm && actx) {
+        masterBgm.gain.setTargetAtTime(0, actx.currentTime, 0.03);
+      }
+      return true;
+    }
+    if (a === 'gzans') { unlockAudio(); answer(+(b.getAttribute('data-s') || 0), +v); return true; }
+    if (a === 'gzreplay') { unlockAudio(); start(); return true; }
     if (a === 'gzflip') {
+      unlockAudio(); sfx('select');
       if (A.setSkFace && A.skFace) A.setSkFace(A.skFace() === 'user' ? 'environment' : 'user');
       stopCamOnly();
       if (G && G.cam) startCamera();

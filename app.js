@@ -1463,24 +1463,72 @@ function sqSimStart(keepBot){
  setScreen('play');document.body.setAttribute('data-game','squid');
  app.innerHTML='<div class="hud"><button class="btn ghost sm" data-act="quit" aria-label="Thoát">✕</button><span class="gname">🌉 Vượt cầu · Đối kháng</span>'+sqBotSel(bot)
   +'<span class="turn" style="border-color:#7FB8FF">🔵 '+AVH(PL[0].e)+' '+esc(PL[0].n)+'</span><span class="turn" style="border-color:#FF9F9F">🔴 '+AVH(PL[1].e)+' '+esc(PL[1].n)+'</span></div>'
-  +'<div class="sqsim"><div class="sqside" id="sqs0"></div><div class="sqside" id="sqs1"></div>'
-  +(cam?'<div class="gc-box sq-cam sqsim-cam" id="sqsimcam"><video class="gc-bg" playsinline muted autoplay></video><video class="gc-sharp" playsinline muted autoplay aria-hidden="true"></video><canvas></canvas><span class="gc-ges" id="sqsimges"></span><div class="gc-msg"></div></div>':'')+'</div>';
+  +'<div class="sqsim'+(cam?' has-cam':'')+'"><div class="sqside" id="sqs0"></div><div class="sqside" id="sqs1"></div>'
+  +(cam?'<div class="gc-box sq-cam sqsim-cam sqsim-src" id="sqsimcam" aria-hidden="true"><video class="gc-bg" playsinline muted autoplay></video><video class="gc-sharp" playsinline muted autoplay aria-hidden="true"></video><canvas></canvas><span class="gc-ges" id="sqsimges"></span><div class="gc-msg"></div></div>'
+   +'<div class="gc-box sq-cam sqsim-pip sqsim-pip-0" id="sqsimcam0"><canvas></canvas><span class="gc-ges" id="sqges0"></span><span class="sqsim-lbl">🔵 '+esc(PL[0].n)+'</span><div class="gc-msg"></div></div>'
+   +'<div class="gc-box sq-cam sqsim-pip sqsim-pip-1" id="sqsimcam1"><canvas></canvas><span class="gc-ges" id="sqges1"></span><span class="sqsim-lbl">🔴 '+esc(PL[1].n)+'</span><div class="gc-msg"></div></div>':'')+'</div>';
  document.documentElement.style.setProperty('--vh',window.innerHeight+'px');
  [0,1].forEach(function(k){var sd=sqSide(document.getElementById('sqs'+k),k,!!(bot&&k==1));SQSIM.sides.push(sd);sd.init(pickQs(k?A2:A1,n),PL[k],k?'#E74C3C':'#3B82F6',cam)});
  if(cam)sqSimCal();else sqSimGo();
+}
+function sqSimPipDraw(){
+ var me=SQSIM;if(!me||me.over||!me.cam)return;
+ var src=document.getElementById('sqsimcam');if(!src)return;
+ var vid=src.querySelector('video.gc-bg'),ov=src.querySelector('canvas'),msgEl=src.querySelector('.gc-msg');
+ var mirror=src.classList.contains('mirror');
+ var vw=vid?vid.videoWidth:0,vh=vid?vid.videoHeight:0;
+ var ow=ov?ov.width:0,oh=ov?ov.height:0;
+ var msg=msgEl?msgEl.textContent:'';
+ for(var k=0;k<2;k++){
+  var box=document.getElementById('sqsimcam'+k);if(!box)continue;
+  var mb=box.querySelector('.gc-msg');if(mb&&mb.textContent!==msg)mb.textContent=msg;
+  var cv=box.querySelector('canvas');if(!cv)continue;
+  var rect=box.getBoundingClientRect();
+  var dw=Math.max(1,Math.round(rect.width||160)),dh=Math.max(1,Math.round(rect.height||120));
+  if(cv.width!==dw||cv.height!==dh){cv.width=dw;cv.height=dh}
+  var cx=cv.getContext('2d');if(!cx)continue;
+  cx.clearRect(0,0,dw,dh);
+  if(vw>0&&vh>0){
+   var halfW=vw/2,sx=k?halfW:0;
+   var sScale=Math.max(dw/halfW,dh/vh);
+   var drawW=halfW*sScale,drawH=vh*sScale;
+   var dx=(dw-drawW)/2,dy=(dh-drawH)*0.22;
+   if(mirror){
+    cx.save();
+    cx.translate(dw,0);cx.scale(-1,1);
+    // Flip full frame: right half of unflipped video appears on left side (k=0) and left half on right side (k=1)
+    var msx=k?0:halfW;
+    cx.drawImage(vid,msx,0,halfW,vh,dx,dy,drawW,drawH);
+    cx.restore();
+   }else{
+    cx.drawImage(vid,sx,0,halfW,vh,dx,dy,drawW,drawH);
+   }
+  }
+  if(ow>0&&oh>0){
+   var ohalfW=ow/2,osx=k?ohalfW:0;
+   var oScale=Math.max(dw/ohalfW,dh/oh);
+   var odrawW=ohalfW*oScale,odrawH=oh*oScale;
+   var odx=(dw-odrawW)/2,ody=(dh-odrawH)*0.22;
+   cx.drawImage(ov,osx,0,ohalfW,oh,odx,ody,odrawW,odrawH);
+  }
+ }
+ me.pipRaf=requestAnimationFrame(sqSimPipDraw);
 }
 function sqSimCal(){
  var me=SQSIM,wrap=document.querySelector('.sqsim');
  wrap.insertAdjacentHTML('beforeend','<div class="sk-waitcam" id="sqsimwait"><div><b>📷 Chuẩn bị vượt cầu</b><small>🔵 '+esc(me.PL[0].n)+' đứng nửa <b>trái</b> hình'+(me.bot?', 🤖 BOT thi đấu cùng.':'; 🔴 '+esc(me.PL[1].n)+' đứng nửa <b>phải</b> hình.')+' Đứng cạnh nhau cách camera khoảng 2 m, thẳng người, nhìn vào màn hình để máy nhận ra các bạn.</small><button class="btn ghost sm" data-act="sqsimgo">Bắt đầu luôn (chạm để trả lời)</button></div></div>');
  me.bds=[DTKSACK.gcam.body(),DTKSACK.gcam.body()];
  var box=document.getElementById('sqsimcam'),cf=function(lm,ar,now,k){var b=me.bds[k];return b&&b.classify?b.classify(lm,ar,now):null};
+ me.pipRaf=requestAnimationFrame(sqSimPipDraw);
  setTimeout(function(){if(SQSIM===me&&me.phase=='cal')sqSimGo()},25000);
  DTKSACK.gcam.start(box,function(gs,now){
   if(SQSIM!==me)return;
   var ge=document.getElementById('sqsimges');if(ge)ge.textContent=(gs[0]?MGNAME[gs[0]]:'')+'  '+(gs[1]?MGNAME[gs[1]]:'');
+  var g0=document.getElementById('sqges0');if(g0)g0.textContent=gs[0]?MGNAME[gs[0]]:'';
+  var g1=document.getElementById('sqges1');if(g1)g1.textContent=gs[1]?MGNAME[gs[1]]:'';
   if(me.phase=='cal'){if(me.bds[0].B&&(me.bot||me.bds[1].B)&&!me.goT){me.goT=now;snd('happy');setTimeout(function(){if(SQSIM===me&&me.phase=='cal')sqSimGo()},1200)}return}
   if(me.phase=='play')me.sides.forEach(function(sd,k){if(!(me.bot&&k==1))sd.gesture(gs[k],now)});
- },cf,{two:true}).then(function(ok){if(SQSIM===me&&!ok){me.cam=false;me.sides.forEach(function(sd){var q=sd.Q();if(q)q.cam=false});setTimeout(function(){if(SQSIM===me&&me.phase=='cal')sqSimGo()},1500)}});
+ },cf,{two:true}).then(function(ok){if(SQSIM===me&&!ok){me.cam=false;if(me.pipRaf)cancelAnimationFrame(me.pipRaf);var wr=document.querySelector('.sqsim');if(wr)wr.classList.remove('has-cam');['sqsimcam0','sqsimcam1'].forEach(function(id){var el=document.getElementById(id);if(el)el.remove()});me.sides.forEach(function(sd){var q=sd.Q();if(q)q.cam=false});setTimeout(function(){if(SQSIM===me&&me.phase=='cal')sqSimGo()},1500)}});
 }
 function sqSimGo(){
  var me=SQSIM;if(!me||me.started)return;me.started=true;
@@ -1488,7 +1536,7 @@ function sqSimGo(){
  me.sides.forEach(function(sd){sd.ask()});
  clearInterval(me.t);me.t=setInterval(function(){if(SQSIM!==me||me.over)return;me.sides.forEach(function(sd){var q=sd.Q();if(q&&!q.lock&&Date.now()-q.t0>30000)sd.pick(-1)})},300);
 }
-function sqSimStop(){if(SQSIM){clearInterval(SQSIM.t);SQSIM.over=true}SQSIM=null}
+function sqSimStop(){if(SQSIM){clearInterval(SQSIM.t);if(SQSIM.pipRaf)cancelAnimationFrame(SQSIM.pipRaf);SQSIM.over=true}SQSIM=null}
 function sqSimFinish(k,ok){
  var me=SQSIM;if(!me||me.over)return;me.over=true;clearInterval(me.t);
  var w=ok?k:1-k,PL=me.PL,S2=me.sides.map(function(s){return s.Q()});

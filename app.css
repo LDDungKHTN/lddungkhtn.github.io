@@ -944,13 +944,123 @@ body.th-xmas .xmasrow svg{height:clamp(110px,19vw,200px);width:auto;max-width:44
 .bangbox.halves{right:auto;left:50%;transform:translateX(-50%);width:clamp(260px,38vw,430px)}
 
 /* ===== Vượt cầu đối kháng chơi cùng lúc ===== */
-.sqsim{display:grid;grid-template-columns:1fr 1fr;gap:8px;height:calc(var(--vh,100vh) - 64px);position:relative}
-.sqside{min-width:0;min-height:0;overflow:hidden;border-radius:12px}
-.sqside .sq-wrap{grid-template-columns:1fr;gap:6px;height:100%;grid-template-rows:minmax(0,1.2fr) minmax(0,.8fr);align-items:stretch}
-.sqside .sq-view{height:100%;min-height:0}.sqside .sq-side{min-height:0;overflow:auto}
-.sqside .qcard{padding:8px 10px}.sqside .qtext{font-size:clamp(14px,1.55vw,21px);line-height:1.25}.sqside .sq-hint{display:inline;font-size:12px}
-.sqsim-cam{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);width:clamp(170px,22vw,280px);z-index:6}
-.sqsim-cam::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:rgba(255,255,255,.75);pointer-events:none}
+body[data-game=squid] .sqsim{--sq-cam-w:clamp(124px,14vw,200px);display:grid;grid-template-columns:1fr 1fr;gap:8px;height:calc(var(--vh,100vh) - 64px);position:relative}
+body[data-game=squid] .sqsim .sqside{min-width:0;min-height:0;overflow:hidden;border-radius:12px;background:rgba(0,0,0,.18)}
+body[data-game=squid] .sqsim .sqside .sq-wrap{display:grid;grid-template-columns:1fr;grid-template-rows:minmax(0,1.2fr) minmax(0,.85fr);gap:6px;height:100%;min-height:0;align-items:stretch}
+body[data-game=squid] .sqsim .sqside .sq-view{height:100%;min-height:0}
+body[data-game=squid] .sqsim .sqside .sq-side{min-height:0;overflow:auto;padding:0 6px;display:flex;flex-direction:column;justify-content:flex-start}
+body[data-game=squid] .sqsim .sqside .qcard{padding:8px 10px}
+body[data-game=squid] .sqsim .sqside .qtext{font-size:clamp(14px,1.55vw,21px);line-height:1.25}
+body[data-game=squid] .sqsim .sqside .sq-hint{display:inline;font-size:12px}
+/* Reserve clean space at outer bottom corner of each team panel so questions are NEVER covered */
+body[data-game=squid] .sqsim.has-cam #sqs0 .sq-side{padding-left:calc(var(--sq-cam-w) + 14px);padding-right:8px}
+body[data-game=squid] .sqsim.has-cam #sqs1 .sq-side{padding-right:calc(var(--sq-cam-w) + 14px);padding-left:8px}
+/* Keep full live capture box alive for sack.js pose tracking without blocking UI */
+.sqsim-cam.sqsim-src{position:fixed;left:-9999px;top:0;width:320px;height:240px;opacity:0;pointer-events:none;z-index:-1}
+.sqsim-cam::after{content:none}
+/* Visible corner cameras: Team 1 bottom-left, Team 2 bottom-right */
+.sqsim-pip{position:absolute;bottom:6px;width:var(--sq-cam-w);height:auto;aspect-ratio:4/3;z-index:7;overflow:hidden;border-radius:12px;border:2px solid #fff;background:#0a0e1d;box-shadow:0 4px 16px rgba(0,0,0,.45)}
+.sqsim-pip-0{left:6px;right:auto;border-color:#3B82F6}
+.sqsim-pip-1{right:6px;left:auto;border-color:#E74C3C}
+.sqsim-pip canvas{position:absolute;inset:0;width:100%;height:100%;display:block;background:none}
+.sqsim-pip .sqsim-lbl{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);z-index:3;font-size:11px;font-weight:800;line-height:1.15;color:#fff;padding:2px 8px;border-radius:999px;background:rgba(5,10,28,.82);white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.sqsim-pip .gc-ges:empty{display:none}
+@media(max-width:720px){
+ body[data-game=squid] .sqsim{--sq-cam-w:104px}
+ body[data-game=squid] .sqsim.has-cam #sqs0 .sq-side,
+ body[data-game=squid] .sqsim.has-cam #sqs1 .sq-side{padding-left:6px;padding-right:6px;padding-bottom:84px}
+}
 select#sqbot{max-width:150px}
 
 .pickw{display:inline-flex;align-items:center;gap:2px;margin:2px}.pickw>.x{background:transparent;border:0;color:#ff9fa8;font-size:20px;line-height:1;cursor:pointer;padding:0 6px}
+
+/* ===== Chủ đề Chúc mừng năm mới 2027 (màn hình chủ & sảnh chờ) ===== */
+body.th-ny2027{
+  background:radial-gradient(120% 75% at 50% -10%,#5c1033 0%,#260936 42%,#090521 100%) fixed!important;
+  position:relative;
+  padding-top:calc(30px + env(safe-area-inset-top,0px))!important;
+}
+body.th-ny2027 .sky{opacity:.45}
+body.th-ny2027 main,body.th-ny2027 #app,body.th-ny2027 header.top,body.th-ny2027 .site-footer{position:relative;z-index:2}
+#nyfw{position:fixed;inset:0;width:100vw;height:100vh;z-index:1;pointer-events:none}
+#nylights{
+  position:fixed;left:0;right:0;top:0;height:28px;z-index:4;pointer-events:none;
+  border-top:3px solid rgba(255,210,76,.6);
+  background:
+    radial-gradient(circle at 16px 14px,#ffd95a 5.5px,rgba(255,217,90,0) 9px) 0 0/88px 28px,
+    radial-gradient(circle at 44px 16px,#ff5d73 5px,rgba(255,93,115,0) 8.5px) 0 0/88px 28px,
+    radial-gradient(circle at 72px 14px,#3ef0ff 5px,rgba(62,240,255,0) 8.5px) 0 0/88px 28px;
+  animation:nytw 1.6s ease-in-out infinite alternate;
+}
+@keyframes nytw{from{opacity:.65}to{opacity:1}}
+.ny-banner{
+  position:relative;overflow:hidden;text-align:center;
+  margin:10px auto 14px;padding:18px 46px 16px;max-width:860px;
+  border-radius:26px;
+  border:2px solid rgba(255,215,90,.82);
+  background:linear-gradient(135deg,rgba(148,18,52,.88) 0%,rgba(66,12,68,.9) 52%,rgba(122,16,48,.88) 100%);
+  box-shadow:0 0 0 3px rgba(255,210,76,.18),0 14px 36px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,244,196,.45);
+  backdrop-filter:blur(6px);
+}
+.ny-banner::before{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(110deg,transparent 25%,rgba(255,240,175,.18) 50%,transparent 75%);
+  background-size:220% 100%;
+  animation:nyShimmer 4.5s ease-in-out infinite;
+}
+@keyframes nyShimmer{0%{background-position:140% 0}100%{background-position:-60% 0}}
+.ny-kicker{
+  font-family:var(--fd);font-weight:800;font-size:clamp(12px,2.2vw,15px);
+  letter-spacing:.18em;color:#FFE89E;text-shadow:0 2px 10px rgba(255,180,40,.55);
+}
+.ny-headline{
+  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 14px;
+  margin:4px 0 6px;
+}
+.ny-text{
+  font-family:var(--fd);font-weight:800;
+  font-size:clamp(28px,6.2vw,54px);line-height:1;letter-spacing:.04em;
+  background:linear-gradient(180deg,#FFFBE0 8%,#FFD84D 52%,#FF9B1A 95%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 3px 0 rgba(95,20,10,.75)) drop-shadow(0 0 22px rgba(255,210,76,.55));
+}
+.ny-year{
+  display:inline-flex;align-items:center;justify-content:center;
+  font-family:var(--fd);font-weight:800;font-size:clamp(20px,3.8vw,34px);line-height:1;
+  padding:6px 14px 4px;border-radius:999px;
+  color:#4A1300;
+  background:linear-gradient(180deg,#FFF5B8,#FFD24C 55%,#FF9F1C);
+  box-shadow:0 4px 0 #8F3D00,0 0 22px rgba(255,210,76,.65);
+}
+.ny-sub{margin:0;color:#FFEFF2;font-size:clamp(13px,2.2vw,16px);font-weight:600;text-shadow:0 1px 6px rgba(0,0,0,.4)}
+.ny-corner{
+  position:absolute;top:50%;transform:translateY(-50%);
+  font-size:clamp(24px,4vw,38px);line-height:1;
+  filter:drop-shadow(0 0 12px rgba(255,190,60,.65));
+  animation:nySway 3.2s ease-in-out infinite alternate;
+}
+.ny-corner.ny-l{left:12px}
+.ny-corner.ny-r{right:12px;animation-delay:-1.6s}
+@keyframes nySway{from{transform:translateY(-50%) rotate(-8deg)}to{transform:translateY(-50%) rotate(8deg)}}
+.ny-spark{position:absolute;color:#FFF1A8;pointer-events:none;font-size:16px;animation:nyPulse 2s ease-in-out infinite}
+.ny-s1{top:10px;left:18%;animation-delay:0s}
+.ny-s2{bottom:10px;right:20%;animation-delay:.7s;color:#FFD1F2}
+.ny-s3{top:12px;right:14%;animation-delay:1.3s;color:#A5F8FF}
+@keyframes nyPulse{0%,100%{opacity:.35;transform:scale(.85)}50%{opacity:1;transform:scale(1.25)}}
+.ny-banner.ny-compact{padding:12px 42px 11px;margin:6px auto 10px;max-width:none;border-radius:20px}
+.ny-banner.ny-compact .ny-text{font-size:clamp(22px,4.2vw,36px)}
+.ny-banner.ny-compact .ny-year{font-size:clamp(16px,2.8vw,24px);padding:4px 11px 3px}
+.ny-banner.ny-compact .ny-sub{font-size:13px}
+body.th-ny2027 .door{border-color:rgba(255,212,76,.75)!important;box-shadow:0 0 0 3px rgba(0,0,0,.22),0 0 24px -4px rgba(255,190,60,.45)!important}
+body.th-ny2027 .door.on{box-shadow:0 0 0 4px #FFD24C,0 0 32px -2px rgba(255,210,76,.75)!important}
+body.th-ny2027 .panel{border-color:rgba(255,210,76,.42);background:linear-gradient(180deg,rgba(48,18,74,.92),rgba(26,10,48,.92))}
+body.th-ny2027 .subj.on,body.th-ny2027 .game.on{border-color:#FFD24C!important;box-shadow:0 0 18px rgba(255,210,76,.35)}
+body.th-ny2027 .title span{background:linear-gradient(180deg,#FFF5C2,#FFD24C 55%,#FF5D73);-webkit-background-clip:text;background-clip:text;color:transparent}
+@media(max-width:520px){
+  .ny-banner{padding:14px 16px 12px}
+  .ny-corner{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  #nylights,.ny-banner::before,.ny-corner,.ny-spark{animation:none}
+}
+

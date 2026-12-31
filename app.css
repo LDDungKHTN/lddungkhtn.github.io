@@ -944,8 +944,8 @@ body.th-xmas .xmasrow svg{height:clamp(110px,19vw,200px);width:auto;max-width:44
 .bangbox.halves{right:auto;left:50%;transform:translateX(-50%);width:clamp(260px,38vw,430px)}
 
 /* ===== Vượt cầu đối kháng chơi cùng lúc ===== */
-body[data-game=squid] .sqsim{--sq-cam-w:clamp(124px,14vw,200px);display:grid;grid-template-columns:1fr 1fr;gap:8px;height:calc(var(--vh,100vh) - 64px);position:relative}
-body[data-game=squid] .sqsim .sqside{min-width:0;min-height:0;overflow:hidden;border-radius:12px;background:rgba(0,0,0,.18)}
+body[data-game=squid] .sqsim{--sq-cam-w:clamp(112px,11.5vw,156px);display:grid;grid-template-columns:1fr 1fr;gap:8px;height:calc(var(--vh,100vh) - 64px);position:relative}
+body[data-game=squid] .sqsim .sqside{min-width:0;min-height:0;overflow:hidden;border-radius:12px;background:rgba(0,0,0,.18);position:relative;z-index:2}
 body[data-game=squid] .sqsim .sqside .sq-wrap{display:grid;grid-template-columns:1fr;grid-template-rows:minmax(0,1.2fr) minmax(0,.85fr);gap:6px;height:100%;min-height:0;align-items:stretch}
 body[data-game=squid] .sqsim .sqside .sq-view{height:100%;min-height:0}
 body[data-game=squid] .sqsim .sqside .sq-side{min-height:0;overflow:auto;padding:0 6px;display:flex;flex-direction:column;justify-content:flex-start}
@@ -955,20 +955,28 @@ body[data-game=squid] .sqsim .sqside .sq-hint{display:inline;font-size:12px}
 /* Reserve clean space at outer bottom corner of each team panel so questions are NEVER covered */
 body[data-game=squid] .sqsim.has-cam #sqs0 .sq-side{padding-left:calc(var(--sq-cam-w) + 14px);padding-right:8px}
 body[data-game=squid] .sqsim.has-cam #sqs1 .sq-side{padding-right:calc(var(--sq-cam-w) + 14px);padding-left:8px}
-/* Keep full live capture box alive for sack.js pose tracking without blocking UI */
-.sqsim-cam.sqsim-src{position:fixed;left:-9999px;top:0;width:320px;height:240px;opacity:0;pointer-events:none;z-index:-1}
+/* Keep capture source inside viewport behind game panels so Chromium never throttles video decoding */
+.sqsim-cam.sqsim-src{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:320px;height:240px;opacity:0.01;pointer-events:none;z-index:0;border:0;box-shadow:none}
 .sqsim-cam::after{content:none}
-/* Visible corner cameras: Team 1 bottom-left, Team 2 bottom-right */
-.sqsim-pip{position:absolute;bottom:6px;width:var(--sq-cam-w);height:auto;aspect-ratio:4/3;z-index:7;overflow:hidden;border-radius:12px;border:2px solid #fff;background:#0a0e1d;box-shadow:0 4px 16px rgba(0,0,0,.45)}
+/* Visible corner cameras: Team 1 bottom-left, Team 2 bottom-right (1:1 box so 200%-wide video matches 16:9 webcams naturally) */
+.sqsim-pip{position:absolute;bottom:6px;width:var(--sq-cam-w);height:auto;aspect-ratio:1/1;z-index:7;overflow:hidden;border-radius:12px;border:2px solid #fff;background:#0a0e1d;box-shadow:0 4px 16px rgba(0,0,0,.45)}
 .sqsim-pip-0{left:6px;right:auto;border-color:#3B82F6}
 .sqsim-pip-1{right:6px;left:auto;border-color:#E74C3C}
-.sqsim-pip canvas{position:absolute;inset:0;width:100%;height:100%;display:block;background:none}
+.sqsim-pip .sqsim-vp{position:absolute;top:0;height:100%;width:200%;pointer-events:none}
+.sqsim-pip-0 .sqsim-vp{left:0}
+.sqsim-pip-1 .sqsim-vp{left:-100%}
+.sqsim-pip .sqsim-vp video,
+.sqsim-pip .sqsim-vp canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%;background:none;display:block;filter:none;transform:none}
+.sqsim-pip.mirror .sqsim-vp video,
+.sqsim-pip.mirror .sqsim-vp canvas{transform:scaleX(-1)}
 .sqsim-pip .sqsim-lbl{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);z-index:3;font-size:11px;font-weight:800;line-height:1.15;color:#fff;padding:2px 8px;border-radius:999px;background:rgba(5,10,28,.82);white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
-.sqsim-pip .gc-ges:empty{display:none}
+.sqsim-pip .gc-ges{z-index:4}
+.sqsim-pip .gc-ges:empty,.sqsim-pip .gc-msg:empty{display:none}
+.sqsim-pip .gc-msg{bottom:26px;z-index:4}
 @media(max-width:720px){
- body[data-game=squid] .sqsim{--sq-cam-w:104px}
+ body[data-game=squid] .sqsim{--sq-cam-w:92px}
  body[data-game=squid] .sqsim.has-cam #sqs0 .sq-side,
- body[data-game=squid] .sqsim.has-cam #sqs1 .sq-side{padding-left:6px;padding-right:6px;padding-bottom:84px}
+ body[data-game=squid] .sqsim.has-cam #sqs1 .sq-side{padding-left:6px;padding-right:6px;padding-bottom:102px}
 }
 select#sqbot{max-width:150px}
 

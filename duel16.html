@@ -1,5 +1,6 @@
-<!doctype html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!DOCTYPE html>
+<!-- saved from url=(0094)https://ais-dev-fmoytb4hcrosmlxol56cnm-176336820434.asia-east1.run.app/duel16.html?v=shoulder3 -->
+<html lang="vi"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Đấu 16-bit</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -30,25 +31,25 @@ p{max-width:620px;font-weight:400}
 .pet canvas{width:100%;height:100%;display:block;object-fit:contain;image-rendering:pixelated;background:#8fd0ff}
 #update{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);z-index:6;max-width:80vw;font-size:14px;background:rgba(20,16,46,.85);border-radius:8px;padding:0 10px}#update:empty{display:none}
 #again{top:auto!important;bottom:6px!important;left:50%!important;transform:translateX(-50%);z-index:7!important}
-</style></head><body>
+</style><script src="./duel16_files/_aistudio-iframe.js.tải xuống"></script></head><body>
 <div id="game">
- <div class="side" id="side0"><div class="box qbox"><div class="who" id="who0"></div><div class="q" id="q0"></div><img class="pic" id="pic0" hidden alt="Hình minh hoạ"><div class="ans" id="ans0"></div></div><div class="row"><div class="box cam"><canvas id="c0" width="320" height="240"></canvas><div class="tag" id="t0"></div></div><div class="box pet"><canvas id="pc0" width="125" height="75"></canvas></div></div></div>
- <div class="side" id="side1"><div class="box qbox"><div class="who" id="who1"></div><div class="q" id="q1"></div><img class="pic" id="pic1" hidden alt="Hình minh hoạ"><div class="ans" id="ans1"></div></div><div class="row"><div class="box cam"><canvas id="c1" width="320" height="240"></canvas><div class="tag" id="t1"></div></div><div class="box pet"><canvas id="pc1" width="125" height="75"></canvas></div></div></div>
+ <div class="side" id="side0"><div class="box qbox"><div class="who" id="who0"></div><div class="q" id="q0"></div><img class="pic" id="pic0" hidden="" alt="Hình minh hoạ"><div class="ans" id="ans0"></div></div><div class="row"><div class="box cam"><canvas id="c0" width="320" height="240"></canvas><div class="tag" id="t0"></div></div><div class="box pet"><canvas id="pc0" width="125" height="75"></canvas></div></div></div>
+ <div class="side" id="side1"><div class="box qbox"><div class="who" id="who1"></div><div class="q" id="q1"></div><img class="pic" id="pic1" hidden="" alt="Hình minh hoạ"><div class="ans" id="ans1"></div></div><div class="row"><div class="box cam"><canvas id="c1" width="320" height="240"></canvas><div class="tag" id="t1"></div></div><div class="box pet"><canvas id="pc1" width="125" height="75"></canvas></div></div></div>
 </div>
 <div id="update"></div>
-<button id="quit" hidden>✕ Thoát</button>
+<button id="quit" hidden="">✕ Thoát</button>
 <button id="again" style="position:fixed;top:4px;left:4px;z-index:5;border:0;border-radius:8px;padding:4px 10px;cursor:pointer">🔊 Nghe lại</button>
 <div id="menu">
- <h1 id="ttl"></h1>
+ <h1 id="ttl">🌊 Giải cứu thú cưng 16-bit</h1>
  <select id="mode"><option value="bot">Đấu với BOT</option><option value="pvp">Đối kháng 2 người</option></select>
  <select id="bot"><option value="0">BOT Đạt</option><option value="1">BOT Khá</option><option value="2">BOT Giỏi</option><option value="3">BOT Xuất sắc</option></select>
- <select id="grade"><option>6</option><option selected>7</option><option>8</option><option>9</option></select>
- <select id="h0"></select><select id="h1"></select>
+ <select id="grade"><option>6</option><option selected="">7</option><option>8</option><option>9</option></select>
+ <select id="h0" hidden=""><option value="0">Người 1: Sơn Vũ</option><option value="1">Người 1: Hải Triều</option><option value="2">Người 1: Lôi An</option></select><select id="h1" hidden=""><option value="0">Đối thủ: Sơn Vũ</option><option value="1">Đối thủ: Hải Triều</option><option value="2">Đối thủ: Lôi An</option></select>
  <div id="info"></div>
  <button class="go" id="start">Vào trận</button>
- <p>Hai bên cùng trả lời một câu. A: quay trái. B: quay phải. C: vỗ tay trên đầu. D: bắt chéo hai tay trước ngực. Đứng thẳng, hạ tay lúc đầu để máy đo, và trở về tư thế đó trước câu mới.<br>Không có camera: bên 1 bấm phím 1–4, bên 2 bấm 7, 8, 9, 0.</p>
+ <p>Hai bên cùng trả lời một câu. A: quay trái. B: quay phải. C: vỗ tay trên đầu. D: mở rộng 2 tay đặt lên vai (cùi chỏ hướng ra 2 bên). Đứng thẳng, hạ tay lúc đầu để máy đo, và trở về tư thế đó trước câu mới.<br>Không có camera: bên 1 bấm phím 1–4, bên 2 bấm 7, 8, 9, 0.</p>
 </div>
-<script src="sound.js"></script><script src="tts-tv.js"></script><script src="speak.js"></script>
+<script src="./duel16_files/sound.js.tải xuống"></script><script src="./duel16_files/tts-tv.js.tải xuống"></script><script src="./duel16_files/speak.js.tải xuống"></script>
 <script>
 const snd=n=>{if(window.SND&&SND[n])SND[n]()},hush=()=>{if(window.DTKSAY)DTKSAY.stop()};
 function read_q(q){if(!window.DTKSAY)return;DTKSAY.auto(q,'kf');setTimeout(()=>{if(G&&!DTKSAY.has(q)&&!G.sub&&!$('update').textContent)$('update').textContent='🔇 Máy chưa có giọng đọc tiếng Việt. Hãy bật giọng đọc qua TV trong Sảnh chờ.'},1500)}
@@ -117,7 +118,7 @@ function ask(k){
  let o=q.t=='tf'?['Đúng','Sai']:q.o.slice(),a=q.t=='tf'?(q.a?0:1):q.a;
  p.cur={a,e:q.e||'',q};p.open=true;p.done=false;p.armed=false;p.ges=null;
  $('pic'+k).hidden=!q.im;if(q.im)$('pic'+k).src=q.im;$('q'+k).textContent=q.q;
- $('ans'+k).replaceChildren(...o.map((t,i)=>{const b=document.createElement('button');b.textContent='ABCD'[i]+'. '+t+'  ('+['↩ quay trái','↪ quay phải','👏 vỗ tay','🙅 chéo tay'][i]+')';b.onclick=()=>choose(k,i);return b}));
+ $('ans'+k).replaceChildren(...o.map((t,i)=>{const b=document.createElement('button');b.textContent='ABCD'[i]+'. '+t+'  ('+['↩ quay trái','↪ quay phải','👏 vỗ tay','👐 mở rộng tay lên vai'][i]+')';b.onclick=()=>choose(k,i);return b}));
  head(k);tags();if(k==0)read_q(q);
  clearTimeout(p.to);p.to=setTimeout(()=>choose(k,-1,true),30000);
  if(!G.pvp&&k==1){const [rate,lo,hi]=BOTS[$('bot').value];clearTimeout(p.bt);p.bt=setTimeout(()=>{const wrong=shuffle(o.map((_,i)=>i).filter(i=>i!=a))[0];choose(1,Math.random()<rate?a:wrong)},(lo+Math.random()*(hi-lo))*1000)}
@@ -206,9 +207,12 @@ async function camera(n){
 }
 function startWorker(n,gpu){
    if(worker)worker.terminate();poses=n;ready=busy=false;
-   worker=new Worker('pose-worker.js');
-   worker.onmessage=e=>{const m=e.data;if(m.type=='ready')ready=true;else if(m.type=='res'){busy=false;read(m.lm||[])}else if(m.type=='error'){poses=0;$('update').textContent='Không tải được bộ nhận diện: '+m.msg+(IOS?'. Trên MacBook hãy mở bằng Google Chrome.':'')}};
-   worker.postMessage({type:'init',cdn:CDN,model:MODEL,n,gpu});
+   try{
+    worker=new Worker('pose-worker.js');
+    worker.onmessage=e=>{const m=e.data;if(m.type=='ready')ready=true;else if(m.type=='res'){busy=false;read(m.lm||[])}else if(m.type=='error'){poses=0;$('update').textContent='Không tải được bộ nhận diện: '+m.msg+(IOS?'. Trên MacBook hãy mở bằng Google Chrome.':'')}};
+    worker.onerror=()=>{if(worker){worker.terminate();worker=null}mainPose(n).catch(()=>{poses=0;$('update').textContent='Chơi bằng chạm hoặc phím: bên 1 (1–4), bên 2 (7, 8, 9, 0).'})};
+    worker.postMessage({type:'init',cdn:CDN,model:MODEL,n,gpu});
+   }catch(e){worker=null;mainPose(n).catch(()=>{poses=0;$('update').textContent='Chơi bằng chạm hoặc phím: bên 1 (1–4), bên 2 (7, 8, 9, 0).'})}
 }
 function camDraw(now){
  const w=V.videoWidth,h=V.videoHeight;if(!w)return;
@@ -223,12 +227,12 @@ function camDraw(now){
  });
  if(ready&&!busy&&now-lastT>(mpl?120:80)){busy=!mpl;lastT=now;small.width=480;small.height=480*h/w;S.drawImage(V,0,0,small.width,small.height);if(mpl){try{read(mpl.detectForVideo(small,now).landmarks)}catch(e){$('update').textContent='Lỗi nhận diện: '+e.message}return}const d=S.getImageData(0,0,small.width,small.height);worker.postMessage({type:'frame',id:1,buf:d.data.buffer,w:small.width,h:small.height,t:now},[d.data.buffer])}
 }
-/* Động tác giống bản 3D (rescue.js): A quay trái, B quay phải, C vỗ tay trên đầu, D bắt chéo tay */
+/* Động tác giống bản 3D (rescue.js): A quay trái, B quay phải, C vỗ tay trên đầu, D đặt 2 tay lên vai */
 const hyp=Math.hypot;let B=null,LAST=null;
 function classify(lm,ar){
  LAST=null;if(!lm)return null;
  var P=function(i){var p=lm[i];return p?{x:p.x*ar,y:p.y,z:(p.z||0)*ar,v:p.visibility==null?1:p.visibility}:{x:0,y:0,z:0,v:0}};
- var ls=P(11),rs=P(12),no=P(0),lw=P(15),rw=P(16);
+ var ls=P(11),rs=P(12),le=P(13),re=P(14),no=P(0),lw=P(15),rw=P(16),li=P(19),ri=P(20);
  if(ls.v<.4||rs.v<.4)return null;
  var mx=(ls.x+rs.x)/2,my=(ls.y+rs.y)/2,sw=hyp(ls.x-rs.x,ls.y-rs.y),nOk=no.v>.4,hy=nOk?my-no.y:null;
  LAST={sw:sw,my:my,hy:hy,sg:ls.x>rs.x?1:-1};
@@ -242,8 +246,11 @@ function classify(lm,ar){
   var narrow=sw<0.72*B.sw;
   if(narrow&&(Math.abs(dz)>0.3||Math.abs(off)>0.14))g=Math.abs(dz)>0.3?(dz>0?'L':'R'):(off>0?'L':'R');
   else if(Math.abs(off)>0.34&&sw<0.86*B.sw)g=off>0?'L':'R';
-  /* D: hai tay bắt chéo trước ngực hình chữ X – cổ tay đổi bên, nằm ngang tầm ngực */
-   else if(!narrow&&lw.v>.4&&rw.v>.4&&(lw.x-rw.x)*(ls.x>rs.x?1:-1)<-0.15*sw&&hyp(lw.x-rw.x,lw.y-rw.y)<1.4*sw&&[lw,rw].every(function(w){return w.y>my-0.3*sw&&w.y<my+1.1*sw&&Math.abs(w.x-mx)<0.9*sw}))g='D';
+  /* D: 2 tay mở rộng vai và đặt trên vai (cùi chỏ hướng ra 2 bên) */
+   else if(!narrow&&le.v>.35&&re.v>.35&&lw.v>.35&&rw.v>.35&&(le.x-ls.x)*(ls.x>rs.x?1:-1)>=.22*sw&&(re.x-rs.x)*(ls.x>rs.x?1:-1)<=-.22*sw&&hyp(le.x-re.x,le.y-re.y)>=1.5*sw&&le.y>my-.38*sw&&le.y<my+.62*sw&&re.y>my-.38*sw&&re.y<my+.62*sw&&!(lw.y<my-.42*sw&&rw.y<my-.42*sw)&&lw.y>my-.45*sw&&lw.y<my+.52*sw&&rw.y>my-.45*sw&&rw.y<my+.52*sw){
+    var dTo=function(w,f,sh){var d=hyp(w.x-sh.x,w.y-sh.y);if(f.v>.35)d=Math.min(d,hyp(f.x-sh.x,f.y-sh.y));return d};
+    if(dTo(lw,li,ls)<.58*sw&&dTo(rw,ri,rs)<.58*sw&&hyp(lw.x-rw.x,lw.y-rw.y)>.45*sw)g='D';
+   }
  }
  /* Đứng yên, nhìn thẳng thì cập nhật dần tư thế chuẩn (người chơi tiến lại gần hoặc lùi ra xa) */
  if(!g&&nOk&&Math.abs(off)<0.1&&!up(lw)&&!up(rw)&&hy>0.7*B.ny){
@@ -272,4 +279,5 @@ function read(list){
  });
  if(G&&!G.over&&msg.some(x=>x))tags(msg);
 }
-</script></body></html>
+</script><video playsinline="" autoplay="" muted="" style="position: fixed; left: 0px; top: 0px; width: 2px; height: 2px; opacity: 0.01; pointer-events: none;"></video>
+</body></html>

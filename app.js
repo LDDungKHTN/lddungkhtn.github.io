@@ -641,17 +641,17 @@ function menu(){
  +'<section class="panel"><h3>② Trò chơi</h3><div class="games">'+Object.keys(GAMES).map(function(id){var x=GAMES[id];return '<button class="game'+(id==st.game?' on':'')+'" data-act="game" data-v="'+id+'"><span class="gi">'+x.ico+'</span><b>'+x.name+'</b><small>'+x.d+'</small></button>'}).join('')+'</div></section>'
  +(g.team?'<section class="panel"><h3>③ Cách trả lời</h3><div class="modes two">'
   +'<button class="mode'+(st.skcam?'':' on')+'" data-act="skcam" data-v="0"><b>👆 Chạm màn hình</b><small>Mỗi đội bấm vào đáp án ở khung của đội mình.</small></button>'
-  +'<button class="mode'+(st.skcam?' on':'')+'" data-act="skcam" data-v="1"><b>📷 Động tác qua camera</b><small>Đứng trước camera: Đội Xanh bên trái, Đội Đỏ bên phải. A quay người sang trái · B quay người sang phải · C đưa hai tay lên cao vỗ tay · D bắt chéo tay chữ X. Đúng: quay trái · Sai: quay phải.</small></button></div>'
+  +'<button class="mode'+(st.skcam?' on':'')+'" data-act="skcam" data-v="1"><b>📷 Động tác qua camera</b><small>Đứng trước camera: Đội Xanh bên trái, Đội Đỏ bên phải. A quay người sang trái · B quay người sang phải · C đưa hai tay lên cao vỗ tay · D mở rộng 2 tay đặt lên vai (cùi chỏ hướng ra 2 bên). Đúng: quay trái · Sai: quay phải.</small></button></div>'
   +(st.skcam?'<h3>Camera</h3><div class="chips"><button class="chip'+(st.skface=='user'?' on':'')+'" data-act="skface" data-v="user">🤳 Camera trước</button><button class="chip'+(st.skface=='environment'?' on':'')+'" data-act="skface" data-v="environment">📷 Camera sau</button></div><p class="muted small">Camera trước: học sinh nhìn thấy mình trên màn hình như soi gương. Camera sau: hướng điện thoại hoặc máy tính bảng về phía học sinh (màn hình quay về thầy cô). Có thể đổi trong trận bằng nút 🔄.</p>':'')
   +(st.skcam?'<p class="muted small">Lần đầu cần có mạng để tải bộ nhận dạng động tác và cho phép dùng camera. Hình ảnh chỉ xử lí trên máy, không gửi đi đâu.</p>':'')+'</section>':'')
  +(st.game=='mil'?'<section class="panel"><h3>Cách trả lời</h3><div class="modes two">'
   +'<button class="mode'+(st.milcam?'':' on')+'" data-act="milcam" data-v="0"><b>👆 Chạm màn hình</b><small>Bấm vào ô đáp án như bình thường.</small></button>'
-  +'<button class="mode'+(st.milcam?' on':'')+'" data-act="milcam" data-v="1"><b>📷 Động tác qua camera</b><small>Thí sinh đứng trước camera, giữ động tác 1 giây để chốt: A quay người sang trái · B quay người sang phải · C đưa hai tay lên cao vỗ tay · D bắt chéo hai tay trước ngực hình chữ X. Câu đúng/sai: A là Đúng, B là Sai. Vẫn chạm được khi cần.</small></button></div>'
+  +'<button class="mode'+(st.milcam?' on':'')+'" data-act="milcam" data-v="1"><b>📷 Động tác qua camera</b><small>Thí sinh đứng trước camera, giữ động tác 1 giây để chốt: A quay người sang trái · B quay người sang phải · C đưa hai tay lên cao vỗ tay · D mở rộng 2 tay đặt lên vai (cùi chỏ hướng ra 2 bên). Câu đúng/sai: A là Đúng, B là Sai. Vẫn chạm được khi cần.</small></button></div>'
   +(st.milcam?'<h3>Camera</h3><div class="chips"><button class="chip'+(st.skface=='user'?' on':'')+'" data-act="skface" data-v="user">🤳 Camera trước</button><button class="chip'+(st.skface=='environment'?' on':'')+'" data-act="skface" data-v="environment">📷 Camera sau</button></div><p class="muted small">Lần đầu cần có mạng để tải bộ nhận dạng và cho phép dùng camera. Hình ảnh chỉ xử lí trên máy, không gửi đi đâu.</p>':'')+'</section>':'')
  +((st.game=='mil'||st.game=='flash'||st.game=='num')?bangPanel():'')
  +(st.game=='squid'?'<section class="panel"><h3>Cách trả lời</h3><div class="modes two">'
   +'<button class="mode'+(st.sqcam?'':' on')+'" data-act="sqcam" data-v="0"><b>👆 Chạm màn hình</b><small>Chạm vào phiến đá có đáp án đúng để nhảy lên.</small></button>'
-  +'<button class="mode'+(st.sqcam?' on':'')+'" data-act="sqcam" data-v="1"><b>📷 Động tác qua camera</b><small>Giữ động tác 1 giây để nhảy lên phiến đá: phiến 1 quay người sang trái · phiến 2 quay người sang phải · phiến 3 đưa hai tay lên cao vỗ tay · phiến 4 bắt chéo tay chữ X. Câu đúng/sai: quay trái là Đúng, quay phải là Sai. Vẫn chạm được khi cần.</small></button></div>'
+  +'<button class="mode'+(st.sqcam?' on':'')+'" data-act="sqcam" data-v="1"><b>📷 Động tác qua camera</b><small>Giữ động tác 1 giây để nhảy lên phiến đá: phiến 1 quay người sang trái · phiến 2 quay người sang phải · phiến 3 đưa hai tay lên cao vỗ tay · phiến 4 mở rộng 2 tay đặt lên vai (cùi chỏ hướng ra 2 bên). Câu đúng/sai: quay trái là Đúng, quay phải là Sai. Vẫn chạm được khi cần.</small></button></div>'
   +(st.sqcam?'<h3>Camera</h3><div class="chips"><button class="chip'+(st.skface=='user'?' on':'')+'" data-act="skface" data-v="user">🤳 Camera trước</button><button class="chip'+(st.skface=='environment'?' on':'')+'" data-act="skface" data-v="environment">📷 Camera sau</button></div><p class="muted small">Đứng cách camera khoảng 2 m, thấy rõ từ đầu đến hông. Lần đầu cần có mạng để tải bộ nhận dạng và cho phép dùng camera. Hình ảnh chỉ xử lí trên máy, không gửi đi đâu.</p>':'')+'</section>':'')
  +(st.game=='fruit'?'<section class="panel"><h3>Cách điều khiển</h3><div class="modes two">'
   +'<button class="mode'+(st.frcam?' on':'')+'" data-act="frcam" data-v="1"><b>📷 Vận động qua camera</b><small>Bước sang trái, sang phải trước camera để con vật chạy theo, đứng dưới quả mang đáp án đúng khi quả rơi xuống (20 giây mỗi câu).</small></button>'
@@ -678,7 +678,7 @@ function menu(){
    +'<button class="mode'+(g3?'':' on')+'" data-act="spgfx" data-v="2d"><b>⚡ 2D nhẹ – mượt</b><small>Hình vẽ phẳng, ít hiệu ứng. Hợp máy cũ và khi chơi bằng camera.</small></button></div>'})()
   +(st.spcam?'<h3>Camera</h3><div class="chips"><button class="chip'+(st.skface=='user'?' on':'')+'" data-act="skface" data-v="user">🤳 Camera trước</button><button class="chip'+(st.skface=='environment'?' on':'')+'" data-act="skface" data-v="environment">📷 Camera sau</button></div><p class="muted small">Đứng cách camera khoảng 2 m, chừa khoảng trống hai bên để bước qua lại. Khi một câu chỉ còn dưới 5 giây, hết giờ tàu dừng ở đâu sẽ bắn vào thiên thạch ở đó. '+(st.mode=='vs'?'Đối kháng: mỗi phe nửa màn hình, câu hỏi hai bên khác nhau; máy có 2 camera thì mỗi phe dùng một camera, chỉ có 1 camera thì phe 1 đứng bên trái, phe 2 đứng bên phải khung hình. ':'')+(st.mode=='turn'?'2 đội theo lượt: mỗi câu một bạn ra lái tàu, hai đội thay phiên (mỗi đội tối đa 10 câu), mỗi đội một Trái Đất 3 lớp khiên. ':'')+'Lần đầu cần có mạng để tải bộ nhận dạng và cho phép dùng camera. Hình ảnh chỉ xử lí trên máy, không gửi đi đâu.</p>':'')+'</section>':'')
  +(st.game=='rescue'?'<section class="panel"><h3>Cách trả lời</h3><div class="modes two">'
-  +'<button class="mode'+(st.rscam?' on':'')+'" data-act="rscam" data-v="1"><b>📷 Vận động qua camera</b><small>Giữ động tác khoảng 1 giây để chốt: A quay người sang trái · B quay người sang phải · C đưa hai tay lên cao và vỗ tay · D bắt chéo hai tay trước ngực hình chữ X. Câu đúng/sai: A là Đúng, B là Sai.</small></button>'
+  +'<button class="mode'+(st.rscam?' on':'')+'" data-act="rscam" data-v="1"><b>📷 Vận động qua camera</b><small>Giữ động tác khoảng 1 giây để chốt: A quay người sang trái · B quay người sang phải · C đưa hai tay lên cao và vỗ tay · D mở rộng 2 tay đặt lên vai (cùi chỏ hướng ra 2 bên). Câu đúng/sai: A là Đúng, B là Sai.</small></button>'
   +'<button class="mode'+(st.rscam?'':' on')+'" data-act="rscam" data-v="0"><b>👆 Chạm màn hình</b><small>Dùng khi máy không có camera.</small></button></div>'
   +(st.mode=='turn'?'<p class="muted small">2 đội theo lượt: mỗi đội một phòng – <b>🐶 cún con</b> của Đội Xanh, <b>🐱 mèo con</b> của Đội Đỏ. Hai đội thay nhau trả lời, mỗi lượt một bạn ra trước camera. Đội nào mở đủ 10 van trước là thắng; phòng nào ngập hoặc sai quá 3 câu thì đội đó thua.</p>'
    :'<h3>Thú cưng cần giải cứu</h3><div class="chips"><button class="chip'+(st.rspet!='cat'?' on':'')+'" data-act="rspet" data-v="dog">🐶 Cún con</button><button class="chip'+(st.rspet=='cat'?' on':'')+'" data-act="rspet" data-v="cat">🐱 Mèo con</button></div>')
@@ -956,8 +956,51 @@ function flashArena(q,w){
 /* ===== Ai là triệu phú – trả lời bằng động tác qua camera =====
    Khung camera nằm giữa sân khấu và được giữ nguyên giữa các câu (không phải mở lại camera).
    Giữ một động tác 1 giây thì chốt đáp án; sau mỗi câu phải hạ tay xuống rồi mới trả lời câu mới. */
-/* Động tác giống trò Giải cứu: A quay trái · B quay phải · C vỗ tay trên đầu · D bắt chéo tay chữ X; đúng/sai: A = Đúng, B = Sai */
-var MGES=[['↩️','Quay trái'],['↪️','Quay phải'],['👏','Vỗ tay'],['🙅','Bắt chéo tay']],MGNAME={L:'↩️ Quay trái',R:'Quay phải ↪️',C:'👏 Vỗ tay',D:'🙅 Bắt chéo tay'};
+/* Động tác giống trò Giải cứu: A quay trái · B quay phải · C vỗ tay trên đầu · D mở rộng 2 tay đặt lên vai (cùi chỏ hướng ra 2 bên); đúng/sai: A = Đúng, B = Sai */
+var MGES=[['↩️','Quay trái'],['↪️','Quay phải'],['👏','Vỗ tay'],['👐','Tay lên vai']],MGNAME={L:'↩️ Quay trái',R:'Quay phải ↪️',C:'👏 Vỗ tay',D:'👐 Tay lên vai (mở rộng)'};
+/* Nhận dạng động tác D mới: 2 tay mở rộng vai và đặt trên vai (cùi chỏ hướng ra 2 bên) */
+function dtkHandsOnShoulders(lm,ar,baseSw){
+ if(!lm)return false;
+ var r=ar>0?ar:1;
+ var P=function(i){var p=lm[i];return p?{x:p.x*r,y:p.y,v:p.visibility==null?1:p.visibility}:{x:0,y:0,v:0}};
+ var ls=P(11),rs=P(12),le=P(13),re=P(14),lw=P(15),rw=P(16),li=P(19),ri=P(20);
+ if(ls.v<.4||rs.v<.4||le.v<.35||re.v<.35||lw.v<.35||rw.v<.35)return false;
+ var sw=Math.hypot(ls.x-rs.x,ls.y-rs.y);
+ if(sw<.04||(baseSw&&sw<.72*baseSw))return false;
+ var my=(ls.y+rs.y)/2,sg=ls.x>rs.x?1:-1;
+ /* Cùi chỏ hướng rộng ra 2 bên vai (đặc trưng của động tác) */
+ if((le.x-ls.x)*sg<.22*sw||(re.x-rs.x)*sg>-.22*sw)return false;
+ if(Math.hypot(le.x-re.x,le.y-re.y)<1.5*sw)return false;
+ /* Cùi chỏ ở tầm ngang vai (không buông xuống eo, không giơ thẳng lên trời) */
+ if(le.y<my-.38*sw||le.y>my+.62*sw||re.y<my-.38*sw||re.y>my+.62*sw)return false;
+ /* Không tính khi hai cổ tay giơ quá cao trên đầu (nhường cho động tác C: vỗ tay) */
+ if(lw.y<my-.42*sw&&rw.y<my-.42*sw)return false;
+ if(lw.y<my-.45*sw||lw.y>my+.52*sw||rw.y<my-.45*sw||rw.y>my+.52*sw)return false;
+ /* Hai bàn tay / đầu ngón tay đặt lên vai cùng bên và tách nhau */
+ var dTo=function(w,f,sh){var d=Math.hypot(w.x-sh.x,w.y-sh.y);if(f.v>.35)d=Math.min(d,Math.hypot(f.x-sh.x,f.y-sh.y));return d};
+ return dTo(lw,li,ls)<.58*sw&&dTo(rw,ri,rs)<.58*sw&&Math.hypot(lw.x-rw.x,lw.y-rw.y)>.45*sw;
+}
+function dtkPatchGcam(){
+ var gc=window.DTKSACK&&DTKSACK.gcam;
+ if(!gc||typeof gc.body!='function'||gc._shPatched)return;
+ gc._shPatched=true;
+ var origBody=gc.body;
+ gc.body=function(){
+  var bd=origBody.apply(this,arguments);
+  if(!bd||typeof bd.classify!='function'||bd._shPatched)return bd;
+  bd._shPatched=true;
+  var origCf=bd.classify;
+  bd.classify=function(lm,ar,now){
+   var g=origCf.call(this,lm,ar,now);
+   if(g==='D')g=null;
+   if(!g&&bd.B&&dtkHandsOnShoulders(lm,ar,bd.B.sw))return 'D';
+   return g;
+  };
+  return bd;
+ };
+}
+window.DTKPATCH_GCAM=dtkPatchGcam;
+window.addEventListener('load',dtkPatchGcam);
 /* Chữ hiện trên khung camera khi chưa có động tác: đang ghi nhớ tư thế chuẩn thì nhắc đứng thẳng */
 function gcIdle(bd){return bd&&!bd.B?'🧍 Đứng thẳng, nhìn màn hình… '+Math.round(bd.prog()*100)+'%':''}
 function milCamMount(keep,q){
@@ -970,6 +1013,7 @@ function milCamMount(keep,q){
 }
 function milCamStart(){
  var box=$('#gcbox');if(!box||!window.DTKSACK||!DTKSACK.gcam)return milCamReady();
+ dtkPatchGcam();
  var me=S;setTimeout(function(){if(S===me)milCamReady()},25000);
  /* Mỗi lần mở camera thì ghi nhớ lại tư thế chuẩn của thí sinh */
  var bd=S.bd=DTKSACK.gcam.body&&DTKSACK.gcam.body();
@@ -1233,7 +1277,7 @@ function sqAsk(){
  /* Sàn chơi tràn màn hình ở trên, câu hỏi nằm ở dưới */
  var tlab=Q.turn?(Q.team?'🔴 Đội Đỏ':'🔵 Đội Xanh'):'';
  app.innerHTML='<div class="hud"><button class="btn ghost sm" data-act="quit" aria-label="Thoát">✕</button><span class="gname">🌉 Vượt cầu sinh tồn'+(Q.turn?' · 2 đội':'')+'</span>'+(Q.turn?'':sqBotSel(0))+'<span class="qn">Tầng '+(Q.i+1)+'/'+Q.qs.length+'</span><span class="turn"'+(Q.turn?' style="border-color:'+(Q.team?'#FF9F9F':'#7FB8FF')+'"':'')+'>'+(Q.turn?tlab+': ':'')+AVH(Q.p.e)+' '+esc(Q.p.n)+'</span></div>'
- +'<div class="sq-wrap">'+sqScene()+'<div class="sq-side"><div class="qcard'+qClass(q)+'"'+(Q.turn?' style="border-color:'+(Q.team?'#FF9F9F':'#7FB8FF')+'"':'')+'><div class="qmeta">'+(Q.turn?'<span class="pill" style="background:'+(Q.team?'#C0392B':'#2563EB')+'">Lượt '+tlab+'</span>':'')+'<span class="pill">'+esc(q.c)+'</span>'+sayB(qv)+stars(q.l)+'<span class="sq-hint">'+(Q.cam?'Giữ động tác 1 giây để nhảy lên phiến đá: ↩️ quay trái · ↪️ quay phải · 👏 vỗ tay · 🙅 bắt chéo tay chữ X':'Chạm phiến đá có đáp án đúng để nhảy lên')+'</span></div>'+ring()+'<p class="qtext">'+esc(q.q)+'</p>'+qImg(q)+'</div>'
+ +'<div class="sq-wrap">'+sqScene()+'<div class="sq-side"><div class="qcard'+qClass(q)+'"'+(Q.turn?' style="border-color:'+(Q.team?'#FF9F9F':'#7FB8FF')+'"':'')+'><div class="qmeta">'+(Q.turn?'<span class="pill" style="background:'+(Q.team?'#C0392B':'#2563EB')+'">Lượt '+tlab+'</span>':'')+'<span class="pill">'+esc(q.c)+'</span>'+sayB(qv)+stars(q.l)+'<span class="sq-hint">'+(Q.cam?'Giữ động tác 1 giây để nhảy lên phiến đá: ↩️ quay trái · ↪️ quay phải · 👏 vỗ tay · 👐 mở rộng 2 tay đặt lên vai (cùi chỏ hướng ra 2 bên)':'Chạm phiến đá có đáp án đúng để nhảy lên')+'</span></div>'+ring()+'<p class="qtext">'+esc(q.q)+'</p>'+qImg(q)+'</div>'
  +'<div id="fb" class="fb" role="status"></div></div></div>';
  document.documentElement.style.setProperty('--vh',window.innerHeight+'px');
  fitPlay();sqSize();sqFitText();sqShift(Q.i,false);sqAvTo(sqStand(),false);
@@ -1256,6 +1300,7 @@ function sqCamMount(keep){
 }
 function sqCamStart(){
  var box=$('#sqcam');if(!box||!window.DTKSACK||!DTKSACK.gcam)return sqCamReady();
+ dtkPatchGcam();
  var me=Q;setTimeout(function(){if(Q===me)sqCamReady()},25000);
  var bd=Q.bd=DTKSACK.gcam.body&&DTKSACK.gcam.body();
  DTKSACK.gcam.start(box,sqGesture,bd?bd.classify:null).then(function(ok){if(Q===me&&(!ok||!bd))sqCamReady()});
@@ -1403,7 +1448,7 @@ function sqFall(){
   if(!SQSIM||SQSIM.over)return;
   var q=Q.qs[Q.i];Q.o=Q.opts[Q.i];Q.lock=false;Q.t0=Date.now();Q.armed=false;Q.calm=0;Q.hv=null;
   var qv=q.t=='mc'?Object.assign({},q,{o:Q.o.map(function(x){return x.t})}):q;
-  root.innerHTML='<div class="sq-wrap">'+sqScene()+'<div class="sq-side"><div class="qcard'+qClass(q)+'"><div class="qmeta"><span class="pill">'+esc(q.c)+'</span>'+stars(q.l)+'<span class="sq-hint">Tầng '+(Q.i+1)+'/'+Q.qs.length+'</span></div><p class="qtext">'+esc(q.q)+'</p>'+qImg(q)+'</div><div class="fb" role="status">'+(bot?'🤖 BOT đang suy nghĩ…':Q.cam?'Giữ động tác 1 giây: ↩️ trái · ↪️ phải · 👏 vỗ tay · 🙅 chéo tay':'Chạm phiến đá em chọn')+'</div></div></div>';
+  root.innerHTML='<div class="sq-wrap">'+sqScene()+'<div class="sq-side"><div class="qcard'+qClass(q)+'"><div class="qmeta"><span class="pill">'+esc(q.c)+'</span>'+stars(q.l)+'<span class="sq-hint">Tầng '+(Q.i+1)+'/'+Q.qs.length+'</span></div><p class="qtext">'+esc(q.q)+'</p>'+qImg(q)+'</div><div class="fb" role="status">'+(bot?'🤖 BOT đang suy nghĩ…':Q.cam?'Giữ động tác 1 giây: ↩️ trái · ↪️ phải · 👏 vỗ tay · 👐 mở rộng tay lên vai':'Chạm phiến đá em chọn')+'</div></div></div>';
   sqSize();sqFitText();sqShift(Q.i,false);sqAvTo(sqStand(),false);
   requestAnimationFrame(function(){requestAnimationFrame(function(){if(Q)sqShift(Q.i+1,true)})});
   if(K==0)sayAuto(qv);
@@ -1511,6 +1556,7 @@ function sqSimPipClear(){
 function sqSimCal(){
  var me=SQSIM,wrap=document.querySelector('.sqsim');
  wrap.insertAdjacentHTML('beforeend','<div class="sk-waitcam" id="sqsimwait"><div><b>📷 Chuẩn bị vượt cầu</b><small>🔵 '+esc(me.PL[0].n)+' đứng nửa <b>trái</b> hình'+(me.bot?', 🤖 BOT thi đấu cùng.':'; 🔴 '+esc(me.PL[1].n)+' đứng nửa <b>phải</b> hình.')+' Đứng cạnh nhau cách camera khoảng 2 m, thẳng người, nhìn vào màn hình để máy nhận ra các bạn.</small><button class="btn ghost sm" data-act="sqsimgo">Bắt đầu luôn (chạm để trả lời)</button></div></div>');
+ dtkPatchGcam();
  me.bds=[DTKSACK.gcam.body(),DTKSACK.gcam.body()];
  var box=document.getElementById('sqsimcam'),cf=function(lm,ar,now,k){var b=me.bds[k];return b&&b.classify?b.classify(lm,ar,now):null};
  me.pipRaf=requestAnimationFrame(sqSimPipDraw);

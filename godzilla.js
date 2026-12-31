@@ -18,8 +18,8 @@
   var SOLO_TARGET = 15;
   var SOLO_MAX_STEPS = 3;
   var VS_TARGET = 10;
-  var GEST_NAME = { L: '↩️ Quay trái', R: '↪️ Quay phải', H: '👏 Vỗ tay', X: '🙅 Chéo tay' };
-  var GEST_ORDER = ['L', 'R', 'H', 'X'];
+  var GEST_NAME = { L: '↩️ Quay trái', R: '↪️ Quay phải', C: '👏 Vỗ tay', D: '👐 Tay lên vai (mở rộng)' };
+  var GEST_ORDER = ['L', 'R', 'C', 'D'];
   var LETTERS = ['A', 'B', 'C', 'D'];
   var VS_KEYS_P1 = ['Q', 'W', 'E', 'R'];
   var VS_KEYS_P2 = ['U', 'I', 'O', 'P'];
@@ -133,7 +133,7 @@
 
     h += '<h3>Cách trả lời</h3><div class="modes two">'
       + '<button type="button" class="mode' + (PREF.cam ? '' : ' on') + '" data-act="gzcam" data-v="0"><b>👆 Chạm / Chuột / Phím</b><small>' + (isVs ? 'Chạm trực tiếp đáp án. Phím nhanh: Đội 1 (Q, W, E, R) · Đội 2 (U, I, O, P).' : 'Chạm đáp án hoặc nhấn phím 1, 2, 3, 4 (hoặc A, B, C, D).') + '</small></button>'
-      + '<button type="button" class="mode' + (PREF.cam ? ' on' : '') + '" data-act="gzcam" data-v="1"><b>📷 Động tác qua camera</b><small>Giữ động tác 1 giây giống Vượt cầu: A quay trái · B quay phải · C vỗ tay trên cao · D chéo tay chữ X. Đúng/Sai: trái = Đúng, phải = Sai.</small></button></div>';
+      + '<button type="button" class="mode' + (PREF.cam ? ' on' : '') + '" data-act="gzcam" data-v="1"><b>📷 Động tác qua camera</b><small>Giữ động tác 1 giây giống Vượt cầu: A quay trái · B quay phải · C vỗ tay trên cao · D mở rộng 2 tay đặt lên vai (cùi chỏ hướng ra 2 bên). Đúng/Sai: trái = Đúng, phải = Sai.</small></button></div>';
 
     if (PREF.cam) {
       var face = (api().skFace ? api().skFace() : 'user');
@@ -698,6 +698,7 @@
     if (!me || !window.DTKSACK || !DTKSACK.gcam || !DTKSACK.gcam.body) return;
     var src = document.getElementById('gzCamSrc');
     if (!src) return;
+    if (window.DTKPATCH_GCAM) window.DTKPATCH_GCAM();
     me.bds = me.vs ? [DTKSACK.gcam.body(), DTKSACK.gcam.body()] : [DTKSACK.gcam.body()];
     var cf = function (lm, ar, now, k) {
       var b = me.bds[me.vs ? k : 0];

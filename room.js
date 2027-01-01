@@ -165,15 +165,84 @@ function injectCss(){
     +'.rm-gbadge.space{background:rgba(108,92,231,.26);border-color:rgba(162,155,254,.75);color:#DCD8FF}'
     +'.rm-gbadge.kaiju{background:rgba(230,126,34,.26);border-color:rgba(255,169,77,.75);color:#FFD9B3}'
     +'.rm-gwrap{display:grid;place-items:center}'
+    +'.rm-top div i,.rm-top div span,.rm-top div b{z-index:1}'
+    +'.rm-top div u{z-index:0}'
     +'.rm-top .rm-tag{font-size:12.5px;white-space:nowrap;opacity:.95}'
-    +'.rm-top.water u{background:linear-gradient(90deg,#2980B9,#48C9B0)!important}'
-    +'.rm-top.fruit u{background:linear-gradient(90deg,#27AE60,#A8E063)!important}'
-    +'.rm-top.gold u{background:linear-gradient(90deg,#F39C12,#FFE066)!important}'
-    +'.rm-top.hp u{background:linear-gradient(90deg,#C0392B,#FF7675)!important}'
-    +'.rm-top.space u{background:linear-gradient(90deg,#5F27CD,#48DBFB)!important}'
-    +'.rm-top.kaiju u{background:linear-gradient(90deg,#D35400,#FF9F43)!important}'
+    +'.rm-top.water u{background:linear-gradient(90deg,rgba(41,128,185,.35),rgba(72,201,176,.35))!important}'
+    +'.rm-top.fruit u{background:linear-gradient(90deg,rgba(39,174,96,.35),rgba(168,224,99,.35))!important}'
+    +'.rm-top.gold u{background:linear-gradient(90deg,rgba(243,156,18,.38),rgba(255,224,102,.32))!important}'
+    +'.rm-top.hp u{background:linear-gradient(90deg,rgba(192,57,43,.38),rgba(255,118,117,.35))!important}'
+    +'.rm-top.space u{background:linear-gradient(90deg,rgba(95,39,205,.42),rgba(72,219,251,.35))!important}'
+    +'.rm-top.kaiju u{background:linear-gradient(90deg,rgba(211,84,0,.42),rgba(255,159,67,.35))!important}'
     +'.rm-hpbar{width:100%;max-width:340px;height:12px;border-radius:999px;background:rgba(0,0,0,.38);overflow:hidden;border:1px solid rgba(255,255,255,.25);margin:4px auto 10px}'
     +'.rm-hpbar i{display:block;height:100%;background:linear-gradient(90deg,#E74C3C,#F1C40F,#2ECC71);transition:width .35s}'
+    +'.rm-stage{position:relative;height:178px;border-radius:16px;overflow:hidden;margin:0 0 10px;border:1.5px solid rgba(255,255,255,.22);box-shadow:inset 0 0 30px rgba(0,0,0,.35);user-select:none}'
+    +'.rm-stage.sm{height:96px;margin:0 auto 10px;max-width:560px;border-radius:14px}'
+    +'.rm-stage .st-lbl{position:absolute;left:10px;top:8px;z-index:5;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:800;background:rgba(0,0,0,.48);border:1px solid rgba(255,255,255,.22);color:#fff}'
+    +'.rm-stage .st-lbl.r{left:auto;right:10px}'
+    +'@keyframes rmBob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8px) rotate(3deg)}}'
+    +'@keyframes rmWave{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}'
+    +'@keyframes rmBubble{0%{transform:translateY(0) scale(.6);opacity:0}25%{opacity:.8}100%{transform:translateY(-110px) scale(1.1);opacity:0}}'
+    +'@keyframes rmSpin{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}'
+    +'@keyframes rmFall{0%{transform:translateY(-28px) rotate(0);opacity:0}12%{opacity:1}88%{opacity:1}100%{transform:translateY(175px) rotate(25deg);opacity:.1}}'
+    +'@keyframes rmSlide{0%,100%{left:16%}50%{left:72%}}'
+    +'@keyframes rmSwing{0%,100%{transform:rotate(-32deg)}50%{transform:rotate(32deg)}}'
+    +'@keyframes rmPulse{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.12);opacity:1}}'
+    +'@keyframes rmLaser{0%,100%{opacity:.2;height:0}40%,65%{opacity:1;height:110px}}'
+    +'@keyframes rmBreathe{0%,100%{transform:scale(var(--gz,1)) translateY(0)}50%{transform:scale(calc(var(--gz,1)*1.07)) translateY(-5px)}}'
+    +'@keyframes rmShot{0%{left:18%;opacity:0;transform:scale(.6)}20%{opacity:1}80%{opacity:1}100%{left:72%;opacity:0;transform:scale(1.3)}}'
+    +'@keyframes rmClash{0%,100%{transform:translate(-50%,-50%) scale(.7);opacity:.3}50%{transform:translate(-50%,-50%) scale(1.3);opacity:1}}'
+    +'@keyframes rmTwinkle{0%,100%{opacity:.3}50%{opacity:1}}'
+    +'.st-rescue{background:linear-gradient(180deg,#1B3B6F 0%,#2E6BA6 55%,#142850 100%)}'
+    +'.st-rescue.danger{background:linear-gradient(180deg,#5C1A1B 0%,#8E2B2B 45%,#1A355E 100%)}'
+    +'.st-rescue .rw-water{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,rgba(46,204,250,.78),rgba(0,119,182,.92));transition:height .55s ease;z-index:2}'
+    +'.st-rescue .rw-wave{position:absolute;top:-14px;left:0;width:200%;height:20px;background:radial-gradient(ellipse at 25% 100%,rgba(144,224,239,.95) 0 38%,transparent 40%),radial-gradient(ellipse at 75% 100%,rgba(46,204,250,.95) 0 38%,transparent 40%);background-size:60px 20px;animation:rmWave 3.2s linear infinite}'
+    +'.st-rescue .rw-pets{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% - 10px);display:flex;gap:14px;font-size:44px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35));animation:rmBob 2.2s ease-in-out infinite;z-index:3}'
+    +'.rm-stage.sm.st-rescue .rw-pets{font-size:30px;gap:8px;bottom:calc(100% - 8px)}'
+    +'.st-rescue .rw-valve{position:absolute;right:14px;bottom:14px;font-size:28px;z-index:4;animation:rmSpin 4.5s linear infinite;filter:drop-shadow(0 0 8px rgba(125,255,210,.7))}'
+    +'.st-rescue .rw-bub{position:absolute;bottom:6px;width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.55);animation:rmBubble 3.2s ease-in infinite;z-index:3}'
+    +'.st-fruit{background:linear-gradient(180deg,#1F5E4B 0%,#3FA34D 60%,#1B4332 100%)}'
+    +'.st-fruit .fr-canopy{position:absolute;left:-10px;right:-10px;top:-14px;height:42px;background:radial-gradient(circle at 12% 30%,#2D6A4F 0 28px,transparent 30%),radial-gradient(circle at 35% 20%,#40916C 0 32px,transparent 34%),radial-gradient(circle at 60% 28%,#2D6A4F 0 34px,transparent 36%),radial-gradient(circle at 86% 22%,#40916C 0 32px,transparent 34%);z-index:3}'
+    +'.st-fruit .fr-item{position:absolute;top:0;font-size:26px;animation:rmFall 3.4s linear infinite;z-index:2;filter:drop-shadow(0 4px 6px rgba(0,0,0,.3))}'
+    +'.rm-stage.sm.st-fruit .fr-item{font-size:20px}'
+    +'.st-fruit .fr-basket{position:absolute;bottom:6px;font-size:46px;z-index:4;animation:rmSlide 4.6s ease-in-out infinite;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}'
+    +'.rm-stage.sm.st-fruit .fr-basket{font-size:32px;bottom:2px}'
+    +'.st-gold{background:linear-gradient(180deg,#3E2723 0%,#5D4037 32%,#2E1B16 100%)}'
+    +'.st-gold .gd-top{position:absolute;left:0;right:0;top:0;height:36px;background:linear-gradient(180deg,#6D4C41,#4E342E);border-bottom:3px solid #2C1B18;z-index:2}'
+    +'.st-gold .gd-miner{position:absolute;left:50%;top:4px;transform:translateX(-50%);font-size:26px;z-index:4}'
+    +'.st-gold .gd-cable{position:absolute;left:50%;top:32px;width:3px;height:86px;background:#FFE082;transform-origin:top center;animation:rmSwing 3.2s ease-in-out infinite;z-index:3}'
+    +'.rm-stage.sm.st-gold .gd-cable{height:50px}'
+    +'.st-gold .gd-cable::after{content:"🪝";position:absolute;left:-11px;bottom:-18px;font-size:22px}'
+    +'.st-gold .gd-ore{position:absolute;font-size:28px;z-index:2;animation:rmPulse 2.4s ease-in-out infinite}'
+    +'.rm-stage.sm.st-gold .gd-ore{font-size:20px}'
+    +'.st-kungfu{background:linear-gradient(180deg,#6A1B1A 0%,#D84315 58%,#3E2723 58%,#211310 100%)}'
+    +'.st-kungfu .kf-sun{position:absolute;left:50%;top:18%;transform:translateX(-50%);width:96px;height:96px;border-radius:50%;background:radial-gradient(circle,#FFE082,#FF8F00 70%,transparent 72%);opacity:.75}'
+    +'.rm-stage.sm.st-kungfu .kf-sun{width:56px;height:56px;top:14%}'
+    +'.st-kungfu .kf-f{position:absolute;bottom:22px;font-size:52px;z-index:3;filter:drop-shadow(0 8px 12px rgba(0,0,0,.5));animation:rmBob 1.7s ease-in-out infinite}'
+    +'.st-kungfu .kf-f.l{left:18%}.st-kungfu .kf-f.r{right:18%;transform:scaleX(-1);animation-delay:-.8s}'
+    +'.rm-stage.sm.st-kungfu .kf-f{font-size:32px;bottom:14px}'
+    +'.st-kungfu .kf-clash{position:absolute;left:50%;top:56%;font-size:34px;z-index:4;animation:rmClash 1.6s ease-in-out infinite}'
+    +'.st-kungfu .kf-bars{position:absolute;left:12px;right:12px;top:30px;display:flex;gap:14px;z-index:4}'
+    +'.st-kungfu .kf-hp{flex:1;height:10px;border-radius:999px;background:rgba(0,0,0,.5);overflow:hidden;border:1px solid rgba(255,255,255,.35)}'
+    +'.st-kungfu .kf-hp i{display:block;height:100%;background:linear-gradient(90deg,#FF5252,#FFD740,#69F0AE);transition:width .4s}'
+    +'.st-space{background:radial-gradient(circle at 50% 85%,#1A237E 0%,#0B0F2E 58%,#040512 100%)}'
+    +'.st-space .sp-star{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;animation:rmTwinkle 2.2s ease-in-out infinite}'
+    +'.st-space .sp-earth{position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);font-size:66px;z-index:3;filter:drop-shadow(0 0 18px rgba(72,219,251,.6))}'
+    +'.rm-stage.sm.st-space .sp-earth{font-size:44px;bottom:-12px}'
+    +'.st-space .sp-dome{position:absolute;left:50%;bottom:-22px;transform:translateX(-50%);width:112px;height:102px;border-radius:50%;border:3px solid rgba(72,219,251,.85);background:radial-gradient(circle,rgba(72,219,251,.14),rgba(72,219,251,.02));box-shadow:0 0 22px rgba(72,219,251,.45);z-index:2;animation:rmPulse 2.4s ease-in-out infinite}'
+    +'.st-space .sp-dome.warn{border-color:#FF9F43;box-shadow:0 0 22px rgba(255,159,67,.65)}'
+    +'.st-space .sp-dome.crit{border-color:#FF5252;box-shadow:0 0 24px rgba(255,82,82,.8)}'
+    +'.rm-stage.sm.st-space .sp-dome{width:76px;height:70px;bottom:-18px}'
+    +'.st-space .sp-ufo{position:absolute;top:24px;font-size:28px;z-index:3;animation:rmBob 2.6s ease-in-out infinite}'
+    +'.st-space .sp-laser{position:absolute;left:50%;bottom:64px;width:4px;transform:translateX(-50%);background:linear-gradient(180deg,#00FFFF,#7C4DFF);box-shadow:0 0 12px #00FFFF;z-index:2;animation:rmLaser 2.1s ease-in-out infinite}'
+    +'.st-kaiju{background:linear-gradient(180deg,#1F0A0A 0%,#4A1215 48%,#1B1429 100%)}'
+    +'.st-kaiju .kz-city{position:absolute;left:0;right:0;bottom:0;height:42px;background:repeating-linear-gradient(90deg,#0C0914 0 22px,#140F20 22px 28px,#09060E 28px 54px,#191229 54px 66px);clip-path:polygon(0 45%,8% 45%,8% 15%,16% 15%,16% 52%,24% 52%,24% 0,34% 0,34% 40%,44% 40%,44% 20%,52% 20%,52% 55%,62% 55%,62% 8%,72% 8%,72% 45%,82% 45%,82% 24%,92% 24%,92% 50%,100% 50%,100% 100%,0 100%);z-index:2}'
+    +'.st-kaiju .kz-boss{position:absolute;right:12%;bottom:24px;font-size:66px;transform-origin:bottom center;z-index:3;filter:drop-shadow(0 0 18px rgba(255,107,53,.65));animation:rmBreathe 2s ease-in-out infinite}'
+    +'.rm-stage.sm.st-kaiju .kz-boss{font-size:44px;bottom:14px}'
+    +'.st-kaiju .kz-hero{position:absolute;left:12%;bottom:24px;font-size:44px;z-index:3;filter:drop-shadow(0 0 12px rgba(0,229,255,.55))}'
+    +'.rm-stage.sm.st-kaiju .kz-hero{font-size:30px;bottom:14px}'
+    +'.st-kaiju .kz-shot{position:absolute;bottom:52px;font-size:24px;z-index:4;animation:rmShot 1.7s linear infinite}'
+    +'.rm-stage.sm.st-kaiju .kz-shot{bottom:30px;font-size:18px}'
     +'.lb-tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0 12px}'
     +'.lb-tab{padding:8px 14px;border-radius:999px;border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font-weight:700;cursor:pointer;font-size:14px;transition:.15s}'
     +'.lb-tab.on{background:linear-gradient(135deg,#FFC93C,#FF9F1C);color:#1B1460;border-color:#FFE58A;box-shadow:0 4px 14px rgba(255,201,60,.35)}'
@@ -203,6 +272,81 @@ function injectCss(){
     +'.lb-mbox .lb-hgrid{grid-template-columns:repeat(auto-fill,minmax(165px,1fr))}'
     +'.lb-sel{background:rgba(0,0,0,.35);color:#fff;border:1.5px solid rgba(255,201,60,.45);border-radius:10px;padding:6px 10px;font-weight:700;font-size:14px}';
   document.head.appendChild(s);
+}
+
+/* ================= HOẠT CẢNH SINH ĐỘNG CHO 6 TRÒ CHƠI MỚI ================= */
+function gameStageHTML(g,ctx,compact){
+  var cls='rm-stage'+(compact?' sm':'');
+  if(g.valves){
+    var w=Math.max(0,Math.min(g.maxWrong,Number(ctx.wrong)||0));
+    var pct=Math.min(92,Math.round(22+w*(66/(g.maxWrong||3))));
+    var danger=w>=g.maxWrong?' danger':'';
+    var mood=w>=g.maxWrong?'😿 🐶':'🐱 🐶';
+    return '<div class="'+cls+' st-rescue'+danger+'">'
+      +'<span class="st-lbl">🔧 Van mở: '+(Number(ctx.valves)||0)+'</span>'
+      +'<span class="st-lbl r">💧 Nước: '+w+'/'+g.maxWrong+'</span>'
+      +'<div class="rw-water" style="height:'+pct+'%"><div class="rw-wave"></div><div class="rw-pets">'+mood+'</div>'
+      +'<span class="rw-bub" style="left:18%;animation-delay:0s"></span><span class="rw-bub" style="left:46%;animation-delay:1.1s"></span><span class="rw-bub" style="left:72%;animation-delay:2.1s"></span></div>'
+      +'<span class="rw-valve" aria-hidden="true">⚙️</span></div>';
+  }
+  if(g.fruit){
+    return '<div class="'+cls+' st-fruit">'
+      +'<span class="st-lbl">🧺 Quả đã hứng: '+(Number(ctx.fruits)||0)+'</span>'
+      +'<div class="fr-canopy"></div>'
+      +'<span class="fr-item" style="left:12%;animation-delay:0s">🍎</span>'
+      +'<span class="fr-item" style="left:32%;animation-delay:.9s">🍊</span>'
+      +'<span class="fr-item" style="left:52%;animation-delay:1.8s">🍓</span>'
+      +'<span class="fr-item" style="left:70%;animation-delay:.4s">🥭</span>'
+      +'<span class="fr-item" style="left:85%;animation-delay:1.3s">🍉</span>'
+      +'<span class="fr-basket" aria-hidden="true">🧺</span></div>';
+  }
+  if(g.gold){
+    return '<div class="'+cls+' st-gold">'
+      +'<span class="st-lbl">🪙 Điểm vàng: '+(Number(ctx.goldPts)||0)+'</span>'
+      +'<span class="st-lbl r">🪨 Đá: '+(Number(ctx.rocks)||0)+'/'+g.maxRocks+'</span>'
+      +'<div class="gd-top"></div><span class="gd-miner" aria-hidden="true">👷</span><div class="gd-cable"></div>'
+      +'<span class="gd-ore" style="left:14%;bottom:18px;animation-delay:0s">🪙</span>'
+      +'<span class="gd-ore" style="left:32%;bottom:54px;animation-delay:.7s">💎</span>'
+      +'<span class="gd-ore" style="left:66%;bottom:24px;animation-delay:1.2s">🪙</span>'
+      +'<span class="gd-ore" style="left:82%;bottom:48px;animation-delay:.4s">🪨</span></div>';
+  }
+  if(g.kungfu){
+    var hpMax=g.hpMax||10,hp=Math.max(0,Math.min(hpMax,ctx.hp!=null?Number(ctx.hp):hpMax));
+    var hpPct=Math.round(hp*100/hpMax);
+    var oppHp=ctx.oppHp!=null?Math.max(0,Math.min(hpMax,Number(ctx.oppHp))):hpMax;
+    return '<div class="'+cls+' st-kungfu">'
+      +'<span class="st-lbl">❤️ HP: '+hp+'/'+hpMax+'</span>'
+      +'<span class="st-lbl r">🥋 Võ đài Kungfu</span>'
+      +'<div class="kf-bars"><div class="kf-hp"><i style="width:'+hpPct+'%"></i></div><div class="kf-hp"><i style="width:'+Math.round(oppHp*100/hpMax)+'%"></i></div></div>'
+      +'<div class="kf-sun"></div>'
+      +'<span class="kf-f l" aria-hidden="true">🥋</span>'
+      +'<span class="kf-clash" aria-hidden="true">💥</span>'
+      +'<span class="kf-f r" aria-hidden="true">🥊</span></div>';
+  }
+  if(g.space){
+    var sw=Math.max(0,Number(ctx.wrong)||0),sh=Math.max(0,(g.maxWrong||3)-sw);
+    var dCls=sh<=1?' crit':sh===2?' warn':'';
+    return '<div class="'+cls+' st-space">'
+      +'<span class="st-lbl">🎯 Bắn trúng: '+(Number(ctx.hits)||0)+'</span>'
+      +'<span class="st-lbl r">🛡️ Khiên: '+sh+'/'+g.maxWrong+'</span>'
+      +'<span class="sp-star" style="left:14%;top:22%"></span><span class="sp-star" style="left:38%;top:14%;animation-delay:.6s"></span><span class="sp-star" style="left:64%;top:28%;animation-delay:1.1s"></span><span class="sp-star" style="left:82%;top:16%;animation-delay:.3s"></span>'
+      +'<span class="sp-ufo" style="left:18%">👾</span><span class="sp-ufo" style="right:18%;animation-delay:-1s">☄️</span>'
+      +'<div class="sp-laser"></div>'
+      +'<div class="sp-dome'+dCls+'"></div>'
+      +'<span class="sp-earth" aria-hidden="true">🌍</span></div>';
+  }
+  if(g.godzilla){
+    var stp=Math.max(0,Math.min(g.maxSteps||3,Number(ctx.wrong)||0));
+    var gzScale=(0.85+stp*0.18).toFixed(2);
+    return '<div class="'+cls+' st-kaiju">'
+      +'<span class="st-lbl">🎯 Bắn trúng: '+(Number(ctx.hits)||0)+'</span>'
+      +'<span class="st-lbl r">⚠️ Bước địch: '+stp+'/'+g.maxSteps+'</span>'
+      +'<div class="kz-city"></div>'
+      +'<span class="kz-hero" aria-hidden="true">🤖</span>'
+      +'<span class="kz-shot" aria-hidden="true">⚡</span>'
+      +'<span class="kz-boss" style="--gz:'+gzScale+'" aria-hidden="true">🦖</span></div>';
+  }
+  return '';
 }
 
 /* ================= KẾT NỐI FIREBASE REALTIME DATABASE ================= */
@@ -784,14 +928,29 @@ function board(stepped){
   if(g.slabs){
     return '<div class="rm-towers" style="--n:'+R.qs.length+'">'+rk.slice(0,30).map(function(p){return '<div class="tw'+(p.alive?'':' out')+'"><span style="bottom:calc('+p.step+' / var(--n) * 82%)">'+(p.alive?AVH(p.e,'idle','full'):'💥')+'</span><small>'+esc(p.n)+'</small></div>'}).join('')+'</div>';
   }
+  var onRk=rk.filter(function(p){return p.on});
+  var showRk=onRk.length?onRk:rk;
+  var topP=showRk[0]||{};
+  var secP=showRk[1]||topP;
+  var stageCtx={
+    valves:showRk.reduce(function(s,p){return s+(Number(p.step)||0)},0),
+    wrong:showRk.length?Math.max.apply(null,showRk.map(function(p){return Number(p.wrong)||0})):0,
+    fruits:showRk.reduce(function(s,p){return s+(Number(p.ok)||0)},0),
+    goldPts:showRk.reduce(function(s,p){return s+(Number(p.goldPts)||0)},0),
+    rocks:topP.rocks||0,
+    hp:topP.hp!=null?topP.hp:(g.hpMax||10),
+    oppHp:secP.hp!=null?secP.hp:(g.hpMax||10),
+    hits:showRk.reduce(function(s,p){return s+(Number(p.hits)||0)},0)
+  };
+  var stage=gameStageHTML(g,stageCtx,false);
   var theme=g.valves?'water':g.fruit?'fruit':g.gold?'gold':g.kungfu?'hp':g.space?'space':g.godzilla?'kaiju':'';
   var valOf=function(p){
     return g.valves?p.step:g.fruit?p.ok:g.gold?p.goldPts:g.kungfu?p.hp:(g.space||g.godzilla)?p.hits:p.score;
   };
-  var max=Math.max(1,g.kungfu?g.hpMax:(rk.length?Math.max.apply(null,rk.map(valOf)):1));
+  var max=Math.max(1,g.kungfu?g.hpMax:(showRk.length?Math.max.apply(null,showRk.map(valOf)):1));
   var koLbl=g.valves?'Đang giải cứu':g.gold?'Còn sức đào':g.kungfu?'Còn đứng vững':g.space?'Trái Đất an toàn':g.godzilla?'Còn chiến đấu':'Còn trụ lại';
-  return (hasKO(g)?'<p class="rm-alive">'+koLbl+': <b>'+rk.filter(function(p){return p.alive}).length+'</b>/'+rk.length+'</p>':'')
-    +'<div class="rm-top'+(theme?' '+theme:'')+'">'+rk.slice(0,12).map(function(p,i){
+  return stage+(hasKO(g)?'<p class="rm-alive">'+koLbl+': <b>'+showRk.filter(function(p){return p.alive}).length+'</b>/'+showRk.length+'</p>':'')
+    +'<div class="rm-top'+(theme?' '+theme:'')+'">'+showRk.slice(0,12).map(function(p,i){
       var pct=Math.max(0,Math.min(100,Math.round(valOf(p)*100/max)));
       return '<div class="'+(p.alive?'':'out')+'"><i>'+(i<3?['🥇','🥈','🥉'][i]:i+1)+'</i><span>'+AVH(p.e)+' '+esc(p.n)+'</span><b class="rm-tag">'+statusTag(p,g)+'</b><u style="width:'+pct+'%"></u></div>';
     }).join('')+'</div>';
@@ -1043,9 +1202,13 @@ function pQ(m){
     :g.space?'💥 Trái Đất đã bị phá huỷ – đang xem các bạn khác bảo vệ.'
     :g.godzilla?'🔥 Quái vật đã hạ gục bạn – đang xem các bạn khác chiến đấu.'
     :'👀 Bạn đã bị loại – đang xem các bạn còn lại thi đấu.';
+  var pStage=gameStageHTML(g,{
+    valves:m.step,wrong:m.wrong,fruits:m.ok,goldPts:m.goldPts,rocks:m.rocks,hp:m.hp,hits:m.hits
+  },true);
   app.innerHTML='<div class="hud"><span class="gname">'+esc(R.gname||'')+'</span><span class="qn">Câu '+(m.i+1)+'/'+m.n+'</span><span class="turn">'+AVH(R.e)+' '+esc(R.n)+'</span><span class="scores"><span class="sc">'+(R.score||0).toLocaleString('vi-VN')+'</span></span></div>'
-  +(badge?'<div class="rm-gwrap">'+badge+'</div>':'')
-  +(g.kungfu&&!spect?'<div class="rm-hpbar"><i style="width:'+Math.max(0,Math.round(m.hp*100/g.hpMax))+'%"></i></div>':'')
+  +pStage
+  +(!pStage&&badge?'<div class="rm-gwrap">'+badge+'</div>':'')
+  +(!pStage&&g.kungfu&&!spect?'<div class="rm-hpbar"><i style="width:'+Math.max(0,Math.round(m.hp*100/g.hpMax))+'%"></i></div>':'')
   +(spect?'<p class="rm-spect">'+spectMsg+'</p>':'')
   +'<div class="qcard'+A.qClass({q:m.q,o:o})+'"><div class="qmeta"><span class="pill">'+esc(m.c)+'</span>'+(A.sayB?A.sayB({q:m.q,t:m.t=='slab'?'mc':m.t,o:o,en:m.en,s:m.s,lis:m.lis,ro:m.ro,c:m.c,nol:1}):'')+A.stars(m.l)+'</div>'+A.ring()+'<p class="qtext">'+esc(m.q)+'</p>'+A.qImg(m)+'</div>'+body+'<div id="fb" class="fb" role="status"></div>';
   if(R.sent)pWait();

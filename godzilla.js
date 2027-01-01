@@ -24,14 +24,44 @@
   var VS_KEYS_P1 = ['Q', 'W', 'E', 'R'];
   var VS_KEYS_P2 = ['U', 'I', 'O', 'P'];
   var HOLD_MS = 950;
+  /* BOT: [độ chính xác, thời gian chờ tối thiểu (s), tối đa (s)] */
+  var BOTS = [null, [0.5, 8, 13], [0.7, 6, 10], [0.9, 4, 8], [1.0, 4.5, 5.5]];
+  var BOT_LABELS = ['👤 Không dùng BOT', '🤖 BOT Đạt', '🤖 BOT Khá', '🤖 BOT Giỏi', '🤖 BOT Xuất sắc'];
+  var BOT_SHORT = ['', 'BOT Đạt', 'BOT Khá', 'BOT Giỏi', 'BOT Xuất sắc'];
 
   var PREF = {
     c0: load('dtk_gz_c0', 'tank'),
     c1: load('dtk_gz_c1', 'godzilla'),
     boss: load('dtk_gz_boss', 'random'),
+    bot: Math.max(0, Math.min(4, +load('dtk_gz_bot', '0') || 0)),
     cam: load('dtk_gz_cam', '0') === '1',
     muted: load('dtk_gz_mute', '0') === '1'
   };
+
+  function botSelHTML() {
+    return '<select id="gzbot" class="btn ghost sm" aria-label="Đối thủ BOT">'
+      + BOT_LABELS.map(function (n, i) {
+          return '<option value="' + i + '"' + (i === PREF.bot ? ' selected' : '') + '>' + n + '</option>';
+        }).join('') + '</select>';
+  }
+
+  document.addEventListener('change', function (e) {
+    if (!e.target || e.target.id !== 'gzbot') return;
+    var val = Math.max(0, Math.min(4, +e.target.value || 0));
+    PREF.bot = val;
+    save('dtk_gz_bot', val);
+    var A = api(), st = A.st || {};
+    if (!G) {
+      if (A.menu) A.menu();
+      return;
+    }
+    if (st.mode === 'vs' && val === 0 && (!st.sel || st.sel.length !== 2)) {
+      stop();
+      if (A.menu) A.menu();
+      return;
+    }
+    start();
+  });
 
   var G = null;
   var actx = null;
@@ -308,17 +338,31 @@
   /* ---------- Lựa chọn trong Sảnh chờ ---------- */
   function lobbyHTML(mode) {
     var isVs = mode === 'vs';
+    var bot = PREF.bot;
+    var useBot = bot > 0;
+    var split = isVs || useBot;
+    var heroDesc = useBot
+      ? ('Đấu với ' + BOT_SHORT[bot] + ': bắn trúng 10 phát trước để chiến thắng!')
+      : (isVs ? 'Đối kháng 2 đội: bắn trúng 10 phát trước để chiến thắng!' : 'Chơi đơn: bắn trúng 15 phát để hạ gục quái vật · Sai 3 lần sẽ bị tấn công!');
     var h = '<section class="panel"><h3>🦖 Đại chiến Godzilla · Chọn nhân vật & điều khiển</h3>'
       + '<div class="gz-hero-card"><img src="hinh/godzilla/bg.jpg" alt="Bối cảnh thành phố Đại chiến Godzilla" referrerpolicy="no-referrer">'
-      + '<div class="gz-hero-cap"><div><b>ĐẠI CHIẾN GODZILLA</b><br><span>' + (isVs ? 'Đối kháng 2 đội: bắn trúng 10 phát trước để chiến thắng!' : 'Chơi đơn: bắn trúng 15 phát để hạ gục quái vật · Sai 3 lần sẽ bị tấn công!') + '</span></div></div></div>'
-      + '<h3>' + (isVs ? 'Nhân vật Đội 1 (bên trái / phía dưới)' : 'Chọn nhân vật của bạn') + '</h3>'
+      + '<div class="gz-hero-cap"><div><b>ĐẠI CHIẾN GODZILLA</b><br><span>' + heroDesc + '</span></div></div></div>'
+      + '<h3>Đối thủ BOT (AI)</h3><div class="chips">'
+      + BOT_LABELS.map(function (lbl, i) {
+          return '<button type="button" class="chip' + (bot === i ? ' on' : '') + '" data-act="gzbot" data-v="' + i + '">' + lbl + '</button>';
+        }).join('') + '</div>'
+      + (useBot ? '<p class="muted small">Đang bật <b>' + BOT_SHORT[bot] + '</b>: chỉ cần chọn <b>1 thí sinh</b> để thi đấu đối kháng trực tiếp với BOT (10 phát thắng).</p>' : '')
+      + (useBot && isVs && (!api().st || !api().st.sel || api().st.sel.length < 2)
+        ? '<p style="margin:6px 0 0"><button type="button" class="btn primary sm" data-act="gzreplay">▶ Đấu ngay với ' + BOT_SHORT[bot] + '</button></p>'
+        : '')
+      + '<h3>' + (split ? (useBot ? 'Nhân vật của bạn (bên trái / phía dưới)' : 'Nhân vật Đội 1 (bên trái / phía dưới)') : 'Chọn nhân vật của bạn') + '</h3>'
       + '<div class="gz-picks">' + CHARS.map(function (c) {
         return '<button type="button" class="gz-pick' + (PREF.c0 === c.id ? ' on' : '') + '" data-act="gzc0" data-v="' + c.id + '">'
           + '<img src="' + c.img + '" alt="' + esc(c.name) + '"><b>' + esc(c.name) + '</b><small>' + esc(c.desc) + '</small></button>';
       }).join('') + '</div>';
 
-    if (isVs) {
-      h += '<h3>Nhân vật Đội 2 (bên phải / phía trên)</h3>'
+    if (split) {
+      h += '<h3>' + (useBot ? 'Nhân vật của BOT (bên phải / phía trên)' : 'Nhân vật Đội 2 (bên phải / phía trên)') + '</h3>'
         + '<div class="gz-picks">' + CHARS.map(function (c) {
           return '<button type="button" class="gz-pick' + (PREF.c1 === c.id ? ' on' : '') + '" data-act="gzc1" data-v="' + c.id + '">'
             + '<img src="' + c.img + '" alt="' + esc(c.name) + '"><b>' + esc(c.name) + '</b><small>' + esc(c.desc) + '</small></button>';
@@ -331,7 +375,7 @@
     }
 
     h += '<h3>Cách trả lời</h3><div class="modes two">'
-      + '<button type="button" class="mode' + (PREF.cam ? '' : ' on') + '" data-act="gzcam" data-v="0"><b>👆 Chạm / Chuột / Phím</b><small>' + (isVs ? 'Chạm trực tiếp đáp án. Phím nhanh: Đội 1 (Q, W, E, R) · Đội 2 (U, I, O, P).' : 'Chạm đáp án hoặc nhấn phím 1, 2, 3, 4 (hoặc A, B, C, D).') + '</small></button>'
+      + '<button type="button" class="mode' + (PREF.cam ? '' : ' on') + '" data-act="gzcam" data-v="0"><b>👆 Chạm / Chuột / Phím</b><small>' + (useBot ? 'Chạm đáp án hoặc nhấn phím Q, W, E, R / 1, 2, 3, 4. BOT tự trả lời theo độ khó.' : (isVs ? 'Chạm trực tiếp đáp án. Phím nhanh: Đội 1 (Q, W, E, R) · Đội 2 (U, I, O, P).' : 'Chạm đáp án hoặc nhấn phím 1, 2, 3, 4 (hoặc A, B, C, D).')) + '</small></button>'
       + '<button type="button" class="mode' + (PREF.cam ? ' on' : '') + '" data-act="gzcam" data-v="1"><b>📷 Động tác qua camera</b><small>Giữ động tác 1 giây giống Vượt cầu: A quay trái · B quay phải · C vỗ tay trên cao · D mở rộng 2 tay đặt lên vai (cùi chỏ hướng ra 2 bên). Đúng/Sai: trái = Đúng, phải = Sai.</small></button></div>';
 
     if (PREF.cam) {
@@ -339,7 +383,7 @@
       h += '<h3>Camera</h3><div class="chips">'
         + '<button type="button" class="chip' + (face === 'user' ? ' on' : '') + '" data-act="skface" data-v="user">🤳 Camera trước</button>'
         + '<button type="button" class="chip' + (face === 'environment' ? ' on' : '') + '" data-act="skface" data-v="environment">📷 Camera sau</button></div>'
-        + '<p class="muted small">Đứng cách camera khoảng 2 m, thấy rõ từ đầu đến hông. ' + (isVs ? 'Đội 1 đứng nửa trái, Đội 2 đứng nửa phải khung hình.' : '') + ' Vẫn có thể chạm màn hình hoặc bấm phím song song.</p>';
+        + '<p class="muted small">Đứng cách camera khoảng 2 m, thấy rõ từ đầu đến hông. ' + (useBot ? 'Chỉ cần 1 người đứng trước camera để đấu với BOT.' : (isVs ? 'Đội 1 đứng nửa trái, Đội 2 đứng nửa phải khung hình.' : '')) + ' Vẫn có thể chạm màn hình hoặc bấm phím song song.</p>';
     }
     return h + '</section>';
   }
@@ -383,11 +427,17 @@
     var A = api(), st = A.st || {};
     var r = A.roster ? A.roster() : [];
     var isVs = st.mode === 'vs';
-    if (isVs && (!st.sel || st.sel.length !== 2)) {
+    var bot = PREF.bot;
+    var split = isVs || bot > 0;
+    if (bot > 0 && (!st.sel || st.sel.length < 1)) {
+      if (window.DTKALERT) window.DTKALERT('Đấu với BOT: hãy chọn ít nhất 1 thí sinh.');
+      return;
+    }
+    if (!bot && isVs && (!st.sel || st.sel.length !== 2)) {
       if (window.DTKALERT) window.DTKALERT('Đối kháng: hãy chọn đúng 2 thí sinh.');
       return;
     }
-    if (!isVs && (!st.sel || st.sel.length < 1)) {
+    if (!split && (!st.sel || st.sel.length < 1)) {
       if (window.DTKALERT) window.DTKALERT('Hãy chọn thí sinh trước khi bắt đầu.');
       return;
     }
@@ -400,23 +450,24 @@
 
     var hasCamLib = !!(PREF.cam && window.DTKSACK && DTKSACK.gcam && DTKSACK.gcam.body);
     var p0 = r[st.sel[0]] || { n: 'Đội 1', e: 'h1' };
-    var p1 = isVs ? (r[st.sel[1]] || { n: 'Đội 2', e: 'h2' }) : null;
+    var p1 = bot > 0 ? { n: BOT_SHORT[bot], e: '🤖', isBot: true } : (isVs ? (r[st.sel[1]] || { n: 'Đội 2', e: 'h2' }) : null);
     var c0 = charOf(PREF.c0);
-    var c1 = isVs ? charOf(PREF.c1) : charOf(PREF.boss === 'random' ? BOSS_IDS[Math.floor(Math.random() * 2)] : PREF.boss);
+    var c1 = split ? charOf(PREF.c1) : charOf(PREF.boss === 'random' ? BOSS_IDS[Math.floor(Math.random() * 2)] : PREF.boss);
 
     var dAll = shuf(deck.slice());
     var half = Math.max(1, dAll.length >> 1);
     G = {
-      vs: isVs,
+      vs: split,
+      bot: bot,
       cam: hasCamLib,
       over: false,
-      PL: isVs ? [p0, p1] : [p0],
+      PL: split ? [p0, p1] : [p0],
       C: [c0, c1],
-      sides: isVs ? [
-        { k: 0, hits: 0, lock: false, deck: { all: dAll.slice(0, half), queue: dAll.slice(0, half) }, cur: null, hold: { g: null, t0: 0 } },
-        { k: 1, hits: 0, lock: false, deck: { all: dAll.slice(half), queue: dAll.slice(half) }, cur: null, hold: { g: null, t0: 0 } }
+      sides: split ? [
+        { k: 0, hits: 0, lock: false, bot: false, botTimer: 0, deck: { all: dAll.slice(0, half), queue: dAll.slice(0, half) }, cur: null, hold: { g: null, t0: 0 } },
+        { k: 1, hits: 0, lock: false, bot: bot > 0, botTimer: 0, deck: { all: dAll.slice(half), queue: dAll.slice(half) }, cur: null, hold: { g: null, t0: 0 } }
       ] : [
-        { k: 0, hits: 0, steps: 0, lock: false, deck: { all: dAll, queue: dAll.slice() }, cur: null, hold: { g: null, t0: 0 } }
+        { k: 0, hits: 0, steps: 0, lock: false, bot: false, botTimer: 0, deck: { all: dAll, queue: dAll.slice() }, cur: null, hold: { g: null, t0: 0 } }
       ],
       timers: [],
       pipRaf: 0,
@@ -428,7 +479,7 @@
     document.documentElement.style.setProperty('--vh', window.innerHeight + 'px');
 
     var app = document.getElementById('app');
-    if (isVs) renderVS(app); else renderSolo(app);
+    if (split) renderVS(app); else renderSolo(app);
 
     G.sides.forEach(function (sd) { nextQ(sd); });
     document.addEventListener('keydown', onKey);
@@ -436,7 +487,7 @@
     updateSndBtn();
     sfx('start');
     later(function () {
-      var roarChar = isVs ? (c1.id === 'kong' || c0.id === 'kong' ? 'kong' : 'godzilla') : c1.id;
+      var roarChar = split ? (c1.id === 'kong' || c0.id === 'kong' ? 'kong' : 'godzilla') : c1.id;
       if (roarChar === 'kong') sfx('kongRoar');
       else sfx('roar');
     }, 260);
@@ -460,6 +511,7 @@
       + '<div class="gz-hud">'
       + '<button type="button" class="btn ghost sm" data-act="quit" aria-label="Thoát">✕</button>'
       + '<button type="button" class="btn ghost sm" data-act="gzsnd" id="gzSndBtn" aria-label="Bật/tắt âm thanh">🔊</button>'
+      + botSelHTML()
       + '<span class="gname">🦖 Đại chiến Godzilla</span>'
       + '<span class="gz-stat p1" id="gzHitStat">Trúng: 0/' + SOLO_TARGET + '</span>'
       + '<span class="gz-stat warn" id="gzStepStat">Nguy hiểm: 0/' + SOLO_MAX_STEPS + '</span>'
@@ -499,25 +551,26 @@
       + '<div class="gz-hud">'
       + '<button type="button" class="btn ghost sm" data-act="quit" aria-label="Thoát">✕</button>'
       + '<button type="button" class="btn ghost sm" data-act="gzsnd" id="gzSndBtn" aria-label="Bật/tắt âm thanh">🔊</button>'
-      + '<span class="gname">🦖 Đại chiến Godzilla · Đối kháng</span>'
+      + botSelHTML()
+      + '<span class="gname">🦖 Đại chiến Godzilla · ' + (G.bot ? 'Đấu BOT' : 'Đối kháng') + '</span>'
       + '<span class="gz-stat p1" id="gzS0">🔵 ' + esc(p0.n) + ': 0/' + VS_TARGET + '</span>'
-      + '<span class="gz-stat p2" id="gzS1">🔴 ' + esc(p1.n) + ': 0/' + VS_TARGET + '</span>'
+      + '<span class="gz-stat p2" id="gzS1">' + (G.bot ? '🤖 ' : '🔴 ') + esc(p1.n) + ': 0/' + VS_TARGET + '</span>'
       + '<span class="gz-spacer"></span>'
-      + '<span class="gz-stat">' + (G.cam ? 'Camera động tác' : 'Phím: QWER · UIOP') + '</span>'
+      + '<span class="gz-stat">' + (G.cam ? (G.bot ? 'Camera 1 người' : 'Camera động tác') : (G.bot ? 'Phím: QWER / 1234' : 'Phím: QWER · UIOP')) + '</span>'
       + '</div>'
       + '<div class="gz-vs' + (G.cam ? '' : ' no-cam') + '" id="gzWrap">'
       // Cột trái: Đội 1
       + '<div class="gz-vs-col p1">'
       + '<div class="gz-vs-main"><div class="gz-qbox" id="gzQ0"></div></div>'
       + '<div class="gz-vs-foot">'
-      + (G.cam ? '<div class="gz-cam-slot p1" id="gzCam0"><div class="gc-box"><div class="gz-vp"><video playsinline muted autoplay></video><canvas></canvas></div><span class="gc-ges" id="gzGes0"></span><span class="gz-cam-lbl">🔵 ' + esc(p0.n) + '</span><div class="gc-msg"></div></div></div>' : '')
-      + '<div class="gz-exp" id="gzExp0"><div class="gz-exp-hd">Giải thích · Đội 1</div><div class="gz-exp-bd">Trả lời đúng để bắn trúng đối thủ (' + VS_TARGET + ' phát thắng). Sai sẽ bắn trượt!</div></div>'
+      + (G.cam ? '<div class="gz-cam-slot p1" id="gzCam0"><div class="gc-box"><div class="gz-vp"><video playsinline muted autoplay></video><canvas></canvas></div><span class="gc-ges" id="gzGes0"></span><span class="gz-cam-lbl">🔵 ' + esc(p0.n) + '</span>' + (G.bot ? '<button type="button" class="gc-flip" data-act="gzflip" aria-label="Đổi camera">🔄</button>' : '') + '<div class="gc-msg"></div></div></div>' : '')
+      + '<div class="gz-exp" id="gzExp0"><div class="gz-exp-hd">Giải thích · ' + (G.bot ? esc(p0.n) : 'Đội 1') + '</div><div class="gz-exp-bd">Trả lời đúng để bắn trúng đối thủ (' + VS_TARGET + ' phát thắng). Sai sẽ bắn trượt!</div></div>'
       + '</div></div>'
-      // Cột giữa: Sân đấu dọc (Đội 2 trên, Đội 1 dưới)
+      // Cột giữa: Sân đấu dọc (Đội 2/BOT trên, Đội 1 dưới)
       + '<div class="gz-arena vs-lane" id="gzArena">'
       + '<div class="gz-lane-div" aria-hidden="true"></div>'
       + '<div class="gz-vs-slot top">'
-      + '<span class="gz-vs-tag" id="gzTag1">🔴 ' + esc(c1.name) + ' · ' + esc(p1.n) + '</span>'
+      + '<span class="gz-vs-tag" id="gzTag1">' + (G.bot ? '🤖 ' : '🔴 ') + esc(c1.name) + ' · ' + esc(p1.n) + '</span>'
       + '<div class="gz-vs-hp"><div class="gz-hpfill boss" id="gzHp1" style="width:100%"></div></div>'
       + '<div class="gz-fighter vs-unit idle-bob' + (f1 ? ' flip' : '') + '" id="gzF1"><img src="' + c1.img + '" alt="' + esc(c1.name) + '"></div>'
       + '</div>'
@@ -528,21 +581,54 @@
       + '</div>'
       + '<div class="gz-fx" id="gzFx"></div>'
       + '</div>'
-      // Cột phải: Đội 2
+      // Cột phải: Đội 2 hoặc BOT
       + '<div class="gz-vs-col p2">'
       + '<div class="gz-vs-main"><div class="gz-qbox" id="gzQ1"></div></div>'
       + '<div class="gz-vs-foot">'
-      + '<div class="gz-exp" id="gzExp1"><div class="gz-exp-hd">Giải thích · Đội 2</div><div class="gz-exp-bd">Trả lời đúng để bắn trúng đối thủ (' + VS_TARGET + ' phát thắng). Sai sẽ bắn trượt!</div></div>'
-      + (G.cam ? '<div class="gz-cam-slot p2" id="gzCam1"><div class="gc-box"><div class="gz-vp"><video playsinline muted autoplay></video><canvas></canvas></div><span class="gc-ges" id="gzGes1"></span><span class="gz-cam-lbl">🔴 ' + esc(p1.n) + '</span><div class="gc-msg"></div></div></div>' : '')
+      + '<div class="gz-exp" id="gzExp1"><div class="gz-exp-hd">' + (G.bot ? '🤖 ' + esc(p1.n) : 'Giải thích · Đội 2') + '</div><div class="gz-exp-bd">' + (G.bot ? 'BOT tự suy nghĩ và trả lời theo độ khó ' + esc(p1.n) + '. Bắn trúng ' + VS_TARGET + ' phát trước để thắng!' : 'Trả lời đúng để bắn trúng đối thủ (' + VS_TARGET + ' phát thắng). Sai sẽ bắn trượt!') + '</div></div>'
+      + (G.cam && !G.bot ? '<div class="gz-cam-slot p2" id="gzCam1"><div class="gc-box"><div class="gz-vp"><video playsinline muted autoplay></video><canvas></canvas></div><span class="gc-ges" id="gzGes1"></span><span class="gz-cam-lbl">🔴 ' + esc(p1.n) + '</span><div class="gc-msg"></div></div></div>' : '')
       + '</div></div>'
       + '</div>'
       + (G.cam ? '<div class="gc-box sq-cam gz-cam-src" id="gzCamSrc" aria-hidden="true"><video class="gc-bg" playsinline muted autoplay></video><video class="gc-sharp" playsinline muted autoplay aria-hidden="true"></video><canvas></canvas><span class="gc-ges"></span><div class="gc-msg"></div></div>' : '')
       + '</div>';
   }
 
+  function clearBotTimer(sd) {
+    if (sd && sd.botTimer) {
+      clearTimeout(sd.botTimer);
+      sd.botTimer = 0;
+    }
+  }
+
+  function scheduleBot(sd) {
+    if (!G || G.over || !sd || !sd.bot || !sd.cur) return;
+    clearBotTimer(sd);
+    var cfg = BOTS[G.bot] || BOTS[2];
+    var me = G, curRef = sd.cur;
+    var delay = Math.round((cfg[1] + Math.random() * (cfg[2] - cfg[1])) * 1000);
+    sd.botTimer = setTimeout(function () {
+      sd.botTimer = 0;
+      if (G !== me || me.over || sd.lock || sd.cur !== curRef) return;
+      var opts = curRef.o || [];
+      if (!opts.length) return;
+      var okIdx = -1, wrongIdxs = [];
+      for (var i = 0; i < opts.length; i++) {
+        if (opts[i].ok) okIdx = i;
+        else wrongIdxs.push(i);
+      }
+      var wantOk = Math.random() < cfg[0];
+      var pickIdx = (wantOk || !wrongIdxs.length)
+        ? (okIdx >= 0 ? okIdx : 0)
+        : wrongIdxs[Math.floor(Math.random() * wrongIdxs.length)];
+      answer(sd.k, pickIdx, true);
+    }, delay);
+    G.timers.push(sd.botTimer);
+  }
+
   /* ---------- Hiển thị câu hỏi ---------- */
   function nextQ(sd) {
     if (!G || G.over) return;
+    clearBotTimer(sd);
     sd.cur = drawQuestion(sd.deck);
     sd.lock = false;
     sd.hold = { g: null, t0: 0 };
@@ -553,29 +639,32 @@
     var stars = '';
     for (var s = 1; s <= 4; s++) stars += s <= (q.l || 1) ? '★' : '☆';
     var imgHTML = q.img ? '<img class="gz-qfig" src="' + esc(q.img) + '" alt="Hình minh hoạ" referrerpolicy="no-referrer">' : '';
+    var showCamHint = G.cam && !sd.bot;
     box.innerHTML = '<div class="gz-qmeta"><span>' + esc(q.c || 'Câu hỏi') + '</span><span class="sep">·</span><span>' + stars + '</span>'
-      + (G.cam ? '<span class="sep">·</span><span>Giữ động tác 1 giây</span>' : '') + '</div>'
+      + (sd.bot ? '<span class="sep">·</span><span>🤖 ' + esc(BOT_SHORT[G.bot]) + ' đang suy nghĩ…</span>' : (showCamHint ? '<span class="sep">·</span><span>Giữ động tác 1 giây</span>' : '')) + '</div>'
       + '<p class="gz-qtext">' + esc(q.q) + '</p>'
       + imgHTML
       + '<div class="gz-opts">' + opts.map(function (o, i) {
-        return '<button type="button" class="gz-opt" data-act="gzans" data-s="' + sd.k + '" data-v="' + i + '" id="gzOpt' + sd.k + '_' + i + '">'
+        return '<button type="button" class="gz-opt"' + (sd.bot ? ' disabled aria-disabled="true"' : ' data-act="gzans" data-s="' + sd.k + '" data-v="' + i + '"') + ' id="gzOpt' + sd.k + '_' + i + '">'
           + '<span class="key">' + keys[i] + '</span>'
           + '<span class="lbl">' + esc(o.t) + '</span>'
-          + (G.cam ? '<span class="gbadge">' + GEST_NAME[GEST_ORDER[i]].split(' ')[0] + '</span>' : '')
+          + (showCamHint ? '<span class="gbadge">' + GEST_NAME[GEST_ORDER[i]].split(' ')[0] + '</span>' : '')
           + '</button>';
       }).join('') + '</div>';
     if (!G.vs && sd.k === 0 && api().sayAuto) {
       var qv = q.t === 'mc' ? Object.assign({}, q, { o: opts.map(function (x) { return x.t; }) }) : q;
       api().sayAuto(qv);
     }
+    if (sd.bot) scheduleBot(sd);
   }
 
   /* ---------- Xử lý trả lời ---------- */
-  function answer(k, idx) {
+  function answer(k, idx, fromBot) {
     if (!G || G.over) return;
-    unlockAudio();
     var sd = G.sides[k];
-    if (!sd || sd.lock || !sd.cur || idx < 0 || idx >= sd.cur.o.length) return;
+    if (!sd || (sd.bot && !fromBot) || sd.lock || !sd.cur || idx < 0 || idx >= sd.cur.o.length) return;
+    if (!fromBot) unlockAudio();
+    clearBotTimer(sd);
     sd.lock = true;
     sd.hold = { g: null, t0: 0 };
     var chosen = sd.cur.o[idx];
@@ -600,7 +689,12 @@
       var hd = exp.querySelector('.gz-exp-hd'), bd = exp.querySelector('.gz-exp-bd');
       var rightTxt = '';
       for (var ri = 0; ri < sd.cur.o.length; ri++) if (sd.cur.o[ri].ok) rightTxt = sd.cur.o[ri].t;
-      if (hd) { hd.className = 'gz-exp-hd ' + (isOk ? 'ok' : 'bad'); hd.textContent = isOk ? 'Chính xác · Bắn trúng!' : (G.vs ? 'Chưa đúng · Bắn trượt!' : 'Chưa đúng · Địch tiến 1 bước!'); }
+      if (hd) {
+        hd.className = 'gz-exp-hd ' + (isOk ? 'ok' : 'bad');
+        hd.textContent = sd.bot
+          ? (isOk ? '🤖 BOT trả lời đúng · Bắn trúng!' : '🤖 BOT trả lời sai · Bắn trượt!')
+          : (isOk ? 'Chính xác · Bắn trúng!' : (G.vs ? 'Chưa đúng · Bắn trượt!' : 'Chưa đúng · Địch tiến 1 bước!'));
+      }
       if (bd) bd.textContent = (isOk ? '' : 'Đáp án đúng: ' + rightTxt + '. ') + (q.e || (isOk ? 'Tiếp tục phát huy!' : 'Cố gắng ở câu tiếp theo!'));
     }
 
@@ -685,7 +779,7 @@
     var h0 = G.sides[0].hits, h1 = G.sides[1].hits;
     var s0 = document.getElementById('gzS0'), s1 = document.getElementById('gzS1');
     if (s0) s0.textContent = '🔵 ' + G.PL[0].n + ': ' + h0 + '/' + VS_TARGET;
-    if (s1) s1.textContent = '🔴 ' + G.PL[1].n + ': ' + h1 + '/' + VS_TARGET;
+    if (s1) s1.textContent = (G.bot ? '🤖 ' : '🔴 ') + G.PL[1].n + ': ' + h1 + '/' + VS_TARGET;
     var b0 = document.getElementById('gzHp0'), b1 = document.getElementById('gzHp1');
     if (b0) b0.style.width = (Math.max(0, VS_TARGET - h1) / VS_TARGET * 100) + '%';
     if (b1) b1.style.width = (Math.max(0, VS_TARGET - h0) / VS_TARGET * 100) + '%';
@@ -850,23 +944,37 @@
   function finish(playerWon, winnerIdx) {
     if (!G || G.over) return;
     G.over = true;
+    G.sides.forEach(clearBotTimer);
     bgmStop();
     stopCamOnly();
+    var humanWon = G.vs ? (G.bot ? winnerIdx === 0 : true) : !!playerWon;
     sfx('megaBoom');
-    setTimeout(function () { sfx(playerWon ? 'win' : 'lose'); }, 180);
+    setTimeout(function () { sfx(humanWon ? 'win' : 'lose'); }, 180);
 
-    var loserEl = document.getElementById('gzF' + (playerWon ? (G.vs ? 1 - winnerIdx : 1) : 0));
+    var loserIdx = G.vs ? (1 - winnerIdx) : (playerWon ? 1 : 0);
+    var loserEl = document.getElementById('gzF' + loserIdx);
     if (loserEl) loserEl.classList.add('dead');
     var fx = document.getElementById('gzFx');
     if (fx && loserEl) {
       var lp = centerOf(loserEl, fx);
       boom(lp.x, lp.y, 'mega');
     }
-    if (playerWon && api().confetti) api().confetti();
+    if (humanWon && api().confetti) api().confetti();
 
     var A = api();
     var title, sub, imgSrc;
-    if (G.vs) {
+    if (G.vs && G.bot) {
+      var wpB = G.PL[winnerIdx], wcB = G.C[winnerIdx];
+      if (winnerIdx === 0) {
+        title = '🏆 ' + wpB.n + ' chiến thắng ' + G.PL[1].n + '!';
+        sub = wcB.name + ' của bạn đã hạ gục ' + G.PL[1].n + ' (' + G.C[1].name + ') · ' + G.sides[0].hits + ' – ' + G.sides[1].hits + '!';
+      } else {
+        title = '🤖 ' + wpB.n + ' chiến thắng!';
+        sub = wpB.n + ' (' + wcB.name + ') bắn trúng ' + VS_TARGET + ' phát trước bạn (' + G.sides[1].hits + ' – ' + G.sides[0].hits + '). Thử lại nhé!';
+      }
+      imgSrc = wcB.img;
+      if (A.award && G.PL[0] && !G.PL[0].isBot) A.award(G.PL[0], winnerIdx === 0 ? 120 : 40, G.sides[0].hits, winnerIdx === 0 ? ['godzilla'] : []);
+    } else if (G.vs) {
       var wp = G.PL[winnerIdx], wc = G.C[winnerIdx];
       title = '🏆 ' + wp.n + ' chiến thắng!';
       sub = wc.name + ' bắn trúng ' + VS_TARGET + ' phát trước đối thủ.';
@@ -913,9 +1021,11 @@
       var i1 = VS_KEYS_P1.indexOf(k);
       if (i1 < 0) i1 = ['1', '2', '3', '4'].indexOf(k);
       if (i1 >= 0) { e.preventDefault(); answer(0, i1); return; }
-      var i2 = VS_KEYS_P2.indexOf(k);
-      if (i2 < 0) i2 = ['7', '8', '9', '0'].indexOf(k);
-      if (i2 >= 0) { e.preventDefault(); answer(1, i2); }
+      if (!G.bot) {
+        var i2 = VS_KEYS_P2.indexOf(k);
+        if (i2 < 0) i2 = ['7', '8', '9', '0'].indexOf(k);
+        if (i2 >= 0) { e.preventDefault(); answer(1, i2); }
+      }
     }
   }
 
@@ -926,21 +1036,22 @@
     var src = document.getElementById('gzCamSrc');
     if (!src) return;
     if (window.DTKPATCH_GCAM) window.DTKPATCH_GCAM();
-    me.bds = me.vs ? [DTKSACK.gcam.body(), DTKSACK.gcam.body()] : [DTKSACK.gcam.body()];
+    var twoCam = !!(me.vs && !me.bot);
+    me.bds = twoCam ? [DTKSACK.gcam.body(), DTKSACK.gcam.body()] : [DTKSACK.gcam.body()];
     var cf = function (lm, ar, now, k) {
-      var b = me.bds[me.vs ? k : 0];
+      var b = me.bds[twoCam ? k : 0];
       return b && b.classify ? b.classify(lm, ar, now) : null;
     };
     me.pipRaf = requestAnimationFrame(pipLoop);
     DTKSACK.gcam.start(src, function (gOrGs, now) {
       if (G !== me || me.over) return;
-      if (me.vs) {
+      if (twoCam) {
         onGesture(0, gOrGs[0], now);
         onGesture(1, gOrGs[1], now);
       } else {
         onGesture(0, Array.isArray(gOrGs) ? gOrGs[0] : gOrGs, now);
       }
-    }, cf, me.vs ? { two: true } : undefined).then(function (ok) {
+    }, cf, twoCam ? { two: true } : undefined).then(function (ok) {
       if (G !== me || ok) return;
       me.cam = false;
       stopCamOnly();
@@ -961,7 +1072,7 @@
     var stream = srcVid && srcVid.srcObject ? srcVid.srcObject : null;
     var ov = src.querySelector('canvas'), mirror = src.classList.contains('mirror');
     var ow = ov ? ov.width : 0, oh = ov ? ov.height : 0;
-    var count = me.vs ? 2 : 1;
+    var count = (me.vs && !me.bot) ? 2 : 1;
     for (var k = 0; k < count; k++) {
       var slot = document.getElementById('gzCam' + k); if (!slot) continue;
       slot.classList.toggle('mirror', mirror);
@@ -981,7 +1092,7 @@
   }
 
   function onGesture(k, g, now) {
-    var sd = G && G.sides[k]; if (!sd || sd.lock || !sd.cur) return;
+    var sd = G && G.sides[k]; if (!sd || sd.bot || sd.lock || !sd.cur) return;
     var ge = document.getElementById('gzGes' + k);
     if (ge) ge.textContent = g ? (GEST_NAME[g] || '') : '';
     var idx = g ? GEST_ORDER.indexOf(g) : -1;
@@ -1032,6 +1143,7 @@
     document.querySelectorAll('.gz-end').forEach(function (el) { el.remove(); });
     if (G) {
       G.over = true;
+      if (G.sides) G.sides.forEach(clearBotTimer);
       G.timers.forEach(clearTimeout);
       stopCamOnly();
     }
@@ -1044,6 +1156,14 @@
     if (a === 'gzc0') { unlockAudio(); sfx('select'); PREF.c0 = v; save('dtk_gz_c0', v); if (A.menu) A.menu(); return true; }
     if (a === 'gzc1') { unlockAudio(); sfx('select'); PREF.c1 = v; save('dtk_gz_c1', v); if (A.menu) A.menu(); return true; }
     if (a === 'gzboss') { unlockAudio(); sfx('select'); PREF.boss = v; save('dtk_gz_boss', v); if (A.menu) A.menu(); return true; }
+    if (a === 'gzbot') {
+      unlockAudio(); sfx('select');
+      PREF.bot = Math.max(0, Math.min(4, +v || 0));
+      save('dtk_gz_bot', PREF.bot);
+      if (PREF.bot > 0 && A.st && A.st.mode === 'vs') A.st.mode = 'solo';
+      if (A.menu) A.menu();
+      return true;
+    }
     if (a === 'gzcam') { unlockAudio(); sfx('select'); PREF.cam = v === '1'; save('dtk_gz_cam', PREF.cam ? '1' : '0'); if (A.menu) A.menu(); return true; }
     if (a === 'gzsnd') {
       if (window.SND && typeof window.SND.toggle === 'function') {

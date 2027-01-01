@@ -14,10 +14,10 @@ var A=window.DTKAPI;if(!A)return;
 
 /* ===== CẤU HÌNH FIREBASE REALTIME DATABASE (DÁN THÔNG TIN DỰ ÁN CỦA ANH VÀO ĐÂY) ===== */
 var FIREBASE_CFG={
-  apiKey:'DAN_API_KEY_VAO_DAY',
-  authDomain:'TEN_DU_AN.firebaseapp.com',
-  databaseURL:'https://TEN_DU_AN-default-rtdb.asia-southeast1.firebasedatabase.app',
-  projectId:'TEN_DU_AN'
+  apiKey:'AIzaSyCVUfHsVmoJVp5DJKnjvWwcBh2TKMPV6wY',
+  authDomain:'room-online-dttt.firebaseapp.com',
+  databaseURL:'https://room-online-dttt-default-rtdb.asia-southeast1.firebasedatabase.app',
+  projectId:'room-online-dttt'
 };
 
 var FB_APP_JS='https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js',
